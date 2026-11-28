@@ -13,7 +13,7 @@ const blog = defineCollection({
         summary: z.string().optional(),
         tags: z.array(z.string()).default([]),
         draft: z.boolean().default(false),
-        /** The post's copy on Medium, when it was published there too. */
+        /** The post's copy on Medium, when it was published there too: the post then says so, linking to Jasper's Medium page. */
         medium: z.string().url().optional(),
         canonical: z.string().url().optional()
     })
