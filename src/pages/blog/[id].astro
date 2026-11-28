@@ -18,7 +18,9 @@ const date = postDate(post.data.date);
             <header>
                 <p class="eyebrow">{post.data.series ?? 'Blog'}</p>
                 <h1>{post.data.title}</h1>
-                <p class="meta">{date}, by Jasper Blues{post.data.draft && <strong class="draft"> · Draft</strong>}</p>
+                <p class="meta">
+                    {date}, by Jasper Blues{post.data.medium && <> · Also published on <a href="https://medium.com/@jasper.blues">Medium</a></>}{post.data.draft && <strong class="draft"> · Draft</strong>}
+                </p>
             </header>
             <div class="body"><Content /></div>
             <aside class="respond">
