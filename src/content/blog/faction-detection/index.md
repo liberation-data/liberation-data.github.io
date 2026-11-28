@@ -180,11 +180,11 @@ For the top anomalous pairs, we fetch the actual review comments from GitHub and
 
 **Significance**: Is this feedback trivial or important? `NITPICKY` (style preference, personal taste) → `FAIR` → `VERY_FAIR` → `ESSENTIAL` (security bug, data loss, breaking change). **Blocking nature**: `BLOCKING` (PR genuinely shouldn't merge without this fix) vs `NON_BLOCKING` (could merge now, fix later).
 
-The faction fingerprint is `**NITPICKY**`** + **`**NON_BLOCKING**` **+ high comment volume**. A reviewer who consistently weighs in with objections that even an LLM classifies as trivial and non-critical is not doing code review. They're doing gatekeeping.
+The faction fingerprint is **`NITPICKY` + `NON_BLOCKING` + high comment volume**. A reviewer who consistently weighs in with objections that even an LLM classifies as trivial and non-critical is not doing code review. They're doing gatekeeping.
 
 Combined with a sentiment score — hostile to appreciative — this gives us a _faction signal_ per pair. Average that across the crisis period and compare it to the baseline period, and you can distinguish an adversarial fork (faction signal _rises_ during crisis) from an uprising (faction signal _drops_ — the community is pushing back with substantive objections, not petty ones).
 
-The LLM step uses Claude Haiku for classification — fast and cheap, **_but not a genius_**. Haiku tends to classify ambiguous comments as `FAIR` rather than `NITPICKY`, which slightly suppresses faction signals on marginal cases. Everything comes out in the wash across enough pairs, but it does mean the `[DetectorWeights](https://github.com/jasperblues/faction-detector/blob/c35b6ada13911cd59cc219ccbe06fa0756d4767e/src/main/kotlin/com/embabel/faction/domain/Model.kt#L187)` are tuned to Haiku's bias profile. Switch to Sonnet and maybe we'd need to recalibrate.
+The LLM step uses Claude Haiku for classification — fast and cheap, **_but not a genius_**. Haiku tends to classify ambiguous comments as `FAIR` rather than `NITPICKY`, which slightly suppresses faction signals on marginal cases. Everything comes out in the wash across enough pairs, but it does mean the [`DetectorWeights`](https://github.com/jasperblues/faction-detector/blob/c35b6ada13911cd59cc219ccbe06fa0756d4767e/src/main/kotlin/com/embabel/faction/domain/Model.kt#L187) are tuned to Haiku's bias profile. Switch to Sonnet and maybe we'd need to recalibrate.
 
 > A key premise of Embabel is the ability to decompose AI into steps and use cheaper or specialized models, in place of one “god model”
 
@@ -217,7 +217,7 @@ The confidence score reflects certainty, but its composition varies by classific
 
 ## The LLM Narrative
 
-The classification is deterministic. But **_a label like _**`**_FRACTURE_IMMINENT_**`**_ doesn't tell a CTO what to do about it_**. So we feed the full context — fracture classification, exodus data, rolling asymmetry scores, community assignments, top pair faction signals — into Claude and ask for a 2–3 paragraph analysis: who the factions are, what the risk level is, and what to do about it.
+The classification is deterministic. But **_a label like `FRACTURE_IMMINENT` doesn't tell a CTO what to do about it_**. So we feed the full context — fracture classification, exodus data, rolling asymmetry scores, community assignments, top pair faction signals — into Claude and ask for a 2–3 paragraph analysis: who the factions are, what the risk level is, and what to do about it.
 
 The narrative adapts to the classification. `ATTRITION` gets succession planning recommendations — bus factor reduction, documented handoffs. `FRACTURE_IMMINENT` gets governance intervention advice. `FRACTURE_ADVERSARIAL_FORK` gets a frank assessment of whether a cooperative separation might be less damaging than the status quo.
 
@@ -245,7 +245,7 @@ Let’s run it. Here’s redis/redis analysed from 2021–01–01 to 2023–12�
 
 `FRACTURE_IMMINENT` at 79% confidence, severity `EXTREME`, status `UNRESOLVED — RISING`. The detector saw it coming. Asymmetry hit 1.00 repeatedly across the window — sustained runs of seven consecutive weeks at peak in mid-2022 — and never resolved. The graph was screaming.
 
-Now extend the window to include the fork (2021–01–01 to 2024–09–01), and the **_same repo returns _**`**_FRACTURE_ADVERSARIAL_FORK_**`**_ at 75% confidence_**. **The prediction became a retrodiction.**
+Now extend the window to include the fork (2021–01–01 to 2024–09–01), and the **_same repo returns `FRACTURE_ADVERSARIAL_FORK` at 75% confidence_**. **The prediction became a retrodiction.**
 
 ## The Node.js trilogy
 

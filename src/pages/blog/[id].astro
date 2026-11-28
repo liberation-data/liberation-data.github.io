@@ -12,7 +12,7 @@ const { Content } = await render(post);
 const date = postDate(post.data.date);
 ---
 
-<Base title={`${post.data.title}: Liberation Data`} description={post.data.summary ?? post.data.title} canonical={post.data.canonical} article>
+<Base title={`${post.data.title}: Liberation Data`} description={post.data.summary || post.data.title} canonical={post.data.canonical} article>
     <main>
         <article>
             <header>
@@ -23,7 +23,7 @@ const date = postDate(post.data.date);
             <div class="body"><Content /></div>
             <aside class="respond">
                 <p>
-                    Thoughts? Start a thread in <a href="https://github.com/orgs/liberation-data/discussions">Discussions</a>,
+                    Thoughts? Start a thread in <a href="https://github.com/liberation-data/.github/discussions">Discussions</a>,
                     or write to <a href="mailto:jasper@liberation-data.com">jasper@liberation-data.com</a>. If one of the
                     <a href="https://github.com/liberation-data">projects</a> is useful to you, a star on GitHub helps
                     other people find it.

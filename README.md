@@ -42,7 +42,8 @@ converted to WebP at build time.
 **Charts** are fenced code blocks marked `chart`, holding a [Vega-Lite](https://vega.github.io/vega-lite/examples/)
 spec. They are drawn to SVG at build time, in the site's fonts and colours, so the page needs no script.
 `"caption"` adds a caption under the chart. Data can be inline (`"values"`) or a CSV or JSON file in the post's
-folder (`"url": "results.csv"`):
+folder (`"url": "results.csv"`). Astro caches a post by its `index.md`, so after changing only a data file, save
+`index.md` again (or build with `npx astro build --force`) to redraw the chart:
 
 ````md
 ```chart

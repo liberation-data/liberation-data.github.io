@@ -1,5 +1,6 @@
 # Builds the site and publishes it to the gh-pages branch, which GitHub Pages serves at liberation-data.com. (Pages
-# stays set to "deploy from a branch", as it was for the 2018 site.) A pull request builds the site without publishing.
+# stays set to "deploy from a branch", as it was for the 2018 site.) A pull request, or a manual run on another branch,
+# builds the site without publishing.
 name: Website
 
 on:
@@ -29,7 +30,7 @@ jobs:
             - run: npm ci
             - run: npm run build
             - name: Publish to gh-pages
-              if: github.event_name != 'pull_request'
+              if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
               working-directory: dist
               run: |
                   git init -q -b gh-pages

@@ -173,7 +173,7 @@ data class PersonCareer(
 )
 ```
 
-A **PersonCareer** isn’t a **Person**. It’s a **_view_** of a person — specifically, a person in the context of where they’ve worked. Need a person in the context of their social connections? That’s a different [**@GraphView**](http://twitter.com/GraphView). Different question, different shape. Same underlying node in Neo4j. Similarly an** @NodeFragment **need not be all of a node. Just what’s needed for this view**.**
+A **PersonCareer** isn’t a **Person**. It’s a **_view_** of a person — specifically, a person in the context of where they’ve worked. Need a person in the context of their social connections? That’s a different **@GraphView**. Different question, different shape. Same underlying node in Neo4j. Similarly an **@NodeFragment** need not be all of a node. Just what’s needed for this view.
 
 This maps to how we actually think. A person can be a holiday customer, a team member, a person of interest, an emergency contact. We all play multiple roles. In real life, nobody finds this confusing.
 
@@ -221,10 +221,10 @@ That **raisedBy.worksFor.name** traversal is compile-time checked. Your IDE auto
 
 The examples above show a single level of relationships: an issue with assignees, a person with employers. But real graph models aren’t flat. They nest. An issue is raised by a person, who works for an organization, which has a location, which is part of a region. The question is: **how deep can you go**?
 
-The answer: **as deep as you need**. The relationship targets in a [**@GraphView**](http://twitter.com/GraphView) can be:
+The answer: **as deep as you need**. The relationship targets in a **@GraphView** can be:
 
-- A [**@NodeFragment**](http://twitter.com/NodeFragment) — the simple case. Load a related node with its properties.
-- Another [**@GraphView**](http://twitter.com/GraphView) — nested views. The target has its own root fragment **and** its own relationships, recursively resolved — this [**@GraphView**](http://twitter.com/GraphView) can refer to other [**@GraphView**](http://twitter.com/GraphView)’s as well.
+- A **@NodeFragment** — the simple case. Load a related node with its properties.
+- Another **@GraphView** — nested views. The target has its own root fragment **and** its own relationships, recursively resolved — this **@GraphView** can refer to other **@GraphView**’s as well.
 - A **@RelationshipFragment**— when the relationship itself carries data. Edge properties plus the target node, captured in a single object, again recursively, if needed.
 
 Here’s what three levels of nesting looks like:

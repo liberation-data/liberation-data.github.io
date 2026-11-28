@@ -34,11 +34,14 @@ async function render(source, folder) {
     spec.height ??= 320;
     const { spec: compiled } = compile(spec, { config: CONFIG });
     const loader = vega.loader();
-    // Read data files from the post's folder, not over the network.
-    loader.load = async (uri) => readFile(resolve(folder, uri), 'utf8');
-    const view = new vega.View(vega.parse(compiled), { renderer: 'none', loader });
+    // Read data files from the post's folder, not over the network. Vega logs a failed load and draws an empty chart,
+    // so keep the error and fail the build with it instead.
+    let loadError;
+    loader.load = async (uri) => readFile(resolve(folder, uri), 'utf8').catch((error) => { loadError ??= error; throw error; });
+    const view = new vega.View(vega.parse(compiled), { renderer: 'none', loader, logLevel: vega.None });
     const svg = await view.toSVG();
     view.finalize();
+    if (loadError) throw loadError;
     const label = spec.description ?? caption ?? (typeof spec.title === 'string' ? spec.title : 'Chart');
     return `<figure class="chart">${svg.replace('<svg ', `<svg role="img" aria-label="${escape(label)}" `)}${caption ? `<figcaption>${escape(caption)}</figcaption>` : ''}</figure>`;
 }
@@ -52,9 +55,18 @@ export default function remarkCharts() {
             jobs.push(
                 render(node.value, folder)
                     .then((html) => { parent.children[index] = { type: 'html', value: html }; })
-                    .catch((error) => { throw new Error(`${file.path}: chart at line ${node.position?.start.line}: ${error.message}`); })
+                    .catch((error) => { error.line = node.position?.start.line; throw error; })
             );
         });
-        await Promise.all(jobs);
+        try {
+            await Promise.all(jobs);
+        } catch (error) {
+            // Astro hands the plugin the Markdown without its front matter, so node positions count from the body.
+            // Add the front matter's lines back so the line in the message is the line in index.md.
+            const raw = file.path ? await readFile(file.path, 'utf8').catch(() => null) : null;
+            const start = raw ? raw.indexOf(String(file.value)) : -1;
+            const offset = start > 0 ? raw.slice(0, start).split('\n').length - 1 : 0;
+            throw new Error(`${file.path}: chart at line ${error.line + offset}: ${error.message}`);
+        }
     };
 }
