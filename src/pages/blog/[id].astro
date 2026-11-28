@@ -1,0 +1,60 @@
+---
+// One post: its Markdown, rendered in a readable column.
+import { render } from 'astro:content';
+import { getPosts, postDate } from '../../lib/posts';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+    return (await getPosts()).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = postDate(post.data.date);
+---
+
+<Base title={`${post.data.title}: Liberation Data`} description={post.data.summary ?? post.data.title} canonical={post.data.canonical} article>
+    <main>
+        <article>
+            <header>
+                <p class="eyebrow">{post.data.series ?? 'Blog'}</p>
+                <h1>{post.data.title}</h1>
+                <p class="meta">{date}, by Jasper Blues{post.data.draft && <strong class="draft"> · Draft</strong>}</p>
+            </header>
+            <div class="body"><Content /></div>
+            <aside class="respond">
+                <p>
+                    Thoughts? Start a thread in <a href="https://github.com/orgs/liberation-data/discussions">Discussions</a>,
+                    or write to <a href="mailto:jasper@liberation-data.com">jasper@liberation-data.com</a>. If one of the
+                    <a href="https://github.com/liberation-data">projects</a> is useful to you, a star on GitHub helps
+                    other people find it.
+                </p>
+            </aside>
+            <p class="back"><a href="/blog/">← All posts</a></p>
+        </article>
+    </main>
+</Base>
+
+<style>
+    article { max-width: 760px; margin: 0 auto; padding: 72px 32px 96px; }
+    header { margin-bottom: 40px; }
+    h1 { margin: 0 0 12px; font-size: clamp(32px, 5vw, 46px); }
+    .meta { margin: 0; color: var(--muted); }
+    .body :global(h2) { margin: 48px 0 14px; font-size: 28px; }
+    .body :global(h3) { margin: 36px 0 12px; font-size: 22px; }
+    .body :global(p), .body :global(li) { font-size: 18px; line-height: 1.7; }
+    .body :global(img) { display: block; max-width: 100%; height: auto; margin: 8px 0; border-radius: 10px; border: 1px solid var(--line); }
+    .body :global(pre) { padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
+    .body :global(blockquote) { margin: 24px 0; padding: 4px 22px; border-left: 3px solid var(--water-ink); color: var(--muted); }
+    .body :global(figure.video) { margin: 28px 0; }
+    .body :global(figure.video iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 10px; }
+    .body :global(figure.video figcaption) { margin-top: 8px; font-size: 15px; color: var(--muted); }
+    .body :global(hr) { margin: 48px auto; width: 120px; border: 0; border-top: 1px solid var(--line); }
+    .body :global(figure.chart) { margin: 28px 0; }
+    .body :global(figure.chart svg) { display: block; width: 100%; height: auto; }
+    .body :global(figure.chart figcaption) { margin-top: 8px; font-size: 15px; color: var(--muted); }
+    .draft { color: var(--fire-ink); }
+    .respond { margin: 56px 0 0; padding: 22px 24px; background: var(--sand); border-radius: 14px; }
+    .respond p { margin: 0; color: var(--muted); }
+    .back { margin: 40px 0 0; font-weight: 500; }
+    @media (max-width: 640px) { article { padding: 48px 16px 64px; } }
+</style>

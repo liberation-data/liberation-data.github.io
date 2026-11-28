@@ -1,0 +1,326 @@
+---
+// The home page: Liberation Data as the home of Jasper Blues' open-source work in data and AI. The projects (the four
+// elements of Embabel Worlds), why they share a name, the person behind them, the writing, and a quiet hello. The hero
+// is a graph drawn by the script at the end: nodes in the four elements' colours, drifting very slowly, joined when
+// they come near one another.
+import { getPosts, postDate as date } from '../lib/posts';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import jasper from '../assets/jasper.png';
+
+const ORG = 'https://github.com/liberation-data';
+const posts = await getPosts();
+
+const ELEMENTS = [
+    { key: 'fire', element: 'Fire', name: 'Fornax', href: 'https://fornax4j.org', text: 'Open models as plain Java calls: chat, vision, documents, images, songs, video and speech, on your GPU, inside your JVM.' },
+    { key: 'water', element: 'Water', name: 'Drivine', href: 'https://drivine.org', text: 'A graph database client for TypeScript, Python and the JVM: Neo4j, Memgraph, FalkorDB, Oracle, Postgres and SQLite, with Cypher on all of them.' },
+    { key: 'air', element: 'Air', name: 'Desk', href: '/desk/', text: 'A desktop for the web, for React: windows, a dock, menus and commands, for apps where people need two things side by side.' },
+    { key: 'earth', element: 'Earth', name: 'Coming soon', href: '', text: 'The fourth element is on its way.' }
+];
+
+// The elements' icons: the same drawings as the footer's elements strip (src/layouts/Base.astro).
+const ICONS: Record<string, string[]> = {
+    fire: ['M12 2.5c.6 3.4 4.8 5.6 4.8 10.6a4.8 4.8 0 0 1-9.6 0c0-2.3 1-3.8 2.2-5 .2 1.6.9 2.6 1.9 3.1-.6-3.2-.1-6.2.7-8.7Z', 'M12 21.5a2.4 2.4 0 0 1-2.4-2.4c0-1.6 1.4-2.4 2.4-3.9 1 1.5 2.4 2.3 2.4 3.9a2.4 2.4 0 0 1-2.4 2.4Z'],
+    water: ['M2.5 9c1.6 0 2.4-1.5 3.9-1.5S8.7 9 10.3 9s2.4-1.5 3.8-1.5S16.5 9 18 9s2.4-1.5 3.5-1.5', 'M2.5 13.5c1.6 0 2.4-1.5 3.9-1.5s2.3 1.5 3.9 1.5 2.4-1.5 3.8-1.5 2.4 1.5 3.9 1.5 2.4-1.5 3.5-1.5', 'M2.5 18c1.6 0 2.4-1.5 3.9-1.5S8.7 18 10.3 18s2.4-1.5 3.8-1.5S16.5 18 18 18s2.4-1.5 3.5-1.5'],
+    air: ['M3 8.5h11.5a2.7 2.7 0 1 0-2.7-2.7', 'M3 12.5h16a2.7 2.7 0 1 1-2.7 2.7', 'M3 16.5h7.5a2.2 2.2 0 1 1-2.2 2.2'],
+    earth: ['M2.5 19.5 9 9l3.2 5.1L15 10l6.5 9.5Z', 'm7.2 12 1.8 1.4 1.4-1.2']
+};
+
+const FACTS = [
+    { title: '8-bit beginnings', html: 'Started programming in the 80s, on the Commodore 64 and the Apple II.' },
+    { title: 'SpringSource', html: 'A member of SpringSource, the company behind the Spring Framework, in the 2000s.' },
+    { title: 'Typhoon', html: '<a href="https://github.com/appsquickly/typhoon">Dependency injection for Objective-C and Swift</a>, made at AppsQuick.ly, my mobile team for audio and visual media.' },
+    { title: 'Open-source author', html: 'Creator of <a href="https://drivine.org">Drivine</a>, <a href="https://fornax4j.org">Fornax</a> and <a href="/desk/">Desk</a>, the projects above.' },
+    { title: 'Graph databases', html: 'Deep experience in graph databases, like Neo4j (<a href="/certifications/jasper-blues-neo.pdf">certified</a>), and the client library to match: <a href="https://drivine.org">Drivine</a>.' }
+];
+
+const JOIN = [
+    { name: 'Use it, and say so', text: 'Star the repos you use, and tell us what you built in <a href="https://github.com/orgs/liberation-data/discussions">Discussions</a>. Knowing where a library is used is how we know what to look after.' },
+    { name: 'Open an issue', text: 'A bug, a rough edge, a question the docs didn’t answer: every one makes the next person’s day easier.' },
+    { name: 'Send a pull request', text: 'Code, docs, examples or a fix to a typo. Small is welcome, and you’ll get a real review from a person.' }
+];
+---
+
+<Base title="Liberation Data: open source for data and AI" description="Liberation Data is the home of Jasper Blues’ open-source work in data and AI: Fornax, Drivine and Desk, published under a shared name that every contributor has a stake in." dark>
+    <header class="hero">
+        <canvas class="graph" aria-hidden="true"></canvas>
+        <div class="wrap">
+            <div class="hero-text">
+                <p class="eyebrow">Open source for data &amp; AI</p>
+                <h1>Let your data tell its story.</h1>
+                <p class="lede">
+                    Liberation Data is the home of Jasper Blues’ open-source work in data and AI. It’s published under a
+                    shared name rather than one person’s, so everyone who contributes has an equal stake in it.
+                </p>
+                <div class="actions">
+                    <a class="button primary" href="#projects">See the projects</a>
+                    <a class="button ghost" href={ORG}>GitHub</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="elements" id="projects">
+            <div class="wrap">
+                <div class="head">
+                    <p class="eyebrow">The projects</p>
+                    <h2>Four elements of Embabel Worlds.</h2>
+                    <p class="lead">
+                        Each is an open-source project of its own, useful on its own. Together they are four elements of <a href="https://worlds.embabel.com">Embabel Worlds</a>, the platform for AI agents from <a href="https://embabel.com">Embabel</a>.
+                    </p>
+                </div>
+                <ul class="cards">
+                    {ELEMENTS.map((e) => (
+                        <li class:list={['card', e.key, { soon: !e.href }]}>
+                            {e.href
+                                ? <a href={e.href}><span class="el"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[e.key].map((d) => <path d={d} />)}</svg>{e.element}</span><h3>{e.name}</h3><p>{e.text}</p><span class="go">Visit {e.name} →</span></a>
+                                : <div><span class="el"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[e.key].map((d) => <path d={d} />)}</svg>{e.element}</span><h3>{e.name}</h3><p>{e.text}</p></div>}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+
+        <section class="work" id="join">
+            <div class="wrap">
+                <p class="eyebrow">A shared name</p>
+                <h2>Ours, not mine.</h2>
+                <p class="lead">
+                    I started these projects, but I’d rather they weren’t “Jasper’s libraries”. Publishing them as Liberation
+                    Data gives everyone who fixes a bug, writes a page of docs or answers someone’s question a name they
+                    share equally, and can call their own.
+                </p>
+                <ul>
+                    {JOIN.map((j) => (<li><h3>{j.name}</h3><p set:html={j.text} /></li>))}
+                </ul>
+                <p class="all"><a href={ORG}>Find us on GitHub →</a></p>
+            </div>
+        </section>
+
+        <section class="who" id="who">
+            <div class="wrap">
+                <div>
+                    <p class="eyebrow">Who</p>
+                    <h2>Serious play.</h2>
+                    <p>
+                        I’m Jasper Blues. I work personally and a little irreverently: I don’t start with a formal analysis,
+                        I start by playing. Sketching a model, trying a query, building something small to see what the data
+                        does. Inspiration and discovery lead, the deep thinking happens along the way, and it works. Most of
+                        these projects began that way.
+                    </p>
+                    <p>
+                        Fornax did. I was making <a href="https://endlesscountry.com">Endless Country</a>, AI-made country
+                        songs, and realised the JVM needed what Python already had: a simple way to run models on the GPU.
+                        So I built one.
+                    </p>
+                    <p>
+                        My home ground has moved a lot since I started out on 8-bit machines. These days it’s graph-shaped data, and the models and agents that reason over it.
+                    </p>
+                </div>
+                <Image class="portrait" src={jasper} width={900} height={720} fit="cover" widths={[480, 900]} sizes="(max-width: 960px) calc(100vw - 32px), 440px" alt="Jasper Blues, in a navy jacket, looking down in thought" />
+                <ul class="facts">
+                    {FACTS.map((f) => (<li><b>{f.title}</b><span set:html={f.html} /></li>))}
+                </ul>
+            </div>
+        </section>
+
+        <section class="writing">
+            <div class="wrap">
+                <p class="eyebrow">Writing</p>
+                <h2>From the blog.</h2>
+                <ul>
+                    {posts.slice(0, 3).map((p) => (
+                        <li>
+                            <a href={`/blog/${p.id}/`}>
+                                <span class="meta">{date(p.data.date)}{p.data.series && ` · ${p.data.series}`}</span>
+                                <h3>{p.data.title}</h3>
+                                {p.data.summary && <p>{p.data.summary}</p>}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+                <p class="all"><a href="/blog/">All posts →</a></p>
+            </div>
+        </section>
+
+        <section class="contact" id="contact">
+            <div class="wrap">
+                <p class="eyebrow">Say hello</p>
+                <h2>Questions, ideas, or just hello.</h2>
+                <p class="lead">
+                    Write about the projects, something you’re building with them, or an idea for the next one. I’m also
+                    available for consulting in graph databases and AI.
+                </p>
+                <p><a class="button primary" href="mailto:jasper@liberation-data.com">jasper@liberation-data.com</a></p>
+            </div>
+        </section>
+    </main>
+</Base>
+
+
+<style>
+    /* The hero: a night sky with a slow graph in it, the text on its left. */
+    .hero { position: relative; overflow: hidden; color: #fff; padding: 0 32px; min-height: 88vh; display: flex; align-items: center; background: radial-gradient(ellipse at 75% 35%, #1a2a44 0%, var(--night) 55%, var(--abyss) 100%); isolation: isolate; }
+    .hero .wrap { width: 100%; }
+    .graph { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(8, 14, 25, 0.78), rgba(8, 14, 25, 0.35) 52%, rgba(8, 14, 25, 0) 78%); }
+    .hero-text { max-width: 620px; padding: 120px 0 80px; }
+    .hero .eyebrow { color: var(--air); }
+    .hero h1 { margin: 0 0 22px; font-size: clamp(40px, 6vw, 66px); font-weight: 700; }
+    .hero .lede { margin: 0 0 34px; font-size: 20px; line-height: 1.55; color: rgba(255, 255, 255, 0.9); }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; }
+    .button { display: inline-flex; align-items: center; padding: 12px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; }
+    .button.primary { background: var(--link); color: #fff; }
+    .button.primary:hover, .button.primary:focus-visible { background: var(--link-hover); color: #fff; }
+    .button.ghost { color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); }
+    .button.ghost:hover, .button.ghost:focus-visible { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+    .who .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: 48px 64px; align-items: start; }
+    .who p { margin: 0 0 16px; color: var(--muted); font-size: 18px; }
+    .who p.small { font-size: 15px; }
+    .portrait { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 18px 44px rgba(13, 21, 36, 0.18); }
+    .facts { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+    .facts li { padding: 20px 20px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+    .facts b { display: block; margin-bottom: 4px; }
+    .facts span { color: var(--muted); font-size: 15px; line-height: 1.55; }
+
+    .work { background: var(--sand); }
+    .work ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin: 36px 0 0; padding: 0; list-style: none; }
+    .work h3 { margin: 0 0 8px; font-size: 21px; }
+    .work li { border-top: 2px solid var(--ink); padding-top: 18px; }
+    .work li p { margin: 0; color: var(--muted); }
+
+    .elements { background: var(--night); color: #e6edf5; }
+    .elements .eyebrow { color: var(--air); }
+    .elements .lead { color: #b8c6d6; }
+    .elements .lead a { color: var(--air); }
+    .elements .lead a:hover { color: #fff; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin: 44px 0 0; padding: 0; list-style: none; }
+    .card > a, .card > div { display: flex; flex-direction: column; height: 100%; padding: 24px 22px; border-radius: 16px; text-decoration: none; color: inherit; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-top: 3px solid var(--c); transition: background 0.3s ease; }
+    .card > a:hover, .card > a:focus-visible { background: rgba(255, 255, 255, 0.08); color: inherit; }
+    .card .el { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--c); }
+    .card .el svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .card.soon .el svg { opacity: 0.6; }
+    .card h3 { margin: 10px 0 10px; font-size: 24px; color: #fff; }
+    .card p { margin: 0 0 18px; font-size: 15px; color: #b8c6d6; flex: 1; }
+    .card .go { font-size: 15px; font-weight: 500; color: var(--c); }
+    .card.fire { --c: var(--fire); }
+    .card.water { --c: var(--water); }
+    .card.air { --c: var(--air); }
+    .card.earth { --c: var(--earth); }
+    .card.soon h3 { color: #b8c6d6; font-style: italic; font-weight: 500; }
+
+
+    .writing { background: var(--sand); }
+    .writing ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 36px 0 0; padding: 0; list-style: none; }
+    .writing li a { display: block; height: 100%; padding: 24px; background: #fff; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: inherit; }
+    .writing li a:hover, .writing li a:focus-visible { border-color: var(--link); color: inherit; }
+    .writing .meta { font-size: 14px; color: var(--muted); }
+    .writing h3 { margin: 8px 0 10px; font-size: 20px; color: var(--link); }
+    .writing li p { margin: 0; font-size: 15px; color: var(--muted); }
+    .writing .all, .work .all { margin: 28px 0 0; font-weight: 500; }
+    .work .lead { margin: 0; }
+
+    .contact .lead { margin: 0 0 28px; }
+
+    @media (max-width: 960px) {
+        .who .wrap { grid-template-columns: 1fr; gap: 36px; }
+        .facts { grid-template-columns: repeat(2, 1fr); }
+        .cards { grid-template-columns: repeat(2, 1fr); }
+        .work ul, .writing ul { grid-template-columns: 1fr; }
+        .hero::after { background: linear-gradient(180deg, rgba(8, 14, 25, 0.55), rgba(8, 14, 25, 0.45)); }
+    }
+    @media (max-width: 640px) {
+        .hero { padding-left: 16px; padding-right: 16px; min-height: 0; }
+        .hero-text { padding: 110px 0 64px; }
+        .hero .lede { font-size: 18px; }
+        .cards, .facts { grid-template-columns: 1fr; }
+    }
+</style>
+
+<script>
+    // The graph: nodes in the four elements' colours drifting very slowly, a line drawn between any two that come
+    // near, fading in and out with distance. It's meant to be barely moving, like stars: about 4 px a second. It draws
+    // once and holds still for reduced motion, and stops while the hero is out of view or the tab hidden.
+    const canvas = document.querySelector<HTMLCanvasElement>('.graph');
+    const ctx = canvas?.getContext('2d');
+    if (canvas && ctx) {
+        const COLOURS = ['#f39a3d', '#4cc4d4', '#9fd0ff', '#a5c97f'];
+        const SPEED = 4; // px per second
+        const still = matchMedia('(prefers-reduced-motion: reduce)');
+        type Node = { x: number; y: number; vx: number; vy: number; r: number; c: string };
+        let nodes: Node[] = [], w = 0, h = 0, reach = 0, frame = 0, last = 0, inView = true;
+
+        // A seeded random, so the graph is the same graph on every visit, only drifting.
+        let seed = 7;
+        const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+        const layout = () => {
+            const dpr = Math.min(devicePixelRatio || 1, 2);
+            w = canvas.clientWidth; h = canvas.clientHeight;
+            canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            reach = Math.max(120, Math.min(w, 1400) * 0.13);
+            seed = 7;
+            const count = Math.round(Math.min(70, Math.max(26, (w * h) / 22000)));
+            nodes = Array.from({ length: count }, (_, i) => {
+                const a = rand() * Math.PI * 2;
+                // Weighted to the right, where the text isn't.
+                return { x: (0.25 + 0.75 * Math.sqrt(rand())) * w, y: rand() * h, vx: Math.cos(a) * SPEED, vy: Math.sin(a) * SPEED, r: 1.6 + rand() * 2.4, c: COLOURS[i % 4] };
+            });
+        };
+
+        const draw = () => {
+            ctx.clearRect(0, 0, w, h);
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+                    if (d < reach) {
+                        ctx.strokeStyle = `rgba(190, 210, 235, ${0.22 * (1 - d / reach)})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                    }
+                }
+            }
+            for (const n of nodes) {
+                ctx.fillStyle = n.c;
+                ctx.globalAlpha = 0.18;
+                ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 3.2, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 0.9;
+                ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        };
+
+        const step = (dt: number) => {
+            for (const n of nodes) {
+                n.x += n.vx * dt; n.y += n.vy * dt;
+                // Wrap around just beyond the edges, so nothing pops in or out of view.
+                if (n.x < -20) n.x = w + 20; else if (n.x > w + 20) n.x = -20;
+                if (n.y < -20) n.y = h + 20; else if (n.y > h + 20) n.y = -20;
+            }
+        };
+
+        const tick = (now: number) => {
+            if (last) step(Math.min(now - last, 100) / 1000);
+            last = now;
+            draw();
+            frame = requestAnimationFrame(tick);
+        };
+        const sync = () => {
+            cancelAnimationFrame(frame);
+            last = 0;
+            if (still.matches || !inView || document.hidden) { draw(); return; }
+            frame = requestAnimationFrame(tick);
+        };
+
+        layout();
+        new IntersectionObserver((entries) => { inView = entries.some((e) => e.isIntersecting); sync(); }).observe(canvas);
+        document.addEventListener('visibilitychange', sync);
+        still.addEventListener('change', sync);
+        let resizing = 0;
+        addEventListener('resize', () => { clearTimeout(resizing); resizing = window.setTimeout(() => { layout(); draw(); }, 150); });
+        sync();
+    }
+</script>

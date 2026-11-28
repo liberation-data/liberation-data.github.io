@@ -1,0 +1,39 @@
+---
+// The blog: every post, newest first.
+import { getPosts, postDate as date } from '../../lib/posts';
+import Base from '../../layouts/Base.astro';
+
+const posts = await getPosts();
+---
+
+<Base title="Blog: Liberation Data" description="Writing by Jasper Blues on graph databases, AI and the tools around them.">
+    <main>
+        <section>
+            <div class="wrap">
+                <p class="eyebrow">Blog</p>
+                <h1>Writing.</h1>
+                <p class="lead">On graph databases, AI and the tools around them. <a href="/blog/rss.xml">Subscribe by RSS</a>.</p>
+                <ol>
+                    {posts.map((p) => (
+                        <li>
+                            <span class="meta">{date(p.data.date)}{p.data.series && ` · ${p.data.series}`}</span>
+                            <h2><a href={`/blog/${p.id}/`}>{p.data.title}</a></h2>
+                            {p.data.summary && <p>{p.data.summary}</p>}
+                        </li>
+                    ))}
+                </ol>
+            </div>
+        </section>
+    </main>
+</Base>
+
+<style>
+    h1 { margin: 0 0 14px; font-size: clamp(36px, 5vw, 52px); }
+    ol { margin: 48px 0 0; padding: 0; list-style: none; max-width: 760px; }
+    li { padding: 26px 0; border-top: 1px solid var(--line); }
+    .meta { font-size: 14px; color: var(--muted); }
+    h2 { margin: 6px 0 8px; font-size: 24px; }
+    h2 a { text-decoration: none; }
+    h2 a:hover { text-decoration: underline; }
+    li p { margin: 0; color: var(--muted); }
+</style>
