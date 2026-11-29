@@ -47,5 +47,5 @@ export async function drawChart(source, folder) {
 
 export default blocks('chart', async (source, folder) => {
     const { svg, label, caption } = await drawChart(source, folder);
-    return `<figure class="chart">${svg.replace('<svg ', `<svg role="img" aria-label="${escape(label)}" `)}${caption ? `<figcaption>${escape(caption)}</figcaption>` : ''}</figure>`;
+    return `<figure class="chart">${svg.replace('<svg ', () => `<svg role="img" aria-label="${escape(label)}" `)}${caption ? `<figcaption>${escape(caption)}</figcaption>` : ''}</figure>`;
 });

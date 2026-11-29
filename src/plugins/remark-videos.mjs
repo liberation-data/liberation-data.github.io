@@ -4,11 +4,13 @@
 // src/pages/blog/[id]/[file].ts; the player's script is in src/pages/blog/[id].astro.
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { visit } from 'unist-util-visit';
 import { blocks, escape } from './blocks.mjs';
 
 const KEYS = ['youtube', 'file', 'poster', 'caption'];
-const TYPES = /\.(mp4|webm)$/;
-const STILLS = /\.(jpe?g|png|webp)$/;
+const TYPES = /\.(mp4|webm)$/i;
+const STILLS = /\.(jpe?g|png|webp)$/i;
 const MAX = 25; // MB: GitHub refuses a file over 100, and a Pages site is meant to stay under 1 GB
 
 /** A video block's settings, checked, but not its files. */
@@ -46,18 +48,11 @@ export function videoFiles(video, folder) {
     return files;
 }
 
-/** Every video block in a post's Markdown. A block inside a longer fence is an example, so it is passed over. */
-export function findVideos(markdown) {
+/** Every video block in a post's Markdown, found by the parser that draws them, so neither sees a block the other misses. */
+export async function findVideos(markdown) {
     const found = [];
-    let fence = null;
-    for (const line of markdown.split('\n')) {
-        const [, ticks, info] = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/) ?? [];
-        if (!fence && ticks) fence = { ticks, lang: info.trim().split(/\s/)[0], lines: [] };
-        else if (fence && ticks && ticks[0] === fence.ticks[0] && ticks.length >= fence.ticks.length && !info.trim()) {
-            if (fence.lang === 'video') found.push(parseVideo(fence.lines.join('\n')));
-            fence = null;
-        } else fence?.lines.push(line);
-    }
+    const collect = () => (tree) => visit(tree, 'code', (node) => { if (node.lang === 'video') found.push(parseVideo(node.value)); });
+    await (await createMarkdownProcessor({ syntaxHighlight: false, remarkPlugins: [collect] })).render(markdown);
     return found;
 }
 

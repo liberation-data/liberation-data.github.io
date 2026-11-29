@@ -85,9 +85,10 @@ To publish, set `draft: false` and merge to `master`.
 
 `npm run medium -- my-post` writes `medium/my-post/post.html` (not committed). Open it in a browser, select all, copy, and
 paste into a new story. Charts become pictures, and YouTube videos become links on their own lines, which Medium turns
-into players. The command lists what is left to do by hand: clips, descriptions, the canonical link. The pictures are
+into players. SVG and WebP pictures become PNG. The command lists what is left to do by hand: clips, tables, embedded HTML,
+descriptions, the canonical link. The pictures are
 also in that folder, numbered, for any that the paste leaves out.
 
 ## Tests
 
-`npm test` covers the video block and the Medium copy.
+`npm test` covers the video block, `npm run posters` and the Medium copy.

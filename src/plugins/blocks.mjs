@@ -6,7 +6,7 @@ import { visit } from 'unist-util-visit';
 
 export const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-/** A remark plugin that draws each `lang` block with `draw(source, folder)`, which returns HTML. */
+/** A remark plugin that draws each `lang` block with `draw(source, folder, node)`, which returns HTML. */
 export const blocks = (lang, draw) => () => async (tree, file) => {
     const folder = dirname(file.path ?? file.history?.[0] ?? '.');
     const jobs = [];
@@ -14,7 +14,7 @@ export const blocks = (lang, draw) => () => async (tree, file) => {
         if (node.lang !== lang || !parent) return;
         jobs.push(
             Promise.resolve()
-                .then(() => draw(node.value, folder))
+                .then(() => draw(node.value, folder, node))
                 .then((html) => { parent.children[index] = { type: 'html', value: html }; })
                 .catch((error) => { error.line = node.position?.start.line ?? 0; throw error; })
         );

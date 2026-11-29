@@ -64,7 +64,7 @@ const date = postDate(post.data.date);
         // A pause that isn't ours is the visitor's, and is kept.
         clip.addEventListener('pause', () => { if (!ours) stopped = true; ours = false; });
         clip.addEventListener('play', () => { stopped = false; });
-        new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }, { threshold: 0.4 }).observe(clip);
+        new IntersectionObserver((entries) => { inView = entries.at(-1)!.isIntersecting; sync(); }, { threshold: 0.4 }).observe(clip);
         document.addEventListener('visibilitychange', sync);
         still.addEventListener('change', () => { if (still.matches && !clip.paused) { ours = true; clip.pause(); } else sync(); });
     }

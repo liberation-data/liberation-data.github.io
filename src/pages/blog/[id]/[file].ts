@@ -11,7 +11,7 @@ export async function getStaticPaths() {
     const paths = new Map<string, { params: { id: string; file: string }; props: { path: string } }>();
     for (const post of await getPosts()) {
         const folder = join(process.cwd(), 'src/content/blog', post.id);
-        for (const video of findVideos(post.body ?? '')) {
+        for (const video of await findVideos(post.body ?? '')) {
             for (const file of videoFiles(video, folder)) {
                 const path = join(folder, file);
                 const { size } = await stat(path);

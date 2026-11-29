@@ -13,7 +13,8 @@ import { drawChart } from '../src/plugins/remark-charts.mjs';
 import { parseVideo } from '../src/plugins/remark-videos.mjs';
 
 const SITE = 'https://liberation-data.com';
-const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' };
+const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' }; // the rest become PNG
+const LOCAL = /^(?![a-z][a-z\d+.-]*:|\/\/)./i; // an address within the post or the site
 
 export async function exportPost(folder, out) {
     const { frontmatter, content } = parseFrontmatter(readFileSync(join(folder, 'index.md'), 'utf8'));
@@ -21,53 +22,80 @@ export async function exportPost(folder, out) {
     rmSync(out, { recursive: true, force: true });
     mkdirSync(out, { recursive: true });
     let n = 0;
-    const keep = (name, data) => { const file = `${String(++n).padStart(2, '0')}-${name}`; writeFileSync(join(out, file), data); return file; };
+    // Pictures, charts and clips are numbered in the order they come in the post, whichever is drawn first.
+    const number = (name) => `${String(++n).padStart(2, '0')}-${name}`;
+    const save = (file, data) => writeFileSync(join(out, file), data);
     const inline = (data, type) => `data:${type};base64,${data.toString('base64')}`;
 
-    const charts = blocks('chart', async (source) => {
+    const charts = blocks('chart', async (source, _, node) => {
         const { svg, label, caption } = await drawChart(source, folder);
         const png = await sharp(Buffer.from(svg), { density: 192 }).flatten({ background: '#ffffff' }).png().toBuffer();
-        keep('chart.png', png);
+        save(node.file, png);
         return `<figure><img src="${inline(png, 'image/png')}" alt="${escape(label)}">${caption ? `<figcaption>${escape(caption)}</figcaption>` : ''}</figure>`;
     });
-    const videos = blocks('video', (source) => {
+    const videos = blocks('video', (source, _, node) => {
         const video = parseVideo(source);
         if (video.youtube) {
             const url = `https://www.youtube.com/watch?v=${video.youtube}`;
             todo.push(`Video "${video.caption}": if Medium shows only the link ${url}, put the cursor at its end and press Enter.`);
             return `<p>${url}</p>`;
         }
-        const file = `${String(++n).padStart(2, '0')}-${video.file}`;
+        const file = node.prefix + video.file;
         copyFileSync(join(folder, video.file), join(out, file));
         todo.push(`Clip "${video.caption}": Medium can't play ${file}. Put a GIF of it, or a YouTube link, where the post says [Clip].`);
         return `<p>[Clip: ${escape(video.caption)}]</p>`;
     });
-    // The post's own pictures, inside the page; and its links within the site, made absolute.
-    const links = () => (tree) => visit(tree, (node) => {
-        if (node.type === 'link' && /^\/(?!\/)/.test(node.url)) node.url = SITE + node.url;
-        else if (node.type === 'link' && /^#/.test(node.url)) node.url = `${SITE}/blog/${basename(folder)}/${node.url}`;
-        else if (node.type === 'image' && !/^[a-z]+:/i.test(node.url)) {
-            const path = resolve(folder, decodeURI(node.url));
-            if (!path.startsWith(resolve(folder) + sep) || !existsSync(path)) throw new Error(`no ${node.url} beside index.md`);
-            const data = readFileSync(path), type = TYPES[extname(path).toLowerCase()];
-            if (!type) throw new Error(`Medium can't take ${node.url}`);
-            keep(basename(path), data);
-            node.type = 'html';
-            node.value = `<img src="${inline(data, type)}" alt="${escape(node.alt ?? '')}">`;
-            if (!node.alt) todo.push(`Picture ${basename(path)} has no description: add one on Medium (Alt text).`);
-        }
-    });
+    // The post's own pictures, inside the page. Runs first, so it also numbers the charts and clips.
+    const pictures = () => async (tree) => {
+        const jobs = [], targets = new Map();
+        const picture = (src, alt) => {
+            const path = resolve(folder, decodeURI(src));
+            if (!path.startsWith(resolve(folder) + sep) || !existsSync(path)) throw new Error(`no ${src} beside index.md`);
+            if (!alt) todo.push(`Picture ${basename(path)} has no description: add one on Medium (Alt text).`);
+            const type = TYPES[extname(path).toLowerCase()];
+            const file = number(type ? basename(path) : `${basename(path, extname(path))}.png`);
+            return async () => {
+                const data = type ? readFileSync(path) : await sharp(path, { density: 192 }).png().toBuffer();
+                save(file, data);
+                return inline(data, type ?? 'image/png');
+            };
+        };
+        visit(tree, 'definition', (node) => { if (!targets.has(node.identifier)) targets.set(node.identifier, node.url); });
+        visit(tree, (node) => {
+            if (node.type === 'code' && node.lang === 'chart') node.file = number('chart.png');
+            else if (node.type === 'code' && node.lang === 'video' && /^\s*file:/m.test(node.value)) node.prefix = number('');
+            else if (node.type === 'image' || node.type === 'imageReference') {
+                const src = node.url ?? targets.get(node.identifier);
+                if (!LOCAL.test(src)) return;
+                const data = picture(src, node.alt);
+                jobs.push(async () => { node.type = 'html'; node.value = `<img src="${await data()}" alt="${escape(node.alt ?? '')}">`; });
+            } else if (node.type === 'html' && !node.value.startsWith('<!--')) {
+                if (/<(iframe|video|audio|object|embed|svg)\b/i.test(node.value)) todo.push(`HTML that Medium may drop: ${node.value.slice(0, 80)}`);
+                for (const [tag] of node.value.matchAll(/<img\b[^>]*>/gi)) {
+                    const [, quote, src] = tag.match(/\ssrc\s*=\s*(["'])(.*?)\1/i) ?? [];
+                    if (!quote || !LOCAL.test(src)) continue;
+                    const data = picture(src, /\salt\s*=\s*(["']).+?\1/i.test(tag));
+                    jobs.push(async () => { const to = await data(); node.value = node.value.replace(tag, () => tag.replace(`${quote}${src}${quote}`, () => `"${to}"`)); });
+                }
+            } else if (node.type === 'table') todo.push('Table: Medium has none. Put a picture of it, or a list, in its place.');
+        });
+        for (const job of jobs) await job();
+    };
 
-    const processor = await createMarkdownProcessor({ syntaxHighlight: false, remarkPlugins: [links, charts, videos] });
-    const { code } = await processor.render(content, { fileURL: new URL(`file://${resolve(folder, 'index.md')}`) });
+    const processor = await createMarkdownProcessor({ syntaxHighlight: false, remarkPlugins: [pictures, charts, videos] });
+    const { code: drawn } = await processor.render(content, { fileURL: new URL(`file://${resolve(folder, 'index.md')}`) });
     const url = `${SITE}/blog/${basename(folder)}/`;
+    const home = frontmatter.canonical ?? url;
+    // Links within the site, made absolute in the finished HTML, which also has the footnotes' links and the post's own HTML.
+    const code = drawn.replace(/(<a\b(?:[^>"]|"[^"]*")*?\shref=")([^"]*)/g, (all, start, to) => (LOCAL.test(to) || to.startsWith('//') ? start + new URL(to, url).href : all));
     writeFileSync(join(out, 'post.html'), `<!doctype html><meta charset="utf-8"><title>${escape(frontmatter.title)}</title>
 <style>body { max-width: 680px; margin: 40px auto; font: 18px/1.6 Georgia, serif } img { max-width: 100% } pre { background: #f2f2f2; padding: 16px; overflow-x: auto }</style>
 <h1>${escape(frontmatter.title)}</h1>
 ${frontmatter.summary ? `<h2>${escape(frontmatter.summary)}</h2>\n` : ''}${code}
-<p><em>Originally published at <a href="${url}">liberation-data.com</a>.</em></p>
+<p><em>Originally published at <a href="${escape(home)}">${new URL(home).hostname}</a>.</em></p>
 `);
-    todo.push(`Canonical link: in the story's settings, Advanced settings, set it to ${url}`);
+    if (frontmatter.draft) todo.unshift(`The post is a draft: publish it at ${url} first, so its links work.`);
+    todo.push(`Canonical link: in the story's settings, Advanced settings, set it to ${home}`);
     return { pictures: n, todo };
 }
 
