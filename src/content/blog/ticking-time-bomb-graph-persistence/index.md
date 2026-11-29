@@ -1,7 +1,7 @@
 ---
 title: "The (Very Slowly) Ticking Time-Bomb in Your Graph Persistence Stack"
 date: 2026-02-17
-summary: "How relational-era ORM patterns quietly sabotage graph-powered apps — and what to use instead"
+summary: "Why some ORM patterns don’t translate well to graph databases, and what to use instead."
 tags: ["Embabel", "Neo4j", "AI", "Kotlin", "Java"]
 medium: https://medium.com/@jasper.blues/the-very-slowly-ticking-time-bomb-in-your-graph-persistence-stack-6da1a8da9515
 ---
