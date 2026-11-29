@@ -5,7 +5,8 @@ to `master` and published to the `gh-pages` branch, which GitHub Pages serves at
 
 - `src/pages/index.astro`: the home page, styles included. The hero's graph is drawn by the script at its end.
 - `src/layouts/Base.astro`: the top bar and the footer. The footer's elements strip is also on fornax4j.org,
-  drivine.org and liberation-data.com/desk/; keep the copies in step.
+  drivine.org and liberation-data.com/desk/; keep the copies in step, apart from its line of text, which here doesn't
+  name Liberation Data, and which element is lit.
 - `src/content/blog/`: one folder per post (see below), served at `/blog/<folder>/`, plus `/blog/rss.xml`.
 - `src/plugins/remark-charts.mjs`: draws the posts' charts at build time.
 - `public/`: the CNAME, `.nojekyll`, the Neo4j certificate, and redirects from the 2018 site's addresses.

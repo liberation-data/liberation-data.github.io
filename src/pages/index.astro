@@ -111,7 +111,7 @@ const JOIN = [
                 </div>
                 <h3 class="join" id="join">Join in</h3>
                 <ul>
-                    {JOIN.map((j) => (<li><h3>{j.name}</h3><p set:html={j.text} /></li>))}
+                    {JOIN.map((j) => (<li><h4>{j.name}</h4><p set:html={j.text} /></li>))}
                 </ul>
                 <p class="all"><a href={ORG}>Find us on GitHub →</a></p>
             </div>
@@ -200,7 +200,7 @@ const JOIN = [
 
     .work { background: var(--sand); }
     .work ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin: 36px 0 0; padding: 0; list-style: none; }
-    .work h3 { margin: 0 0 8px; font-size: 21px; }
+    .work h4 { margin: 0 0 8px; font-size: 21px; line-height: 1.15; letter-spacing: -0.01em; }
     .work li { border-top: 2px solid var(--ink); padding-top: 18px; }
     .work li p { margin: 0; color: var(--muted); }
 
@@ -234,7 +234,7 @@ const JOIN = [
     .writing .all, .work .all { margin: 28px 0 0; font-weight: 500; }
     .story { max-width: 680px; }
     .story p { margin: 0 0 16px; font-size: 19px; color: var(--muted); }
-    .work h3.join { margin: 48px 0 0; font-size: 26px; scroll-margin-top: 24px; }
+    .work .join { margin: 48px 0 0; font-size: 26px; scroll-margin-top: 24px; }
 
     .contact { background: var(--sand); }
     .contact .lead { margin: 0 0 28px; }
