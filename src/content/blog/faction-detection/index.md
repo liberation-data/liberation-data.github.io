@@ -1,7 +1,7 @@
 ---
 title: "Faction Detection: Reading the Review Graph Before the Fork"
 date: 2026-03-31
-summary: "Today we’re building a tool that can predict IMMINENT forks in open source and large enterprise projects, using nothing but pull request comment data."
+summary: "Can we spot an impending fork in an open-source project by analysing its pull request discussions? Let’s build something to find out."
 tags: ["Embabel", "Neo4j", "AI", "Data Science", "Java"]
 medium: https://medium.com/@jasper.blues/faction-detection-reading-the-review-graph-before-the-fork-75e100898160
 ---

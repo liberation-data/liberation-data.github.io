@@ -1,8 +1,8 @@
 ---
-// The home page: Liberation Data as the home of Jasper Blues' open-source work in data and AI. The projects (the four
-// elements of Embabel Worlds), why they share a name, the person behind them, the writing, and a quiet hello. The hero
-// is a graph drawn by the script at the end: nodes in the four elements' colours, drifting very slowly, joined when
-// they come near one another.
+// The home page: Liberation Data as the home of Jasper Blues' open-source work in data and AI. The person behind it, how
+// it came about and how to join in, the projects (the four elements of Embabel Worlds), the writing, and a quiet hello.
+// The hero is a graph drawn by the script at the end: nodes in the four elements' colours, drifting very slowly, joined
+// when they come near one another.
 import { getPosts, postDate as date } from '../lib/posts';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
@@ -12,9 +12,9 @@ const ORG = 'https://github.com/liberation-data';
 const posts = await getPosts();
 
 const ELEMENTS = [
-    { key: 'fire', element: 'Fire', name: 'Fornax', href: 'https://fornax4j.org', text: 'Open models as plain Java calls: chat, vision, documents, images, songs, video and speech, on your GPU, inside your JVM.' },
-    { key: 'water', element: 'Water', name: 'Drivine', href: 'https://drivine.org', text: 'A graph database client for TypeScript, Python and the JVM: Neo4j, Memgraph, FalkorDB, Oracle, Postgres and SQLite, with Cypher on all of them.' },
-    { key: 'air', element: 'Air', name: 'Desk', href: '/desk/', text: 'A desktop for the web, for React: windows, a dock, menus and commands, for apps where people need two things side by side.' },
+    { key: 'fire', element: 'Fire', name: 'Fornax', href: 'https://fornax4j.org', text: 'Run open models directly from Java on your GPU. Generate text, images, music, video and speech, or work with vision and document models.' },
+    { key: 'water', element: 'Water', name: 'Drivine', href: 'https://drivine.org', text: 'Work with graph data from TypeScript, Python or the JVM. Supports Cypher across Neo4j, Memgraph, FalkorDB, Oracle, Postgres and SQLite.' },
+    { key: 'air', element: 'Air', name: 'Desk', href: '/desk/', text: 'A React library for building web apps with desktop-style windows, menus, a dock and a command system.' },
     { key: 'earth', element: 'Earth', name: 'Coming soon', href: '', text: 'The fourth element is on its way.' }
 ];
 
@@ -27,21 +27,21 @@ const ICONS: Record<string, string[]> = {
 };
 
 const FACTS = [
-    { title: '8-bit beginnings', html: 'Started programming in the 80s, on the Commodore 64 and the Apple II.' },
-    { title: 'SpringSource', html: 'A member of SpringSource, the company behind the Spring Framework, in the 2000s.' },
-    { title: 'Typhoon', html: '<a href="https://github.com/appsquickly/typhoon">Dependency injection for Objective-C and Swift</a>, made at AppsQuick.ly, my mobile team for audio and visual media.' },
-    { title: 'Open-source author', html: 'Creator of <a href="https://drivine.org">Drivine</a>, <a href="https://fornax4j.org">Fornax</a> and <a href="/desk/">Desk</a>, the projects above.' },
-    { title: 'Graph databases', html: 'Deep experience in graph databases, like Neo4j (<a href="/certifications/jasper-blues-neo.pdf">certified</a>), and the client library to match: <a href="https://drivine.org">Drivine</a>.' }
+    { title: '8-bit beginnings', html: 'Started programming in the 80s on the Commodore 64 and Apple II.' },
+    { title: 'SpringSource', html: 'Worked at the company behind the Spring Framework in the 2000s.' },
+    { title: 'Typhoon', html: 'Built an <a href="https://github.com/appsquickly/typhoon">open-source dependency injection framework</a> for Objective-C and Swift at AppsQuick.ly.' },
+    { title: 'Open source', html: 'Creator of <a href="https://drivine.org">Drivine</a>, <a href="https://fornax4j.org">Fornax</a> and <a href="/desk/">Desk</a>.' },
+    { title: 'Graph databases', html: 'Long-time graph database developer and <a href="/certifications/jasper-blues-neo.pdf">certified Neo4j professional</a>.' }
 ];
 
 const JOIN = [
-    { name: 'Use it, and say so', text: 'Star the repos you use, and tell us what you built in <a href="https://github.com/liberation-data/.github/discussions">Discussions</a>. Knowing where a library is used is how we know what to look after.' },
-    { name: 'Open an issue', text: 'A bug, a rough edge, a question the docs didn’t answer: every one makes the next person’s day easier.' },
-    { name: 'Send a pull request', text: 'Code, docs, examples or a fix to a typo. Small is welcome, and you’ll get a real review from a person.' }
+    { name: 'Show us what you’ve built', text: 'If you’re using one of the libraries, I’d love to see what you’re doing with it. Star the repo or share your project in <a href="https://github.com/liberation-data/.github/discussions">Discussions</a>.' },
+    { name: 'Open an issue', text: 'Found a bug? Something awkward to use or poorly documented? Open an issue. It’s useful to know.' },
+    { name: 'Send a pull request', text: 'Code, documentation, examples and typo fixes are all welcome. It doesn’t have to be a big contribution.' }
 ];
 ---
 
-<Base title="Liberation Data: open source for data and AI" description="Liberation Data is the home of Jasper Blues’ open-source work in data and AI: Fornax, Drivine and Desk, published under a shared name that every contributor has a stake in." dark>
+<Base title="Liberation Data: open source for data and AI" description="Open-source software for data and AI: Fornax, Drivine and Desk." dark>
     <header class="hero">
         <canvas class="graph" aria-hidden="true"></canvas>
         <div class="wrap">
@@ -49,8 +49,8 @@ const JOIN = [
                 <p class="eyebrow">Open source for data &amp; AI</p>
                 <h1>Let your data tell its story.</h1>
                 <p class="lede">
-                    Liberation Data is the home of Jasper Blues’ open-source work in data and AI. It’s published under a
-                    shared name rather than one person’s, so everyone who contributes has an equal stake in it.
+                    Liberation Data is home to the open-source projects I started and now develop with others, primarily in
+                    data and AI.
                 </p>
                 <div class="actions">
                     <a class="button primary" href="#projects">See the projects</a>
@@ -61,13 +61,69 @@ const JOIN = [
     </header>
 
     <main>
+        <section class="who" id="who">
+            <div class="wrap">
+                <div>
+                    <p class="eyebrow">Who</p>
+                    <h2>Serious play.</h2>
+                    <p>
+                        I’m Jasper Blues. I like to muck around with ideas. I’ll write a prototype, read up on something, go off
+                        on a tangent and find a connection I wasn’t looking for. It’s often more interesting than whatever I set
+                        out to do. That’s how most of these projects started.
+                    </p>
+                    <p>
+                        Fornax came about while I was making AI-generated country music for <a href="https://endlesscountry.com">Endless Country</a>.
+                        I wanted to run models from Java as easily as I could from Python. The library I wanted didn’t exist, so I
+                        built it.
+                    </p>
+                    <p>
+                        I started programming on 8-bit computers in the 80s. These days I’m particularly interested in <a href="https://drivine.org">graph databases</a> and
+                        what AI agents can do with them.
+                    </p>
+                </div>
+                <Image class="portrait" src={jasper} width={900} height={720} fit="cover" widths={[480, 900]} sizes="(max-width: 960px) calc(100vw - 32px), 440px" alt="Jasper Blues, in a navy jacket, looking down in thought" />
+                <ul class="facts">
+                    {FACTS.map((f) => (<li><b>{f.title}</b><span set:html={f.html} /></li>))}
+                </ul>
+            </div>
+        </section>
+
+        <section class="work" id="story">
+            <div class="wrap">
+                <p class="eyebrow">Background</p>
+                <h2>How it came about</h2>
+                <div class="story">
+                    <p>
+                        Towards the end of 2018, an engagement that I’d envisaged becoming a longer-term partnership came to an
+                        unexpected end. I had some creative work that needed a home, so I started Liberation Data.
+                    </p>
+                    <p>
+                        I’d intended to build a consulting business, but with an international move and a kid heading overseas
+                        to study, it wasn’t the best time for it.
+                    </p>
+                    <p>Instead, some pretty cool open-source projects ended up here.</p>
+                    <p>
+                        Today, I’m working with Rod Johnson and the team at <a href="https://embabel.com">Embabel</a>. Some of these
+                        projects were created or adapted along the way and, thanks to Rod’s sponsorship, they’re shared with the
+                        community.
+                    </p>
+                    <p>You never know what’s around the corner.</p>
+                </div>
+                <h3 class="join" id="join">Join in</h3>
+                <ul>
+                    {JOIN.map((j) => (<li><h4>{j.name}</h4><p set:html={j.text} /></li>))}
+                </ul>
+                <p class="all"><a href={ORG}>Find us on GitHub →</a></p>
+            </div>
+        </section>
+
         <section class="elements" id="projects">
             <div class="wrap">
                 <div class="head">
                     <p class="eyebrow">The projects</p>
                     <h2>Four elements of Embabel Worlds.</h2>
                     <p class="lead">
-                        Each is an open-source project of its own, useful on its own. Together they are four elements of <a href="https://worlds.embabel.com">Embabel Worlds</a>, the platform for AI agents from <a href="https://embabel.com">Embabel</a>.
+                        They’re independent open-source projects. Fornax, Drivine and Desk are part of <a href="https://worlds.embabel.com">Embabel Worlds</a>, and Drivine is used with <a href="https://github.com/embabel/embabel-agent">Embabel Agent</a> too.
                     </p>
                 </div>
                 <ul class="cards">
@@ -82,53 +138,10 @@ const JOIN = [
             </div>
         </section>
 
-        <section class="work" id="join">
-            <div class="wrap">
-                <p class="eyebrow">A shared name</p>
-                <h2>Ours, not mine.</h2>
-                <p class="lead">
-                    I started these projects, but I’d rather they weren’t “Jasper’s libraries”. Publishing them as Liberation
-                    Data gives everyone who fixes a bug, writes a page of docs or answers someone’s question a name they
-                    share equally, and can call their own.
-                </p>
-                <ul>
-                    {JOIN.map((j) => (<li><h3>{j.name}</h3><p set:html={j.text} /></li>))}
-                </ul>
-                <p class="all"><a href={ORG}>Find us on GitHub →</a></p>
-            </div>
-        </section>
-
-        <section class="who" id="who">
-            <div class="wrap">
-                <div>
-                    <p class="eyebrow">Who</p>
-                    <h2>Serious play.</h2>
-                    <p>
-                        I’m Jasper Blues. I work personally and a little irreverently: I don’t start with a formal analysis,
-                        I start by fooling around. Sketching a model, trying a query, building something small to see what the data
-                        does. Inspiration and discovery lead, the deep thinking happens along the way, and it works. Most of
-                        these projects began that way.
-                    </p>
-                    <p>
-                        Fornax did. I was making <a href="https://endlesscountry.com">Endless Country</a>, AI-made country
-                        songs, and realised the JVM needed what Python already had: a simple way to run models on the GPU.
-                        So I built one.
-                    </p>
-                    <p>
-                        My home ground has moved a lot since I started out on 8-bit machines. These days it’s <a href="https://drivine.org">graph-shaped data</a>, and the models and agents that reason over it.
-                    </p>
-                </div>
-                <Image class="portrait" src={jasper} width={900} height={720} fit="cover" widths={[480, 900]} sizes="(max-width: 960px) calc(100vw - 32px), 440px" alt="Jasper Blues, in a navy jacket, looking down in thought" />
-                <ul class="facts">
-                    {FACTS.map((f) => (<li><b>{f.title}</b><span set:html={f.html} /></li>))}
-                </ul>
-            </div>
-        </section>
-
         <section class="writing">
             <div class="wrap">
                 <p class="eyebrow">Writing</p>
-                <h2>From the blog.</h2>
+                <h2>From the blog</h2>
                 <ul>
                     {posts.slice(0, 3).map((p) => (
                         <li>
@@ -147,10 +160,10 @@ const JOIN = [
         <section class="contact" id="contact">
             <div class="wrap">
                 <p class="eyebrow">Say hello</p>
-                <h2>Questions, ideas, or just hello.</h2>
+                <h2>Get in touch</h2>
                 <p class="lead">
-                    Write about the projects, something you’re building with them, or an idea for the next one. I’m also
-                    available for consulting in graph databases and AI.
+                    Drop me a line if you’re using one of the libraries, have an idea for a project or just fancy a chat. I’m
+                    also available for consulting in graph databases and AI.
                 </p>
                 <p><a class="button primary" href="mailto:jasper@liberation-data.com">jasper@liberation-data.com</a></p>
             </div>
@@ -187,7 +200,7 @@ const JOIN = [
 
     .work { background: var(--sand); }
     .work ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin: 36px 0 0; padding: 0; list-style: none; }
-    .work h3 { margin: 0 0 8px; font-size: 21px; }
+    .work h4 { margin: 0 0 8px; font-size: 21px; line-height: 1.15; letter-spacing: -0.01em; }
     .work li { border-top: 2px solid var(--ink); padding-top: 18px; }
     .work li p { margin: 0; color: var(--muted); }
 
@@ -212,7 +225,6 @@ const JOIN = [
     .card.soon h3 { color: #b8c6d6; font-style: italic; font-weight: 500; }
 
 
-    .writing { background: var(--sand); }
     .writing ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 36px 0 0; padding: 0; list-style: none; }
     .writing li a { display: block; height: 100%; padding: 24px; background: #fff; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: inherit; }
     .writing li a:hover, .writing li a:focus-visible { border-color: var(--link); color: inherit; }
@@ -220,8 +232,11 @@ const JOIN = [
     .writing h3 { margin: 8px 0 10px; font-size: 20px; color: var(--link); }
     .writing li p { margin: 0; font-size: 15px; color: var(--muted); }
     .writing .all, .work .all { margin: 28px 0 0; font-weight: 500; }
-    .work .lead { margin: 0; }
+    .story { max-width: 680px; }
+    .story p { margin: 0 0 16px; font-size: 19px; color: var(--muted); }
+    .work .join { margin: 48px 0 0; font-size: 26px; scroll-margin-top: 24px; }
 
+    .contact { background: var(--sand); }
     .contact .lead { margin: 0 0 28px; }
 
     @media (max-width: 960px) {
