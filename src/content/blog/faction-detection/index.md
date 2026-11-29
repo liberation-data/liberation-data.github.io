@@ -27,7 +27,7 @@ That paper launched an entire subfield. “[Zachary’s Karate Club](https://en.
 
 The insight is simple and a little unsettling: the structure of who-talks-to-whom contains more information about an impending split than anything anyone actually says. The faction is already in the graph before anyone announces it.
 
-![](./1-ace8tkpZJdrbpXEKKunb1A.png)
+![Graph of Zachary’s Karate Club: 34 numbered members joined by lines, in two colours. The green group gathers around member 1 and the orange group around members 33 and 34.](./1-ace8tkpZJdrbpXEKKunb1A.png)
 
 ## Wax on, fork off
 

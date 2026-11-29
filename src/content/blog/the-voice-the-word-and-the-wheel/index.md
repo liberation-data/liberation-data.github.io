@@ -68,7 +68,7 @@ Then something _weird_ happens. _Mathematical operations on meaning become possi
 king − man + woman = queen
 ```
 
-![](./1-twL4h1gY00mJcjnH_Ijzow.png)
+![Diagram: word vectors drawn as a parallelogram. The arrow from man to king is parallel to the arrow from woman to queen, so queen ≈ king − man + woman.](./1-twL4h1gY00mJcjnH_Ijzow.png)
 
 Let. That. Sink. In. 🤯
 
@@ -100,7 +100,7 @@ Then we abstracted it into writing. Then into mathematics. Then into embeddings.
 
 And now? We bring it back to voice. The wheel comes full circle.
 
-![](./1-vZTrP1q-lJrpmzZTgYW9zw.png)
+![Diagram: an ornate eight-spoked wheel, with arrows running round it from Mind to Word to Glyph to Embedding and back to Mind](./1-vZTrP1q-lJrpmzZTgYW9zw.png)
 
 Because voice is primal.
 

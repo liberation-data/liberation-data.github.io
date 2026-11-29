@@ -6,7 +6,7 @@ tags: ["Embabel", "Neo4j", "AI", "Kotlin", "Java"]
 medium: https://medium.com/@jasper.blues/the-very-slowly-ticking-time-bomb-in-your-graph-persistence-stack-6da1a8da9515
 ---
 
-![](./1-NGQOt8nk7YYOf88cprA3FA.png)
+![Cartoon: four developers with coffee stand around a huge time bomb showing one second left, by a server labelled “Graph Persistence Layer” and a sign reading “Works in Dev ✓”. “So… when does it go off?” “It’s taking its sweet time…”](./1-NGQOt8nk7YYOf88cprA3FA.png)
 
 At [Embabel](http://github.com/embabel/embabel-agent) recently I’ve been working on persistence. Graph database persistence to be specific. It is an important part of AI-powered applications. Linked RAG document chunks, chat-bot conversation storage, contextual memories — these have all been on the agenda.
 
@@ -15,7 +15,7 @@ You choose a graph database (and we love [Neo4j](https://neo4j.com/)) for good r
 - **Relationships are first-class citizens**, not afterthoughts bolted on through join tables. Your data _is_ connected, and the database knows it.
 - **Flexible schema** — add new node types, new relationships, new properties without migration scripts that read like courtroom transcripts from a trial your schema lost.
 
-![](./1-mT_pJ1Uoce_aMPFjuqtgig.png)
+![Cartoon: a courtroom with an ALTER TABLE statement on the wall. The judge, gavel raised, says “All rise. The table will now be altered!!” Someone in the gallery replies “Objection! Overly complicated!”](./1-mT_pJ1Uoce_aMPFjuqtgig.png)
 
 - **Performance for connected data** — traversing relationships is what the engine is optimized for. No join penalties. Constant-time hops. In a graph, following a relationship is a pointer chase. In SQL, it’s a reunion tour for a band that probably should’ve retired in the ’90s.
 - **The data model matches how you think.** Draw it on a whiteboard, and you’ve basically written your schema.
@@ -29,7 +29,7 @@ And for a while, it works. Then it doesn’t.
 
 You’re debugging a query the OGM generated, and it’s… a lot. You didn’t write it. You _couldn’t_ have written it — not like this, not with this many nested **OPTIONAL MATCH** clauses and **COLLECT** calls wrapping other **COLLECT** calls. It emerged from the abstraction layer fully formed, like a butterfly — if butterflies were at first iridescent, majestic… and then faintly demonic if you look too closely.
 
-![](./1-FMmElmnhbMUCF3TITigLBQ.png)
+![Cartoon: a fiery demon butterfly, its wings covered in OPTIONAL MATCH and COLLECT clauses, looms over a developer at a laptop, who says “Good god! What is that?”](./1-FMmElmnhbMUCF3TITigLBQ.png)
 
 The specific problems are familiar to anyone who’s lived with an Object Graph Mapper (OGM) long enough:
 
