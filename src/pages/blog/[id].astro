@@ -36,6 +36,40 @@ const date = postDate(post.data.date);
     </main>
 </Base>
 
+<script>
+    // Videos (src/plugins/remark-videos.mjs). YouTube: the still is a link to the video, so it works without this; a plain
+    // press swaps in the player, the first thing the page asks of YouTube. Clips: each plays while it is in view, unless
+    // the visitor asks for less motion or has paused it.
+    for (const play of document.querySelectorAll<HTMLAnchorElement>('a.play[data-youtube]')) {
+        play.addEventListener('click', (event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const player = document.createElement('iframe');
+            player.src = `https://www.youtube-nocookie.com/embed/${play.dataset.youtube}?autoplay=1`;
+            player.title = play.dataset.title ?? 'Video';
+            player.allow = 'autoplay; encrypted-media; picture-in-picture';
+            player.allowFullscreen = true;
+            play.replaceWith(player);
+            player.focus();
+        });
+    }
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    for (const clip of document.querySelectorAll<HTMLVideoElement>('video.clip')) {
+        let inView = false, ours = false, stopped = false;
+        const sync = () => {
+            const go = inView && !still.matches && !document.hidden && !stopped;
+            if (go) void clip.play().catch(() => {});
+            else if (!clip.paused && (!inView || document.hidden)) { ours = true; clip.pause(); }
+        };
+        // A pause that isn't ours is the visitor's, and is kept.
+        clip.addEventListener('pause', () => { if (!ours) stopped = true; ours = false; });
+        clip.addEventListener('play', () => { stopped = false; });
+        new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }, { threshold: 0.4 }).observe(clip);
+        document.addEventListener('visibilitychange', sync);
+        still.addEventListener('change', () => { if (still.matches && !clip.paused) { ours = true; clip.pause(); } else sync(); });
+    }
+</script>
+
 <style>
     article { max-width: 760px; margin: 0 auto; padding: 72px 32px 96px; }
     header { margin-bottom: 40px; }
@@ -49,6 +83,13 @@ const date = postDate(post.data.date);
     .body :global(blockquote) { margin: 24px 0; padding: 4px 22px; border-left: 3px solid var(--water-ink); color: var(--muted); }
     .body :global(figure.video) { margin: 28px 0; }
     .body :global(figure.video iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 10px; }
+    .body :global(figure.video .clip) { display: block; width: 100%; height: auto; border-radius: 10px; }
+    .body :global(figure.video .play) { position: relative; display: block; border-radius: 10px; }
+    .body :global(figure.video .play img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin: 0; }
+    .body :global(figure.video .play svg) { position: absolute; left: 50%; top: 50%; width: 68px; height: 48px; transform: translate(-50%, -50%); fill: var(--link); stroke: rgba(255, 255, 255, 0.5); stroke-width: 1; transition: fill 0.2s ease; }
+    .body :global(figure.video .play svg path) { fill: #fff; stroke: none; }
+    .body :global(figure.video .play:hover svg), .body :global(figure.video .play:focus-visible svg) { fill: var(--link-hover); }
+    .body :global(figure.video .play:focus-visible) { outline: 3px solid var(--link); outline-offset: 3px; }
     .body :global(figure.video figcaption) { margin-top: 8px; font-size: 15px; color: var(--muted); }
     .body :global(hr) { margin: 48px auto; width: 120px; border: 0; border-top: 1px solid var(--line); }
     .body :global(figure.chart) { margin: 28px 0; }

@@ -3,10 +3,10 @@
 // elements' colours are the defaults; a spec can override any of them. A spec whose "data" has a "url" reads it
 // relative to the post's own folder, so a post can keep its CSV or JSON beside its Markdown.
 import { readFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { visit } from 'unist-util-visit';
+import { resolve } from 'node:path';
 import * as vega from 'vega';
 import { compile } from 'vega-lite';
+import { blocks, escape } from './blocks.mjs';
 
 const COLOURS = ['#1d6582', '#e07b28', '#0f8a7e', '#7a9a3a', '#5b7fb5', '#a9480c'];
 const INK = '#16202e', MUTED = '#4f5b6b', LINE = '#e0dbd2';
@@ -24,9 +24,8 @@ const CONFIG = {
     title: { color: INK, fontSize: 16, fontWeight: 700, anchor: 'start' }
 };
 
-const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-
-async function render(source, folder) {
+/** A chart block's SVG, with its caption and the words that describe it. */
+export async function drawChart(source, folder) {
     const spec = JSON.parse(source);
     const caption = spec.caption;
     delete spec.caption;
@@ -43,30 +42,10 @@ async function render(source, folder) {
     view.finalize();
     if (loadError) throw loadError;
     const label = spec.description ?? caption ?? (typeof spec.title === 'string' ? spec.title : 'Chart');
-    return `<figure class="chart">${svg.replace('<svg ', `<svg role="img" aria-label="${escape(label)}" `)}${caption ? `<figcaption>${escape(caption)}</figcaption>` : ''}</figure>`;
+    return { svg, label, caption };
 }
 
-export default function remarkCharts() {
-    return async (tree, file) => {
-        const folder = dirname(file.path ?? file.history?.[0] ?? '.');
-        const jobs = [];
-        visit(tree, 'code', (node, index, parent) => {
-            if (node.lang !== 'chart' || !parent) return;
-            jobs.push(
-                render(node.value, folder)
-                    .then((html) => { parent.children[index] = { type: 'html', value: html }; })
-                    .catch((error) => { error.line = node.position?.start.line; throw error; })
-            );
-        });
-        try {
-            await Promise.all(jobs);
-        } catch (error) {
-            // Astro hands the plugin the Markdown without its front matter, so node positions count from the body.
-            // Add the front matter's lines back so the line in the message is the line in index.md.
-            const raw = file.path ? await readFile(file.path, 'utf8').catch(() => null) : null;
-            const start = raw ? raw.indexOf(String(file.value)) : -1;
-            const offset = start > 0 ? raw.slice(0, start).split('\n').length - 1 : 0;
-            throw new Error(`${file.path}: chart at line ${error.line + offset}: ${error.message}`);
-        }
-    };
-}
+export default blocks('chart', async (source, folder) => {
+    const { svg, label, caption } = await drawChart(source, folder);
+    return `<figure class="chart">${svg.replace('<svg ', `<svg role="img" aria-label="${escape(label)}" `)}${caption ? `<figcaption>${escape(caption)}</figcaption>` : ''}</figure>`;
+});
