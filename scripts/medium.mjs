@@ -15,6 +15,9 @@ import { parseVideo } from '../src/plugins/remark-videos.mjs';
 const SITE = 'https://liberation-data.com';
 const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' }; // the rest become PNG
 const LOCAL = /^(?![a-z][a-z\d+.-]*:|\/\/)./i; // an address within the post or the site
+const IN_TAG = `(?:[^>"']|"[^"]*"|'[^']*')*`;
+const MARKUP = new RegExp(`(<!--.*?(?:-->|$)|<[a-z]${IN_TAG}>)`, 'is'); // a comment or a tag, whole
+const IMG_SRC = new RegExp(`^(<img\\b${IN_TAG}?\\ssrc\\s*=\\s*)("[^"]*"|'[^']*'|[^\\s"'>]+)`, 'i');
 
 export async function exportPost(folder, out) {
     const { frontmatter, content } = parseFrontmatter(readFileSync(join(folder, 'index.md'), 'utf8'));
@@ -69,13 +72,16 @@ export async function exportPost(folder, out) {
                 if (!LOCAL.test(src)) return;
                 const data = picture(src, node.alt);
                 jobs.push(async () => { node.type = 'html'; node.value = `<img src="${await data()}" alt="${escape(node.alt ?? '')}">`; });
-            } else if (node.type === 'html' && !node.value.startsWith('<!--')) {
-                if (/<(iframe|video|audio|object|embed|svg)\b/i.test(node.value)) todo.push(`HTML that Medium may drop: ${node.value.slice(0, 80)}`);
-                for (const [tag] of node.value.matchAll(/<img\b[^>]*>/gi)) {
-                    const [, quote, src] = tag.match(/\ssrc\s*=\s*(["'])(.*?)\1/i) ?? [];
-                    if (!quote || !LOCAL.test(src)) continue;
-                    const data = picture(src, /\salt\s*=\s*(["']).+?\1/i.test(tag));
-                    jobs.push(async () => { const to = await data(); node.value = node.value.replace(tag, () => tag.replace(`${quote}${src}${quote}`, () => `"${to}"`)); });
+            } else if (node.type === 'html') {
+                const parts = node.value.split(MARKUP).map((part) => (part.startsWith('<!--') ? '' : part));
+                node.value = parts.join('');
+                if (/<(iframe|video|audio|object|embed|svg|table)\b/i.test(node.value)) todo.push(`HTML that Medium may drop: ${node.value.slice(0, 80)}`);
+                for (const [i, tag] of parts.entries()) {
+                    const [, start, value] = tag.match(IMG_SRC) ?? [];
+                    const src = value?.replace(/^["']|["']$/g, '');
+                    if (!src || !LOCAL.test(src)) continue;
+                    const data = picture(src, /\salt\s*=\s*(?:(["'])(?!\1)|[^\s"'>])/i.test(tag));
+                    jobs.push(async () => { parts[i] = `${start}"${await data()}"${tag.slice(start.length + value.length)}`; node.value = parts.join(''); });
                 }
             } else if (node.type === 'table') todo.push('Table: Medium has none. Put a picture of it, or a list, in its place.');
         });

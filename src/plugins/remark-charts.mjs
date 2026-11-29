@@ -3,7 +3,7 @@
 // elements' colours are the defaults; a spec can override any of them. A spec whose "data" has a "url" reads it
 // relative to the post's own folder, so a post can keep its CSV or JSON beside its Markdown.
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { resolve, sep } from 'node:path';
 import * as vega from 'vega';
 import { compile } from 'vega-lite';
 import { blocks, escape } from './blocks.mjs';
@@ -36,7 +36,13 @@ export async function drawChart(source, folder) {
     // Read data files from the post's folder, not over the network. Vega logs a failed load and draws an empty chart,
     // so keep the error and fail the build with it instead.
     let loadError;
-    loader.load = async (uri) => readFile(resolve(folder, uri), 'utf8').catch((error) => { loadError ??= error; throw error; });
+    loader.load = async (uri) => {
+        try {
+            const path = resolve(folder, uri);
+            if (!path.startsWith(resolve(folder) + sep)) throw new Error(`"${uri}" isn't in the post's folder`);
+            return await readFile(path, 'utf8');
+        } catch (error) { loadError ??= error; throw error; }
+    };
     const view = new vega.View(vega.parse(compiled), { renderer: 'none', loader, logLevel: vega.None });
     const svg = await view.toSVG();
     view.finalize();

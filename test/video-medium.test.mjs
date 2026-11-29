@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import sharp from 'sharp';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import remarkVideos, { findVideos, parseVideo, videoFiles } from '../src/plugins/remark-videos.mjs';
-import remarkCharts from '../src/plugins/remark-charts.mjs';
+import remarkCharts, { drawChart } from '../src/plugins/remark-charts.mjs';
 import { exportPost } from '../scripts/medium.mjs';
 
 const ID = 'hY6ZFMIJdd4';
@@ -52,13 +52,16 @@ test('YouTube is a link with a still: nothing loads from YouTube, and the captio
     assert.match(html, new RegExp(`href="https://www.youtube.com/watch\\?v=${ID}"`));
     assert.match(html, new RegExp(`src="/blog/my-post/youtube-${ID}.jpg"`));
     assert.doesNotMatch(html, /<iframe|src="https?:/);
+    assert.match(html, new RegExp(`<a class="play" [^>]*data-youtube="${ID}" .*?aria-label="Play video: A `));
     assert.match(html, /data-title="A &#x22;B&#x22; <C>"/);
     assert.match(html, /<figcaption>A "B" &#x3C;C><\/figcaption>/);
 });
 
 test('a clip is muted and can be paused', async () => {
     const html = await render(post(block('file: ./a.mp4', 'caption: x'), { 'a.mp4': 'x' }));
-    assert.match(html, /<video class="clip" src="\/blog\/my-post\/a.mp4"[^>]* muted loop playsinline controls/);
+    assert.match(html, /<video class="clip" src="\/blog\/my-post\/a.mp4" aria-label="x" muted loop playsinline controls preload="metadata"/);
+    const poster = await render(post(block('file: ./a.mp4', 'poster: p.png', 'caption: x'), { 'a.mp4': 'x', 'p.png': PNG }));
+    assert.match(poster, /poster="\/blog\/my-post\/p.png" [^>]*preload="none"/);
 });
 
 test('a bad block fails the build, naming the post and its line in index.md', async () => {
@@ -133,6 +136,9 @@ test('posters saves the still a block needs, and nothing under the name of a pic
     assert.deepEqual(readdirSync(folder), ['index.md']);
     assert.equal(run(V).status, 0);
     assert.equal(readFileSync(join(folder, `youtube-${ID}.jpg`), 'utf8'), 'still');
+    writeFileSync(join(folder, `youtube-${ID}.jpg`), 'mine');
+    assert.equal(run(V).status, 0);
+    assert.equal(readFileSync(join(folder, `youtube-${ID}.jpg`), 'utf8'), 'mine');
     assert.equal(run('```video\nhello\n```').status, 1);
 });
 
@@ -183,4 +189,61 @@ test('the Medium copy of a CRLF draft that first appeared elsewhere, with no sum
     assert.match(html, /Originally published at <a href="https:\/\/example.com\/x">example.com<\/a>/);
     assert.match(todo, /^The post is a draft/);
     assert.match(todo, /set it to https:\/\/example.com\/x$/);
+});
+
+for (const [name, tag, expected] of [
+    ['the name also in alt', '<img alt="p.png" src="p.png">', '<img alt="p.png" src="DATA">'],
+    ['src= inside alt', '<img alt="x src=\'./q.png\'" src="./p.png">', '<img alt="x src=\'./q.png\'" src="DATA">'],
+    ['> inside alt', '<img alt="a > b" src="./p.png">', '<img alt="a > b" src="DATA">'],
+    ['no quotes', '<div><img src=./p.png alt=x></div>', '<div><img src="DATA" alt="x"></div>'],
+    ['after a comment', '<!-- n --> <img src="./p.png">', ' <img src="DATA">'],
+    ['in a comment', '<div><!-- <img src="./gone.png"> <iframe> --></div>', '<div></div>'],
+    ['in an attribute', '<div title="<!-- <img src=\'./p.png\'>">a</div>', '<div title="<!-- <img src=\'./p.png\'>">a</div>'],
+    ['elsewhere', '<img src="https://example.com/a.png">', '<img src="https://example.com/a.png">']
+]) test(`the Medium copy of an HTML picture: ${name}`, async () => {
+    const { html } = await medium(tag, { 'p.png': PNG });
+    assert.equal(html.match(/<\/h2>\n([^]*)\n<p><em>/)[1].replace(/data:[^"]*/, 'DATA').replaceAll('&#x27;', "'").trim(), expected.trim());
+});
+
+test('the Medium copy lists an HTML picture with an empty description, and an HTML table', async () => {
+    const { todo } = await medium('<img alt="" src="./p.png">\n\n<table><tr><td>1</td></tr></table>', { 'p.png': PNG });
+    assert.match(todo, /Picture p.png has no description/);
+    assert.match(todo, /may drop: <table>/);
+});
+
+test('the Medium copy escapes words, keeps captions, and leaves links in attributes and code alone', async () => {
+    const { html } = await medium(`${bars('1 < 2')}\n\n${block('file: a.mp4', 'caption: 3 < 4')}\n\n<a title="> href=" href="/x">a</a> \`<a href="/y">\``, { 'a.mp4': 'x' }, 'title: "</title> & T"\nsummary: "a < b"');
+    assert.match(html, /<title>&lt;\/title&gt; &amp; T<\/title>/);
+    assert.match(html, /<h2>a &lt; b<\/h2>/);
+    assert.match(html, /<figcaption>1 &#x3C; 2<\/figcaption>/);
+    assert.match(html, /\[Clip: 3 &#x3C; 4\]/);
+    assert.match(html, /<a title="> href=" href="https:\/\/liberation-data.com\/x">/);
+    assert.match(html, /<code>&#x3C;a href="\/y">/);
+});
+
+test('the Medium copy: an encoded name, the first of two references, and a chart with no transparency', async () => {
+    const folder = post(`![a](./a%20b.png) ![r]\n\n${bars('c')}\n\n[r]: ./p.png\n[r]: ./gone.png`, { 'a b.png': PNG, 'p.png': PNG });
+    await exportPost(folder, join(folder, 'out'));
+    assert.deepEqual(readdirSync(join(folder, 'out')).sort(), ['01-a b.png', '02-p.png', '03-chart.png', 'post.html']);
+    assert.equal((await sharp(join(folder, 'out/03-chart.png')).stats()).isOpaque, true);
+});
+
+test('the Medium copy refuses a picture in a folder whose name starts the same', async () => {
+    const folder = post('![x](../my-post-2/p.png)');
+    mkdirSync(`${folder}-2`);
+    writeFileSync(`${folder}-2/p.png`, PNG);
+    await assert.rejects(exportPost(folder, join(folder, 'out')), /beside index.md/);
+});
+
+test("a chart reads data from its post's folder only, and a missing file fails it", async () => {
+    const folder = post('', { 'in.csv': 'a\n1' });
+    const draw = (url) => drawChart(JSON.stringify({ data: { url }, mark: 'point', encoding: { x: { field: 'a', type: 'quantitative' } } }), folder);
+    writeFileSync(join(folder, '../out.csv'), 'a\n1');
+    await draw('./in.csv');
+    await assert.rejects(draw('../out.csv'), /isn't in the post's folder/);
+    await assert.rejects(draw(join(folder, '../out.csv')), /isn't in the post's folder/);
+    mkdirSync(`${folder}-2`);
+    writeFileSync(`${folder}-2/out.csv`, 'a\n1');
+    await assert.rejects(draw('../my-post-2/out.csv'), /isn't in the post's folder/);
+    await assert.rejects(draw('gone.csv'), /ENOENT/);
 });
