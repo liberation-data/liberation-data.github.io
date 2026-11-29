@@ -10,7 +10,7 @@ Documentation is essential. Reading documentation is… less enjoyable.
 
 We’ve all been there: you’re confident the answer is _somewhere_ in the docs, but after twenty minutes of Ctrl+F and clicking through navigation trees, you’re still hunting. What if you could just **ask**?
 
-![](./1-Afk6XUGsr0d3vGNZWPFPPg.jpeg)
+![Comic: a woman buried in paper asks “Where is the answer?!” while her dog wonders “Will she ever come play?” Hours and three cups of tea later, she tells a book “I wish I could just ask you, instead of ruffling through these pages”. The book grins: “Oh hey, I thought you’d never ask”.](./1-Afk6XUGsr0d3vGNZWPFPPg.jpeg)
 
 ## But hang on — don’t get too excited
 
@@ -20,7 +20,7 @@ You _can_ just ask. LLM-wrapped chatbots are a dime-a-dozen by now. However here
 
 The problem is that most RAG implementations treat your docs as a bag of text chunks, retrieve the closest matches, stuff them in a prompt, and hope for the best. Structure? Relationships? Context? **Lost in the chunking**.
 
-![](./1-atFF2QYLxESl15M9HHLjCg.png)
+![Cartoon: a funeral for a cactus in an open coffin. A woman and her dog look on as the priest says “Ashes to ash … wait, did this cactus drown?”](./1-atFF2QYLxESl15M9HHLjCg.png)
 
 We thought we could do better. And we had the **tools** to prove it.
 
@@ -30,7 +30,7 @@ Just as the first C compiler was written in C. The first Embabel learning tool w
 
 Right now, Embabel Hub is your starting point for exploring the Embabel agent framework. At its core, it’s a documentation site with a twist: an AI-powered guide named Jesse who actually _understands_ the docs.
 
-![](./0-8QN9pTOAJGuI0Q6z.jpg)
+![Screenshot: Embabel Hub, with the documentation behind a chat with Jesse. Asked about GOAP in Embabel, Jesse explains Goal-Oriented Action Planning and lists its key points.](./0-8QN9pTOAJGuI0Q6z.jpg)
 
 Ask Jesse a question like:
 
@@ -75,7 +75,7 @@ This can give promising results, but it loses something important: **structure**
 
 Documentation isn’t a bag of paragraphs. It has hierarchy like sections, subsections, code examples that relate to explanations. It has relationships — concepts that link to other concepts, APIs that depend on other APIs.
 
-![](./1-GIUFIBRog-4BL13a1y0Yfw.png)
+![Graph of a document: red and blue nodes joined by HAS_PARENT, PART_OF and NEXT_CHUNK relationships, many of them leading to one large green node](./1-GIUFIBRog-4BL13a1y0Yfw.png)
 
 ## Graph-Powered RAG with Embabel
 

@@ -134,7 +134,7 @@ RETURN n.name, r.travelTime, m.name
 
 This yields the following results:
 
-![](./S7rCAAa.png)
+![Query results, with travel times: St Germain to Intramuros, 9; St Germain to China Town, 5.6; Pigalle to NYC, 8.5; Pigalle to Montreal, 4; Pigalle to China Town, 6](./S7rCAAa.png)
 
 We can see that each `Metro` has a route to various other metros, and that the average travel time has been recorded.
 
@@ -153,7 +153,7 @@ WITH [metro IN nodes(paths) | metro.name] AS metros,
 RETURN metros, streets, travelTime
 ```
 
-![](./KJzt2T2.png)
+![Query results: six routes from Cavite Island to NYC, fastest first. The fastest goes by Intramuros and China Town and takes 26; the slowest takes 32.](./KJzt2T2.png)
 
 This query tells us the following:
 
