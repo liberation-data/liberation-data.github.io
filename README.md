@@ -8,7 +8,7 @@ to `master` and published to the `gh-pages` branch, which GitHub Pages serves at
   drivine.org and liberation-data.com/desk/; keep the copies in step, apart from its line of text, which here doesn't
   name Liberation Data, and which element is lit.
 - `src/content/blog/`: one folder per post (see below), served at `/blog/<folder>/`, plus `/blog/rss.xml`.
-- `src/plugins/remark-charts.mjs`: draws the posts' charts at build time.
+- `src/plugins/`: draws the posts' charts and videos at build time.
 - `public/`: the CNAME, `.nojekyll`, the Neo4j certificate, and redirects from the 2018 site's addresses.
 
 Other liberation-data repositories' Pages sites are served beneath this one: Desk is at `/desk/`.
@@ -61,4 +61,34 @@ folder (`"url": "results.csv"`). Astro caches a post by its `index.md`, so after
 ```
 ````
 
+**Videos** are fenced code blocks marked `video`, with a caption. For anything with sound, or longer than a minute, use
+YouTube: give the id, then run `npm run posters` to save its still into the post's folder. The page loads YouTube's
+player only when a reader presses play. For a short silent clip, put an mp4 or webm (up to 25 MB) in the post's folder;
+it loops while it's in view, and holds still for readers who ask for less motion.
+
+````md
+```video
+youtube: hY6ZFMIJdd4
+caption: What it is like talking to the Embabel docs
+```
+
+```video
+file: ./drag-a-ride.mp4
+poster: ./drag-a-ride.jpg
+caption: Dragging a ride onto the map
+```
+````
+
 To publish, set `draft: false` and merge to `master`.
+
+## Copying a post to Medium
+
+`npm run medium -- my-post` writes `medium/my-post/post.html` (not committed). Open it in a browser, select all, copy, and
+paste into a new story. Charts become pictures, and YouTube videos become links on their own lines, which Medium turns
+into players. SVG and WebP pictures become PNG. The command lists what is left to do by hand: clips, tables, embedded HTML, missing
+descriptions, the canonical link. The pictures are
+also in that folder, numbered, for any that the paste leaves out.
+
+## Tests
+
+`npm test` covers the video block, `npm run posters` and the Medium copy.

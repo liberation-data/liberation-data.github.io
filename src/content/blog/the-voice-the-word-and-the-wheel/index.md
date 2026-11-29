@@ -114,7 +114,10 @@ So when we give the Embabel Guide a voice… We’re not just adding TTS. We’r
 
 From tribe to text to tensor to tone. That’s when it stops feeling like documentation. And starts feeling like conversation.
 
-<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/hY6ZFMIJdd4" title="What it is like talking to the Embabel docs" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe><figcaption>What it is like talking to the Embabel docs</figcaption></figure>
+```video
+youtube: hY6ZFMIJdd4
+caption: What it is like talking to the Embabel docs
+```
 
 ## The Plumbing: Deepgram and WebSockets
 
@@ -376,7 +379,10 @@ private fun sendAndWait(webUserId: String, request: CommandRequest): String {
 
 All of this machinery — the classifier, the command tools, the narrator, the WebSocket round-trips — comes together most dramatically when you switch to the “mythic” persona, select one of the deeper Aura 2 voices, and layer on cathedral reverb and warm low-pass filtering.
 
-<figure class="video"><iframe src="https://www.youtube-nocookie.com/embed/zE3vB_bMm6M" title="It all comes together" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe><figcaption>It all comes together</figcaption></figure>
+```video
+youtube: zE3vB_bMm6M
+caption: It all comes together
+```
 
 > What you get is something that sounds, frankly, absurd.
 

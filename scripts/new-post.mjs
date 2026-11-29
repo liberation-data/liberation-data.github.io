@@ -37,5 +37,7 @@ A chart (a Vega-Lite spec; see the README):
   "encoding": { "x": { "field": "label", "type": "nominal", "title": null }, "y": { "field": "value", "type": "quantitative" } }
 }
 \`\`\`
+
+<!-- A video is a block too, marked video: see the README -->
 `);
 console.log(`${folder}/index.md: a draft. Preview it with npm run dev; set draft: false to publish.`);
