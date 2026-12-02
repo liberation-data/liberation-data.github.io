@@ -43,6 +43,10 @@ export async function exportPost(folder, out) {
             todo.push(`Video "${video.caption}": if Medium shows only the link ${url}, put the cursor at its end and press Enter.`);
             return `<p>${url}</p>`;
         }
+        if (video.stream) {
+            todo.push(`Video "${video.caption}": Medium can't play our stream. Link to the post on liberation-data.com, or a YouTube copy, where the post says [Video].`);
+            return `<p>[Video: ${escape(video.caption)}]</p>`;
+        }
         const file = node.prefix + video.file;
         copyFileSync(join(folder, video.file), join(out, file));
         todo.push(`Clip "${video.caption}": Medium can't play ${file}. Put a GIF of it, or a YouTube link, where the post says [Clip].`);

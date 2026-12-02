@@ -61,12 +61,23 @@ folder (`"url": "results.csv"`). Astro caches a post by its `index.md`, so after
 ```
 ````
 
-**Videos** are fenced code blocks marked `video`, with a caption. For anything with sound, or longer than a minute, use
-YouTube: give the id, then run `npm run posters` to save its still into the post's folder. The page loads YouTube's
+**Videos** are fenced code blocks marked `video`, with a caption. For a video with sound, give it a `stream`: run
+`scripts/stream.sh <video> src/content/blog/<post>/video` (a few minutes of every core) to cut it
+into 1080p and 720p segments in the post's folder, and give a still and, if you have them, captions (WebVTT). It plays in
+our own player, at full quality from the first view. YouTube serves a new video at 240p for days, until it has views. A
+stream may hold up to 200 MB, about eight minutes, since every file stays in the repository; for anything longer, use
+YouTube: give the id, then run `npm run posters` to save its still into the post's folder. Either way the page loads the
 player only when a reader presses play. For a short silent clip, put an mp4 or webm (up to 25 MB) in the post's folder;
 it loops while it's in view, and holds still for readers who ask for less motion.
 
 ````md
+```video
+stream: ./video/
+poster: ./still.jpg
+captions: ./captions.vtt
+caption: Building a second brain
+```
+
 ```video
 youtube: hY6ZFMIJdd4
 caption: What it is like talking to the Embabel docs
@@ -85,7 +96,7 @@ To publish, set `draft: false` and merge to `master`.
 
 `npm run medium -- my-post` writes `medium/my-post/post.html` (not committed). Open it in a browser, select all, copy, and
 paste into a new story. Charts become pictures, and YouTube videos become links on their own lines, which Medium turns
-into players. SVG and WebP pictures become PNG. The command lists what is left to do by hand: clips, tables, embedded HTML, missing
+into players; a stream becomes a [Video] mark, to link or replace by hand. SVG and WebP pictures become PNG. The command lists what is left to do by hand: clips, tables, embedded HTML, missing
 descriptions, the canonical link. The pictures are
 also in that folder, numbered, for any that the paste leaves out.
 
