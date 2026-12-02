@@ -87,6 +87,8 @@ const date = postDate(post.data.date);
                 void video.play().catch(() => {});
                 return;
             }
+            // Asked to play now, inside the press: Safari may refuse sound once hls.js has loaded, the press long gone.
+            void video.play().catch(() => {});
             void import('hls.js/light').then(({ default: Hls }) => {
                 const hls = new Hls({ autoStartLoad: false });
                 hls.on(Hls.Events.MANIFEST_PARSED, (_, { levels }) => {

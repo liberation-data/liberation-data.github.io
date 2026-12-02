@@ -76,6 +76,15 @@ test('a stream draws a still that plays our own player, linking to its playlist'
     assert.doesNotMatch(html, /youtube/);
 });
 
+test('a stream without captions draws no captions track', async () => {
+    const folder = post(block('stream: ./film/', 'poster: ./still.png', 'caption: x'), { 'still.png': PNG });
+    mkdirSync(join(folder, 'film'));
+    writeFileSync(join(folder, 'film/index.m3u8'), '#EXTM3U');
+    const html = await render(folder);
+    assert.match(html, /data-stream="\/blog\/my-post\/film\/index.m3u8" data-poster="\/blog\/my-post\/still.png" data-title="x"/);
+    assert.doesNotMatch(html, /data-captions/);
+});
+
 test('a missing still says how to get it', () => {
     assert.throws(() => videoFiles(parseVideo(`youtube: ${ID}\ncaption: x`), tmpdir()), /npm run posters/);
 });
