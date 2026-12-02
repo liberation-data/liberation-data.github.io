@@ -64,6 +64,11 @@ test('a stream without its playlist, or too big, is refused', () => {
     assert.throws(() => videoFiles(video, stream({ 'index.m3u8': '#EXTM3U', '720/000.m4s': Buffer.alloc(201 * 1048576) })), /201 MB of video, over 200 MB/);
 });
 
+test('a stream whose captions are missing is refused', () => {
+    const video = parseVideo('stream: film\nposter: still.png\ncaptions: other.vtt\ncaption: x');
+    assert.throws(() => videoFiles(video, stream({ 'index.m3u8': '#EXTM3U' })), /no other.vtt beside index.md/);
+});
+
 test('a stream draws a still that plays our own player, linking to its playlist', async () => {
     const html = await render(stream({ 'index.m3u8': '#EXTM3U' }));
     assert.match(html, /<a class="play" href="\/blog\/my-post\/film\/index.m3u8" data-stream="\/blog\/my-post\/film\/index.m3u8" data-poster="\/blog\/my-post\/still.png" data-captions="\/blog\/my-post\/film.vtt" data-title="A &#x26; B" aria-label="Play video: A &#x26; B"><img src="\/blog\/my-post\/still.png"/);

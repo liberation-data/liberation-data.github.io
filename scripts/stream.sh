@@ -2,7 +2,7 @@
 # Cuts a video into the HLS stream a blog post's `stream:` video block plays: 1080p and 720p at 30 frames a second, in
 # segments of 4 seconds, with a playlist, index.m3u8, that names both. About 25 MB a minute in all.
 #   scripts/stream.sh ~/Downloads/talk.mp4 src/content/blog/my-post/video
-# It re-encodes, so it takes a few minutes of every core: on a shared machine, run it under heavy-lock --cpu.
+# It re-encodes, so it takes a few minutes of every core.
 # Made in a folder of its own, then moved, so a half-made stream is never left in the post.
 set -eu
 if [ $# -ne 2 ] || [ ! -f "$1" ]; then echo "usage: scripts/stream.sh <video> <post folder>/<stream folder>" >&2; exit 2; fi

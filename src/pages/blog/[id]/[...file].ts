@@ -1,5 +1,5 @@
 // The files posts' video blocks use, served beside the post: /blog/<post>/<file>, or /blog/<post>/<stream>/<rendition>/<segment>
-// for a stream's. Only files a block names are published.
+// for a stream's. Only files a block names, and the playlists and segments in a stream folder it names, are published.
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { APIContext } from 'astro';

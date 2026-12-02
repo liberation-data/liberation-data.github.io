@@ -74,7 +74,15 @@ const date = postDate(post.data.date);
             }
             play.replaceWith(video);
             video.focus();
+            // When it can't play (hls.js doesn't load, or the stream fails past hls.js's own retries), the still comes
+            // back, so the reader isn't left with a black box, and can press it again.
+            const fail = () => {
+                if (!video.isConnected) return;
+                video.replaceWith(play);
+                play.focus();
+            };
             if (native) {
+                video.addEventListener('error', fail);
                 video.src = stream!;
                 void video.play().catch(() => {});
                 return;
@@ -85,10 +93,15 @@ const date = postDate(post.data.date);
                     hls.startLevel = levels.length - 1;
                     hls.startLoad();
                 });
+                hls.on(Hls.Events.ERROR, (_, { fatal }) => {
+                    if (!fatal) return;
+                    hls.destroy();
+                    fail();
+                });
                 hls.loadSource(stream!);
                 hls.attachMedia(video);
                 void video.play().catch(() => {});
-            });
+            }, fail);
         });
     }
     const still = matchMedia('(prefers-reduced-motion: reduce)');

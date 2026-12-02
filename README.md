@@ -62,7 +62,7 @@ folder (`"url": "results.csv"`). Astro caches a post by its `index.md`, so after
 ````
 
 **Videos** are fenced code blocks marked `video`, with a caption. For a video with sound, give it a `stream`: run
-`scripts/stream.sh <video> src/content/blog/<post>/video` (a few minutes; under `heavy-lock --cpu` on a shared machine) to cut it
+`scripts/stream.sh <video> src/content/blog/<post>/video` (a few minutes of every core) to cut it
 into 1080p and 720p segments in the post's folder, and give a still and, if you have them, captions (WebVTT). It plays in
 our own player, at full quality from the first view. YouTube serves a new video at 240p for days, until it has views. A
 stream may hold up to 200 MB, about eight minutes, since every file stays in the repository; for anything longer, use
