@@ -39,6 +39,7 @@ for (const [name, source, message] of [
     ['a stream and a file', 'stream: ./v/\nfile: a.mp4\nposter: a.jpg\ncaption: x', /one of youtube, file or stream/],
     ['a stream without a still', 'stream: ./v/\ncaption: x', /give a stream a poster/],
     ['a stream elsewhere', 'stream: ../v/\nposter: a.jpg\ncaption: x', /isn't a folder beside index.md/],
+    ['the post folder itself as a stream', 'stream: /\nposter: a.jpg\ncaption: x', /isn't a folder beside index.md/],
     ['captions on a clip', 'file: a.mp4\ncaptions: a.vtt\ncaption: x', /captions go with a stream/],
     ['captions that are not vtt', 'stream: v\nposter: a.jpg\ncaptions: a.srt\ncaption: x', /captions file \(vtt\)/]
 ]) test(`refuses ${name}`, () => assert.throws(() => parseVideo(source), message));

@@ -32,7 +32,7 @@ export function parseVideo(source) {
     if (!video.caption) throw new Error('give a caption: it also names the video for screen readers');
     if (video.youtube && !/^[\w-]{11}$/.test(video.youtube)) throw new Error(`"${video.youtube}" isn't a YouTube id (the 11 characters after v= or youtu.be/)`);
     const local = (key, types) => {
-        if (!video[key]) return;
+        if (!(key in video)) return; // given, even if trimming left it empty
         const name = video[key].replace(/^\.\//, '');
         if (!/^[\w.-]+$/.test(name) || !types.test(name)) throw new Error(`"${video[key]}" isn't a ${WHAT[key]} beside index.md`);
         video[key] = name;

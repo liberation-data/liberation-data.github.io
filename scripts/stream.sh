@@ -10,6 +10,9 @@ src=$1
 out=${2%/}
 part=$out.part
 rm -rf "$part"
+# A failed or interrupted run leaves no .part folder in the post, to be committed by mistake.
+trap 'rm -rf "$part"' EXIT
+trap 'exit 130' INT TERM
 mkdir -p "$part"
 ffmpeg -v error -stats -y -i "$src" \
   -filter_complex "[0:v]fps=30,split=2[a][b];[a]scale=1920:1080:flags=lanczos[v0];[b]scale=1280:720:flags=lanczos[v1]" \
