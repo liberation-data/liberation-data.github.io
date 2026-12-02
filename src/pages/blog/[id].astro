@@ -53,6 +53,44 @@ const date = postDate(post.data.date);
             player.focus();
         });
     }
+    // Streams: our own video, cut into HLS segments at 1080p and 720p. A press swaps the still for a player with controls
+    // and captions, shown from the start. It plays through hls.js, fetched only then, which starts on the highest level,
+    // 1080p, and steps down only when the connection can't keep up; a browser's own HLS (Chrome's, Safari's) starts lower,
+    // to measure the connection. Where there's no Media Source (older iPhones), the browser plays the playlist itself, and
+    // where it can't either, the still's link opens the playlist.
+    for (const play of document.querySelectorAll<HTMLAnchorElement>('a.play[data-stream]')) {
+        play.addEventListener('click', (event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const { stream, poster, captions, title } = play.dataset;
+            const video = document.createElement('video');
+            const native = !('MediaSource' in window || 'ManagedMediaSource' in window);
+            if (native && video.canPlayType('application/vnd.apple.mpegurl') === '') return;
+            event.preventDefault();
+            Object.assign(video, { controls: true, playsInline: true, poster: poster!, className: 'film' });
+            video.setAttribute('aria-label', title ?? 'Video');
+            if (captions) {
+                const track = Object.assign(document.createElement('track'), { kind: 'captions', src: captions, srclang: 'en', label: 'English', default: true });
+                video.append(track);
+            }
+            play.replaceWith(video);
+            video.focus();
+            if (native) {
+                video.src = stream!;
+                void video.play().catch(() => {});
+                return;
+            }
+            void import('hls.js/light').then(({ default: Hls }) => {
+                const hls = new Hls({ autoStartLoad: false });
+                hls.on(Hls.Events.MANIFEST_PARSED, (_, { levels }) => {
+                    hls.startLevel = levels.length - 1;
+                    hls.startLoad();
+                });
+                hls.loadSource(stream!);
+                hls.attachMedia(video);
+                void video.play().catch(() => {});
+            });
+        });
+    }
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     for (const clip of document.querySelectorAll<HTMLVideoElement>('video.clip')) {
         let inView = false, ours = false, stopped = false;
@@ -83,6 +121,7 @@ const date = postDate(post.data.date);
     .body :global(blockquote) { margin: 24px 0; padding: 4px 22px; border-left: 3px solid var(--water-ink); color: var(--muted); }
     .body :global(figure.video) { margin: 28px 0; }
     .body :global(figure.video iframe) { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 10px; }
+    .body :global(figure.video .film) { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; background: #000; border-radius: 10px; }
     .body :global(figure.video .clip) { display: block; width: 100%; height: auto; border-radius: 10px; }
     .body :global(figure.video .play) { position: relative; display: block; border-radius: 10px; }
     .body :global(figure.video .play img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin: 0; }

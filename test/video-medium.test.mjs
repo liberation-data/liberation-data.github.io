@@ -27,16 +27,48 @@ test('a YouTube block has a still by default, and a caption may hold colons', ()
 });
 
 for (const [name, source, message] of [
-    ['neither', 'caption: x', /either youtube or file/],
-    ['both', `youtube: ${ID}\nfile: a.mp4\ncaption: x`, /either youtube or file/],
+    ['neither', 'caption: x', /one of youtube, file or stream/],
+    ['both', `youtube: ${ID}\nfile: a.mp4\ncaption: x`, /one of youtube, file or stream/],
     ['no caption', `youtube: ${ID}`, /give a caption/],
     ['a whole URL', `youtube: https://youtu.be/${ID}\ncaption: x`, /isn't a YouTube id/],
     ['an unknown setting', `youtube: ${ID}\ncaption: x\nautoplay: yes`, /unknown setting "autoplay"/],
     ['a setting twice', `youtube: ${ID}\nyoutube: ${ID}\ncaption: x`, /given twice/],
     ['a file elsewhere', 'file: ../a.mp4\ncaption: x', /beside index.md/],
     ['a file that is no video', 'file: ./a.mov\ncaption: x', /mp4 or webm/],
-    ['not a setting', 'hello', /expected "key: value"/]
+    ['not a setting', 'hello', /expected "key: value"/],
+    ['a stream and a file', 'stream: ./v/\nfile: a.mp4\nposter: a.jpg\ncaption: x', /one of youtube, file or stream/],
+    ['a stream without a still', 'stream: ./v/\ncaption: x', /give a stream a poster/],
+    ['a stream elsewhere', 'stream: ../v/\nposter: a.jpg\ncaption: x', /isn't a folder beside index.md/],
+    ['captions on a clip', 'file: a.mp4\ncaptions: a.vtt\ncaption: x', /captions go with a stream/],
+    ['captions that are not vtt', 'stream: v\nposter: a.jpg\ncaptions: a.srt\ncaption: x', /captions file \(vtt\)/]
 ]) test(`refuses ${name}`, () => assert.throws(() => parseVideo(source), message));
+
+const stream = (files) => {
+    const folder = post(block('stream: ./film/', 'poster: ./still.png', 'captions: ./film.vtt', 'caption: A & B'), { 'still.png': PNG, 'film.vtt': 'WEBVTT\n' });
+    for (const [name, data] of Object.entries(files)) {
+        mkdirSync(dirname(join(folder, 'film', name)), { recursive: true });
+        writeFileSync(join(folder, 'film', name), data);
+    }
+    return folder;
+};
+
+test('a stream publishes its still, captions, playlists and segments, and nothing else in its folder', () => {
+    const folder = stream({ 'index.m3u8': '#EXTM3U', '720/index.m3u8': '#EXTM3U', '720/init.mp4': 'i', '720/000.m4s': 's', 'notes.txt': 'n', '720/x.ts': 't' });
+    const video = parseVideo('stream: ./film/\nposter: ./still.png\ncaptions: ./film.vtt\ncaption: x');
+    assert.deepEqual(videoFiles(video, folder), ['still.png', 'film.vtt', 'film/720/000.m4s', 'film/720/index.m3u8', 'film/720/init.mp4', 'film/index.m3u8']);
+});
+
+test('a stream without its playlist, or too big, is refused', () => {
+    const video = parseVideo('stream: film\nposter: still.png\ncaption: x');
+    assert.throws(() => videoFiles(video, stream({ '720/000.m4s': 's' })), /no film\/index.m3u8 beside index.md/);
+    assert.throws(() => videoFiles(video, stream({ 'index.m3u8': '#EXTM3U', '720/000.m4s': Buffer.alloc(201 * 1048576) })), /201 MB of video, over 200 MB/);
+});
+
+test('a stream draws a still that plays our own player, linking to its playlist', async () => {
+    const html = await render(stream({ 'index.m3u8': '#EXTM3U' }));
+    assert.match(html, /<a class="play" href="\/blog\/my-post\/film\/index.m3u8" data-stream="\/blog\/my-post\/film\/index.m3u8" data-poster="\/blog\/my-post\/still.png" data-captions="\/blog\/my-post\/film.vtt" data-title="A &#x26; B" aria-label="Play video: A &#x26; B"><img src="\/blog\/my-post\/still.png"/);
+    assert.doesNotMatch(html, /youtube/);
+});
 
 test('a missing still says how to get it', () => {
     assert.throws(() => videoFiles(parseVideo(`youtube: ${ID}\ncaption: x`), tmpdir()), /npm run posters/);
@@ -66,7 +98,7 @@ test('a clip is muted and can be paused', async () => {
 
 test('a bad block fails the build, naming the post and its line in index.md', async () => {
     const folder = post(`Hello\n\n${block('caption: x')}`);
-    await assert.rejects(render(folder), /index\.md: video at line 8: give either youtube or file/);
+    await assert.rejects(render(folder), /index\.md: video at line 8: give one of youtube, file or stream/);
 });
 
 test('the Medium copy: YouTube as a bare link, charts and pictures inside the page, links absolute', async () => {
@@ -226,6 +258,12 @@ test('the Medium copy: an encoded name, the first of two references, and a chart
     await exportPost(folder, join(folder, 'out'));
     assert.deepEqual(readdirSync(join(folder, 'out')).sort(), ['01-a b.png', '02-p.png', '03-chart.png', 'post.html']);
     assert.equal((await sharp(join(folder, 'out/03-chart.png')).stats()).isOpaque, true);
+});
+
+test('the Medium copy marks a stream and says what to put there', async () => {
+    const { html, todo } = await medium(block('stream: ./film/', 'poster: ./still.png', 'caption: 3 < 4'), { 'still.png': PNG });
+    assert.match(html, /\[Video: 3 &#x3C; 4\]/);
+    assert.match(todo, /Video "3 < 4": Medium can't play our stream/);
 });
 
 test('the Medium copy refuses a picture in a folder whose name starts the same', async () => {

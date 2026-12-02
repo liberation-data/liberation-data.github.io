@@ -1,11 +1,15 @@
-// The files posts' video blocks use, served beside the post: /blog/<post>/<file>. Only files a block names are published.
+// The files posts' video blocks use, served beside the post: /blog/<post>/<file>, or /blog/<post>/<stream>/<rendition>/<segment>
+// for a stream's. Only files a block names are published.
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { APIContext } from 'astro';
 import { getPosts } from '../../../lib/posts';
 import { findVideos, videoFiles, MAX_BYTES } from '../../../plugins/remark-videos.mjs';
 
-const TYPES: Record<string, string> = { mp4: 'video/mp4', webm: 'video/webm', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+const TYPES: Record<string, string> = {
+    mp4: 'video/mp4', webm: 'video/webm', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+    m3u8: 'application/vnd.apple.mpegurl', m4s: 'video/iso.segment', vtt: 'text/vtt'
+};
 
 export async function getStaticPaths() {
     const paths = new Map<string, { params: { id: string; file: string }; props: { path: string } }>();
