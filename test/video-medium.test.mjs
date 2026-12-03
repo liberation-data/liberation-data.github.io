@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync, truncateSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -12,8 +12,17 @@ import { exportPost } from '../scripts/medium.mjs';
 
 const ID = 'hY6ZFMIJdd4';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+// Every folder a test makes goes when the tests end: /tmp may be memory, and a stream's segments add up.
+const made = [];
+const tempFolder = (prefix) => {
+    const folder = mkdtempSync(join(tmpdir(), prefix));
+    made.push(folder);
+    return folder;
+};
+after(() => { for (const folder of made) rmSync(folder, { recursive: true, force: true }); });
+
 const post = (body, files = {}) => {
-    const folder = join(mkdtempSync(join(tmpdir(), 'post-')), 'my-post');
+    const folder = join(tempFolder('post-'), 'my-post');
     mkdirSync(folder);
     writeFileSync(join(folder, 'index.md'), `---\ntitle: "A & B"\nsummary: "Why"\n---\n\n${body}`);
     for (const [name, data] of Object.entries(files)) writeFileSync(join(folder, name), data);
@@ -48,7 +57,8 @@ const stream = (files) => {
     const folder = post(block('stream: ./film/', 'poster: ./still.png', 'captions: ./film.vtt', 'caption: A & B'), { 'still.png': PNG, 'film.vtt': 'WEBVTT\n' });
     for (const [name, data] of Object.entries(files)) {
         mkdirSync(dirname(join(folder, 'film', name)), { recursive: true });
-        writeFileSync(join(folder, 'film', name), data);
+        writeFileSync(join(folder, 'film', name), typeof data === 'number' ? '' : data);
+        if (typeof data === 'number') truncateSync(join(folder, 'film', name), data);   // that many bytes, as a hole: no memory
     }
     return folder;
 };
@@ -62,7 +72,7 @@ test('a stream publishes its still, captions, playlists and segments, and nothin
 test('a stream without its playlist, or too big, is refused', () => {
     const video = parseVideo('stream: film\nposter: still.png\ncaption: x');
     assert.throws(() => videoFiles(video, stream({ '720/000.m4s': 's' })), /no film\/index.m3u8 beside index.md/);
-    assert.throws(() => videoFiles(video, stream({ 'index.m3u8': '#EXTM3U', '720/000.m4s': Buffer.alloc(201 * 1048576) })), /201 MB of video, over 200 MB/);
+    assert.throws(() => videoFiles(video, stream({ 'index.m3u8': '#EXTM3U', '720/000.m4s': 201 * 1048576 })), /201 MB of video, over 200 MB/);
 });
 
 test('a stream whose captions are missing is refused', () => {
@@ -169,7 +179,7 @@ test("a chart's caption may hold $'", async () => {
 });
 
 test('posters saves the still a block needs, and nothing under the name of a picture of your own', () => {
-    const cwd = mkdtempSync(join(tmpdir(), 'posters-'));
+    const cwd = tempFolder('posters-');
     const folder = join(cwd, 'src/content/blog/my-post');
     mkdirSync(folder, { recursive: true });
     const run = (md) => {
