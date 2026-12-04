@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From Docs to Dialog: Liberation Data</title><meta name="description" content="How we built an AI that teaches Embabel — using Embabel itself"><link rel="canonical" href="https://liberation-data.com/blog/from-docs-to-dialog/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Liberation Data" href="/blog/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="From Docs to Dialog: Liberation Data"><meta property="og:description" content="How we built an AI that teaches Embabel — using Embabel itself"><meta property="og:url" content="https://liberation-data.com/blog/from-docs-to-dialog/"><!-- Visit counts: GoatCounter, no cookies, no personal data. --><script data-goatcounter="https://liberation-data.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script><link rel="stylesheet" href="/_astro/Base.CuU_PXHU.css"><style>article[data-astro-cid-ymihodss]{max-width:760px;margin:0 auto;padding:72px 32px 96px}header[data-astro-cid-ymihodss]{margin-bottom:40px}h1[data-astro-cid-ymihodss]{margin:0 0 12px;font-size:clamp(32px,5vw,46px)}.meta[data-astro-cid-ymihodss]{color:var(--muted);margin:0}.body[data-astro-cid-ymihodss] h2{margin:48px 0 14px;font-size:28px}.body[data-astro-cid-ymihodss] h3{margin:36px 0 12px;font-size:22px}.body[data-astro-cid-ymihodss] p,.body[data-astro-cid-ymihodss] li{font-size:18px;line-height:1.7}.body[data-astro-cid-ymihodss] img{border:1px solid var(--line);border-radius:10px;max-width:100%;height:auto;margin:8px 0;display:block}.body[data-astro-cid-ymihodss] pre{border-radius:10px;padding:18px 20px;font-size:14px;line-height:1.6;overflow-x:auto}.body[data-astro-cid-ymihodss] blockquote{border-left:3px solid var(--water-ink);color:var(--muted);margin:24px 0;padding:4px 22px}.body[data-astro-cid-ymihodss] figure.video{margin:28px 0}.body[data-astro-cid-ymihodss] figure.video iframe{aspect-ratio:16/9;border:0;border-radius:10px;width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.video .film{aspect-ratio:16/9;background:#000;border-radius:10px;width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.video .clip{border-radius:10px;width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.video .play{border-radius:10px;display:block;position:relative}.body[data-astro-cid-ymihodss] figure.video .play img{aspect-ratio:16/9;object-fit:cover;width:100%;margin:0}.body[data-astro-cid-ymihodss] figure.video .play svg{width:68px;height:48px;fill:var(--link);stroke:#ffffff80;stroke-width:1px;transition:fill .2s;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}.body[data-astro-cid-ymihodss] figure.video .play svg path{fill:#fff;stroke:none}.body[data-astro-cid-ymihodss] figure.video .play:hover svg,.body[data-astro-cid-ymihodss] figure.video .play:focus-visible svg{fill:var(--link-hover)}.body[data-astro-cid-ymihodss] figure.video .play:focus-visible{outline:3px solid var(--link);outline-offset:3px}.body[data-astro-cid-ymihodss] figure.video figcaption{color:var(--muted);margin-top:8px;font-size:15px}.body[data-astro-cid-ymihodss] hr{border:0;border-top:1px solid var(--line);width:120px;margin:48px auto}.body[data-astro-cid-ymihodss] figure.chart{margin:28px 0}.body[data-astro-cid-ymihodss] figure.chart svg{width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.chart figcaption{color:var(--muted);margin-top:8px;font-size:15px}.draft[data-astro-cid-ymihodss]{color:var(--fire-ink)}.respond[data-astro-cid-ymihodss]{background:var(--sand);border-radius:14px;margin:56px 0 0;padding:22px 24px}.respond[data-astro-cid-ymihodss] p[data-astro-cid-ymihodss]{color:var(--muted);margin:0}.back[data-astro-cid-ymihodss]{margin:40px 0 0;font-weight:500}@media (width<=640px){article[data-astro-cid-ymihodss]{padding:48px 16px 64px}}
+</style></head><body><div class="topbar light"><div class="wrap"><nav class="nav" aria-label="Main"><a class="brand" href="/"><!-- The mark: four nodes, one per element, joined as a small graph. --><svg viewBox="0 0 28 28" aria-hidden="true"><g stroke="rgba(22,32,46,0.35)" stroke-width="1.4"><path d="M7 8 L21 6 L19 21 L6 19 Z M7 8 L19 21" fill="none"></path></g><circle cx="7" cy="8" r="3.4" fill="#f39a3d"></circle><circle cx="21" cy="6" r="3.4" fill="#9fd0ff"></circle><circle cx="19" cy="21" r="3.4" fill="#4cc4d4"></circle><circle cx="6" cy="19" r="3.4" fill="#a5c97f"></circle></svg>Liberation Data</a><ul><li class="wide"><a href="/#projects">Projects</a></li><li class="wide"><a href="/#join">Join in</a></li><li><a href="/blog/" aria-current="page">Blog</a></li><li><a href="/#contact">Contact</a></li></ul></nav></div></div><main data-astro-cid-ymihodss><article data-astro-cid-ymihodss><header data-astro-cid-ymihodss><p class="eyebrow" data-astro-cid-ymihodss>Blog</p><h1 data-astro-cid-ymihodss>From Docs to Dialog</h1><p class="meta" data-astro-cid-ymihodss>28 January 2026, by Jasper Blues · Also published on <a href="https://medium.com/@jasper.blues" data-astro-cid-ymihodss>Medium</a></p></header><div class="body" data-astro-cid-ymihodss><p>Documentation is essential. Reading documentation is… less enjoyable.</p>
+<p>We’ve all been there: you’re confident the answer is <em>somewhere</em> in the docs, but after twenty minutes of Ctrl+F and clicking through navigation trees, you’re still hunting. What if you could just <strong>ask</strong>?</p>
+<p><img alt="Comic: a woman buried in paper asks “Where is the answer?!” while her dog wonders “Will she ever come play?” Hours and three cups of tea later, she tells a book “I wish I could just ask you, instead of ruffling through these pages”. The book grins: “Oh hey, I thought you’d never ask”." loading="lazy" decoding="async" width="1024" height="1536" src="/_astro/1-Afk6XUGsr0d3vGNZWPFPPg.F4rk5IPo_ePfry.webp"></p>
+<h2 id="but-hang-on--dont-get-too-excited">But hang on — don’t get too excited</h2>
+<p>You <em>can</em> just ask. LLM-wrapped chatbots are a dime-a-dozen by now. However here’s how it often goes:</p>
+<blockquote>
+<p><strong>You</strong>: “How often should I water my cactus?” <strong>Bot</strong>: “Cacti thrive with consistent moisture. Water your cactus thoroughly every 2–3 days, ensuring the soil stays damp. <strong>You</strong>: (cactus dies) <strong>You</strong>: “Cacti rot if you over-water them. I should have watered it once a month.” <strong>Bot</strong>: “You’re absolutely right! I apologize for the confusion.”</p>
+</blockquote>
+<p>The problem is that most RAG implementations treat your docs as a bag of text chunks, retrieve the closest matches, stuff them in a prompt, and hope for the best. Structure? Relationships? Context? <strong>Lost in the chunking</strong>.</p>
+<p><img alt="Cartoon: a funeral for a cactus in an open coffin. A woman and her dog look on as the priest says “Ashes to ash … wait, did this cactus drown?”" loading="lazy" decoding="async" width="450" height="675" src="/_astro/1-atFF2QYLxESl15M9HHLjCg.B2u52m6Z_q2ouN.webp"></p>
+<p>We thought we could do better. And we had the <strong>tools</strong> to prove it.</p>
+<p>Just as the first C compiler was written in C. The first Embabel learning tool was built with Embabel. <strong>Say hello to Embabel Hub</strong> 👋</p>
+<h2 id="what-is-embabel-hub">What is Embabel Hub?</h2>
+<p>Right now, Embabel Hub is your starting point for exploring the Embabel agent framework. At its core, it’s a documentation site with a twist: an AI-powered guide named Jesse who actually <em>understands</em> the docs.</p>
+<p><img alt="Screenshot: Embabel Hub, with the documentation behind a chat with Jesse. Asked about GOAP in Embabel, Jesse explains Goal-Oriented Action Planning and lists its key points." loading="lazy" decoding="async" width="1600" height="935" src="/_astro/0-8QN9pTOAJGuI0Q6z.C48kYbUP_gexmb.webp"></p>
+<p>Ask Jesse a question like:</p>
+<blockquote>
+<p>“What’s the difference between an Agent and a Chatbot in Embabel?”</p>
+</blockquote>
+<p>And you’ll get a coherent answer synthesized from the documentation. Not a list of search results to sift through, but an actual explanation with context.</p>
+<p><strong>Try it yourself!</strong> Embabel Hub is available for early access:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">docker</span><span style="color:#9ECBFF"> run</span><span style="color:#79B8FF"> -d</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF"> --</span><span style="color:#9ECBFF"> name</span><span style="color:#9ECBFF"> embabel-hub</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> 21337:1337</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> 27474:7474</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> 27687:7687</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF"> -p</span><span style="color:#9ECBFF"> 8042:8042</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF"> -v</span><span style="color:#9ECBFF"> embabel-neo4j-data:/data</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF"> -v</span><span style="color:#9ECBFF"> embabel-neo4j-logs:/logs</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF"> -e</span><span style="color:#9ECBFF"> OPENAI_API_KEY=</span><span style="color:#E1E4E8">$YOUR_OPENAI_API_KEY </span><span style="color:#79B8FF">\</span></span>
+<span class="line"><span style="color:#9ECBFF"> embabel/hub:latest</span></span></code></pre>
+<p>Then visit <a href="http://localhost:8042">http://localhost:8042</a>, login in, and start a conversation!</p>
+<blockquote>
+<p>The 42 in the port name above is a throwback to Douglas Adam’s <strong>Hitchhiker’s Guide to the Galaxy</strong>. Do you know what that refers to? It is worth finding out if you don’t ;)</p>
+</blockquote>
+<h2 id="the-bootstrap-in-action-aka-eating-the-dogfood">The Bootstrap in Action (aka eating the dogfood)</h2>
+<p>Here’s where two stories converge: Jesse obviously isn’t built with some external AI framework. Naturally, we’re using Embabel to build the tool that helps people learn Embabel.</p>
+<p>Every conversation with Jesse exercises the same agent architecture, tool integration, and in this case, conversation management that you’d use in your own Embabel applications.</p>
+<h2 id="a-peek-under-the-hood-rag-done-right">A Peek Under the Hood: RAG Done Right</h2>
+<p>Jesse’s knowledge comes from <strong>Retrieval-Augmented Generation (RAG),</strong> whichis a technique where an LLM’s responses are grounded in actual source documents rather than relying solely on training data.</p>
+<p><strong>But not all RAG is created equal.</strong> The typical approach:</p>
+<ol>
+<li>Chop documents into chunks 2. Generate embeddings for each chunk 3. Store in a vector database 4. On query, find similar chunks and stuff them into a prompt</li>
+</ol>
+<p>This can give promising results, but it loses something important: <strong>structure</strong>.</p>
+<p>Documentation isn’t a bag of paragraphs. It has hierarchy like sections, subsections, code examples that relate to explanations. It has relationships — concepts that link to other concepts, APIs that depend on other APIs.</p>
+<p><img alt="Graph of a document: red and blue nodes joined by HAS_PARENT, PART_OF and NEXT_CHUNK relationships, many of them leading to one large green node" loading="lazy" decoding="async" width="1600" height="1185" src="/_astro/1-GIUFIBRog-4BL13a1y0Yfw.Bw4TftSp_mf2OO.webp"></p>
+<h2 id="graph-powered-rag-with-embabel">Graph-Powered RAG with Embabel</h2>
+<p>Embabel’s RAG implementation preserves this structure using a knowledge graph (powered by <a href="https://neo4j.com/">Neo4j</a> and my <a href="https://github.com/liberation-data/drivine4j/">Drivine</a> persistence layer):</p>
+<ul>
+<li><strong>Hierarchical relationships</strong> — chunks know their parent sections, documents know their table of contents</li>
+<li><strong>Semantic links</strong> — related concepts are connected, not just co-located by vector similarity</li>
+<li><strong>(Coming shortly) Entity awareness</strong> — named entities (classes, methods, configuration keys) are first-class citizens, not just substrings</li>
+</ul>
+<p>When Jesse retrieves context for your question, it’s not just finding “similar text.” It’s navigating a knowledge structure that mirrors how the documentation was actually organized.</p>
+<p>The result: <strong><em>more coherent answers with better context, and fewer hallucinated details.</em></strong></p>
+<blockquote>
+<p>At the time of writing entity awareness hasn’t been integrated in Guide. If you’re curious check it out in the <a href="https://github.com/embabel/impromptu/">Impromptu</a> project. Andreas Kolleger, from Neo4j, will also be presenting Rod’s work on this at <a href="https://www.jfokus.se/">JFocus</a> (early Feb 2026). If you miss that, we’ll publish a deeper dive in an upcoming blog post.</p>
+</blockquote>
+<h2 id="toolish-rag-agentic-search">Toolish RAG: Agentic Search</h2>
+<p>But Jesse doesn’t stop at structured retrieval. There’s another problem with traditional RAG: the retrieval step is a black box. The system performs one search, grabs some chunks, and hopes they’re relevant. What if the first query doesn’t find what you need? What if the answer spans multiple documents that aren’t connected by vector similarity?</p>
+<p><strong>One of the ideas we use comes from Rod Johnson, who calls it <em>Toolish RAG</em>.</strong> It flips the script: instead of a single retrieval step, it gives the LLM tools to search the knowledge base directly. The model decides when to search, what queries to use, and whether to dig deeper. It can:</p>
+<ul>
+<li><strong>Try different query strategies</strong> — if semantic search doesn’t find it, try full-text search with specific terms</li>
+<li><strong>Expand context</strong> — zoom out from a chunk to see its parent section, or broaden to include surrounding chunks</li>
+<li><strong>Follow references</strong> — when one document mentions another, the LLM can look it up</li>
+<li><strong>Use HyDE</strong> — generate a hypothetical answer first to improve semantic matching</li>
+</ul>
+<p>This is particularly powerful for <strong>code search</strong>. When Jesse needs to explain how something works in Embabel, it doesn’t just search documentation. It can search the actual codebase, find relevant classes and methods, and cite specific implementations.</p>
+<h2 id="setting-up-a-toolish-rag">Setting up a Toolish RAG</h2>
+<p>So that sounds pretty powerful, right? It stands to reason that setting up a toolish RAG must take quite a few lines of code?</p>
+<p>Nah.</p>
+<p>Here’s what that looks like in practice:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#E1E4E8">@</span><span style="color:#B392F0">Action</span><span style="color:#E1E4E8">(canRerun </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> true</span><span style="color:#E1E4E8">, trigger </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> UserMessage.class)</span></span>
+<span class="line"><span style="color:#F97583">void</span><span style="color:#B392F0"> respond</span><span style="color:#E1E4E8">(Conversation conversation, ActionContext context) {</span></span>
+<span class="line"><span style="color:#F97583"> var</span><span style="color:#E1E4E8"> assistantMessage </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> context</span></span>
+<span class="line"><span style="color:#E1E4E8"> .</span><span style="color:#B392F0">ai</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#E1E4E8"> .</span><span style="color:#B392F0">withLlm</span><span style="color:#E1E4E8">(guideProperties.</span><span style="color:#B392F0">chatLlm</span><span style="color:#E1E4E8">())</span></span>
+<span class="line"><span style="color:#E1E4E8"> .</span><span style="color:#B392F0">withReference</span><span style="color:#E1E4E8">(</span><span style="color:#F97583">new</span><span style="color:#B392F0"> ToolishRag</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#9ECBFF"> "docs"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF"> "Embabel docs"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8"> drivineStore</span></span>
+<span class="line"><span style="color:#E1E4E8"> ).</span><span style="color:#B392F0">withHint</span><span style="color:#E1E4E8">(TryHyDE.</span><span style="color:#B392F0">usingConversationContext</span><span style="color:#E1E4E8">()))</span></span>
+<span class="line"><span style="color:#E1E4E8"> .</span><span style="color:#B392F0">withTemplate</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"guide_system"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8"> .</span><span style="color:#B392F0">respondWithSystemPrompt</span><span style="color:#E1E4E8">(conversation, templateModel);</span></span>
+<span class="line"><span style="color:#E1E4E8"> conversation.</span><span style="color:#B392F0">addMessage</span><span style="color:#E1E4E8">(assistantMessage);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>That’s it. A few lines to create a <strong>ToolishRag</strong> instance, attach it to an LLM call, and the model gains autonomous access to vector search, text search, chunk expansion, and more. All backed by the Neo4j knowledge graph.</p>
+<blockquote>
+<p>If you’re interested to know more about Toolish RAG, <a href="https://medium.com/@springrod/building-a-chatbot-with-embabel-agentic-rag-b26a8346cb16">here</a> is a post by Rod Johnson. There is a s<a href="https://github.com/embabel/ragbot">ample application</a> Github that dives deeper on the topic.</p>
+</blockquote>
+<h2 id="exposing-mcp-tools">Exposing MCP Tools</h2>
+<p>We’ve even exposed these same tools via MCP, so you can use them from Claude Desktop or any MCP-compatible client too:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="typescript"><code><span class="line"><span style="color:#E1E4E8">@Bean</span></span>
+<span class="line"><span style="color:#E1E4E8">McpToolExport </span><span style="color:#B392F0">documentationRagTools</span><span style="color:#E1E4E8">(DrivineStore drivineStore) {</span></span>
+<span class="line"><span style="color:#F97583"> return</span><span style="color:#E1E4E8"> McpToolExport.</span><span style="color:#B392F0">fromLlmReference</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#F97583"> new</span><span style="color:#B392F0"> ToolishRag</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"docs"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Embabel docs"</span><span style="color:#E1E4E8">, drivineStore),</span></span>
+<span class="line"><span style="color:#E1E4E8"> properties.</span><span style="color:#B392F0">toolNamingStrategy</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#E1E4E8"> );</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>The full implementation is available in the source code: <a href="https://github.com/embabel/guide">https://github.com/embabel/guide</a></p>
+<h2 id="what-makes-embabel-different">What Makes Embabel Different</h2>
+<p>Whether you’re coming from Python AI frameworks or you’re a JVM veteran exploring agents, here are a few features that made building Jesse with Embabel a joy to build with.</p>
+<ul>
+<li><strong>Type-safe LLM outputs</strong> — LLM calls return real objects, not strings you have to parse. Read more about that <a href="https://medium.com/@springrod/from-alchemy-to-engineering-building-type-safe-gen-ai-applications-with-embabel-c3d89b7c989f">here</a> (or ask Jesse ;).</li>
+<li><strong>Composable prompts</strong> — prompts are built from reusable, testable Jinja templates. Read about that <a href="https://medium.com/@springrod/building-a-chatbot-with-embabel-agentic-rag-b26a8346cb16">here</a> or … you know what to do ;)</li>
+<li><strong>Agent-first design</strong> — retrieval, tools, memory, and flow are explicit parts of the model. We delved into that in this post, and will be talking more in future posts.</li>
+</ul>
+<h2 id="whats-next-for-embabel-hub">What’s Next for Embabel Hub?</h2>
+<p>Today, Hub is focused on documentation. But we see it evolving into a broader platform for the Embabel ecosystem:</p>
+<ul>
+<li><strong>Agent Playground</strong> — experiment with agent configurations in a sandbox environment</li>
+<li><strong>Integration Templates</strong> — starter projects for common use cases</li>
+<li><strong>Community Showcase</strong> — see what others are building with Embabel</li>
+</ul>
+<p>We’re building in the open and would love your input on what would be most valuable. Let’s see where this goes together.</p>
+<h2 id="join-the-bootstrap">Join the Bootstrap</h2>
+<p>Embabel Hub is in early access, which means:</p>
+<ul>
+<li>Things might break (let us know!)</li>
+<li>Your feedback directly shapes the roadmap</li>
+<li>You’re among the early explorers of Embabel. While the community is still taking shape, the people here now have an outsized influence on where it goes next.</li>
+</ul>
+<p>Every bug you find, every question you ask Jesse, every feature you request — it all feeds back into both the Hub <em>and</em> the framework that powers it.</p>
+<p>After a while incubating, the early access version will graduate to a cloud version. Shout-out to Michael Hunger, Andreas Kolleger and the folks at Neo4j for providing us a database instance!</p>
+<blockquote>
+<p><strong>A note on open source</strong>: Just about all of Embabel, including the Jesse guide is open-source. The Hub UI isn’t open-sourced yet, but several users have asked. We’re happy to do it. If that would be useful for you, let us know! The more the community wants it, the higher it climbs on the priority list.</p>
+</blockquote>
+<h2 id="get-involved">Get Involved</h2>
+<p>The best thing about open source is that we can shape it together.</p>
+<p>Pull the image, ask Jesse some questions, and come build with us:</p>
+<ul>
+<li><strong>Docker Hub (early access)</strong>: <a href="https://hub.docker.com/r/embabel/hub">embabel/hub</a></li>
+<li><strong>GitHub</strong>: Star the <a href="https://github.com/embabel/embabel-agent">repo</a>, open issues, submit PRs</li>
+<li><strong>Guide/Jesse Source</strong>: See how it’s built —<a href="https://github.com/embabel/guide"> github.com/embabel/guide</a></li>
+<li><strong>Discord</strong>: Join the <a href="https://discord.gg/t6bjkyj93q">community</a>, ask questions, share what you’re building</li>
+</ul>
+<p>Together we can build something great for the JVM ecosystem and beyond. We’re building Embabel with Embabel. Come build with us.</p>
+<p>— -</p>
+<p><em>Coming soon: a deeper dive into Drivine, the graph persistence layer that powers Embabel’s knowledge graph and makes structured RAG possible.</em></p></div><aside class="respond" data-astro-cid-ymihodss><p data-astro-cid-ymihodss>Thoughts? Start a thread in <a href="https://github.com/liberation-data/.github/discussions" data-astro-cid-ymihodss>Discussions</a>, or write to <a href="mailto:jasper@liberation-data.com" data-astro-cid-ymihodss>jasper@liberation-data.com</a>. If you’re using one of the <a href="https://github.com/liberation-data" data-astro-cid-ymihodss>projects</a>, a star on GitHub is always welcome.</p></aside><p class="back" data-astro-cid-ymihodss><a href="/blog/" data-astro-cid-ymihodss>← All posts</a></p></article></main><footer><div class="wrap"><div class="about"><p>Open-source software for data and AI. A brand of AppsQuick.ly Pty Ltd, Australia.</p><p><a href="mailto:jasper@liberation-data.com">jasper@liberation-data.com</a></p></div><nav aria-label="Footer"><div><span>Liberation Data</span><a href="/">Home</a><a href="/#projects">Projects</a><a href="/#join">Join in</a><a href="/blog/">Blog</a><a href="/blog/rss.xml">RSS</a></div><div><span>Projects</span><a href="https://fornax4j.org">Fornax4j</a><a href="https://drivine.org">Drivine</a><a href="/desk/">Desk</a></div><div><span>Elsewhere</span><a href="https://github.com/liberation-data">GitHub</a><a href="https://github.com/jasperblues">Jasper on GitHub</a></div></nav></div><div class="wrap elements"><p>Four elements of <a href="https://worlds.embabel.com">Embabel Worlds</a>.</p><ul><li><a class="fire" href="https://fornax4j.org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.4 4.8 5.6 4.8 10.6a4.8 4.8 0 0 1-9.6 0c0-2.3 1-3.8 2.2-5 .2 1.6.9 2.6 1.9 3.1-.6-3.2-.1-6.2.7-8.7Z"></path><path d="M12 21.5a2.4 2.4 0 0 1-2.4-2.4c0-1.6 1.4-2.4 2.4-3.9 1 1.5 2.4 2.3 2.4 3.9a2.4 2.4 0 0 1-2.4 2.4Z"></path></svg><span><b>Fire</b><small>Fornax4j</small></span></a></li><li><a class="water" href="https://drivine.org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9c1.6 0 2.4-1.5 3.9-1.5S8.7 9 10.3 9s2.4-1.5 3.8-1.5S16.5 9 18 9s2.4-1.5 3.5-1.5"></path><path d="M2.5 13.5c1.6 0 2.4-1.5 3.9-1.5s2.3 1.5 3.9 1.5 2.4-1.5 3.8-1.5 2.4 1.5 3.9 1.5 2.4-1.5 3.5-1.5"></path><path d="M2.5 18c1.6 0 2.4-1.5 3.9-1.5S8.7 18 10.3 18s2.4-1.5 3.8-1.5S16.5 18 18 18s2.4-1.5 3.5-1.5"></path></svg><span><b>Water</b><small>Drivine</small></span></a></li><li><a class="air" href="/desk/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h11.5a2.7 2.7 0 1 0-2.7-2.7"></path><path d="M3 12.5h16a2.7 2.7 0 1 1-2.7 2.7"></path><path d="M3 16.5h7.5a2.2 2.2 0 1 1-2.2 2.2"></path></svg><span><b>Air</b><small>Desk</small></span></a></li><li class="soon"><span class="earth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.5 9 9l3.2 5.1L15 10l6.5 9.5Z"></path><path d="m7.2 12 1.8 1.4 1.4-1.2"></path></svg><span><b>Earth</b><small>Coming soon</small></span></span></li></ul></div></footer></body></html><script type="module" src="/_astro/_id_.astro_astro_type_script_index_0_lang.CUwSGEIz.js"></script>

@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The (Very Slowly) Ticking Time-Bomb in Your Graph Persistence Stack: Liberation Data</title><meta name="description" content="Why some ORM patterns don’t translate well to graph databases, and what to use instead."><link rel="canonical" href="https://liberation-data.com/blog/ticking-time-bomb-graph-persistence/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Liberation Data" href="/blog/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="The (Very Slowly) Ticking Time-Bomb in Your Graph Persistence Stack: Liberation Data"><meta property="og:description" content="Why some ORM patterns don’t translate well to graph databases, and what to use instead."><meta property="og:url" content="https://liberation-data.com/blog/ticking-time-bomb-graph-persistence/"><!-- Visit counts: GoatCounter, no cookies, no personal data. --><script data-goatcounter="https://liberation-data.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script><link rel="stylesheet" href="/_astro/Base.CuU_PXHU.css"><style>article[data-astro-cid-ymihodss]{max-width:760px;margin:0 auto;padding:72px 32px 96px}header[data-astro-cid-ymihodss]{margin-bottom:40px}h1[data-astro-cid-ymihodss]{margin:0 0 12px;font-size:clamp(32px,5vw,46px)}.meta[data-astro-cid-ymihodss]{color:var(--muted);margin:0}.body[data-astro-cid-ymihodss] h2{margin:48px 0 14px;font-size:28px}.body[data-astro-cid-ymihodss] h3{margin:36px 0 12px;font-size:22px}.body[data-astro-cid-ymihodss] p,.body[data-astro-cid-ymihodss] li{font-size:18px;line-height:1.7}.body[data-astro-cid-ymihodss] img{border:1px solid var(--line);border-radius:10px;max-width:100%;height:auto;margin:8px 0;display:block}.body[data-astro-cid-ymihodss] pre{border-radius:10px;padding:18px 20px;font-size:14px;line-height:1.6;overflow-x:auto}.body[data-astro-cid-ymihodss] blockquote{border-left:3px solid var(--water-ink);color:var(--muted);margin:24px 0;padding:4px 22px}.body[data-astro-cid-ymihodss] figure.video{margin:28px 0}.body[data-astro-cid-ymihodss] figure.video iframe{aspect-ratio:16/9;border:0;border-radius:10px;width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.video .film{aspect-ratio:16/9;background:#000;border-radius:10px;width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.video .clip{border-radius:10px;width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.video .play{border-radius:10px;display:block;position:relative}.body[data-astro-cid-ymihodss] figure.video .play img{aspect-ratio:16/9;object-fit:cover;width:100%;margin:0}.body[data-astro-cid-ymihodss] figure.video .play svg{width:68px;height:48px;fill:var(--link);stroke:#ffffff80;stroke-width:1px;transition:fill .2s;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}.body[data-astro-cid-ymihodss] figure.video .play svg path{fill:#fff;stroke:none}.body[data-astro-cid-ymihodss] figure.video .play:hover svg,.body[data-astro-cid-ymihodss] figure.video .play:focus-visible svg{fill:var(--link-hover)}.body[data-astro-cid-ymihodss] figure.video .play:focus-visible{outline:3px solid var(--link);outline-offset:3px}.body[data-astro-cid-ymihodss] figure.video figcaption{color:var(--muted);margin-top:8px;font-size:15px}.body[data-astro-cid-ymihodss] hr{border:0;border-top:1px solid var(--line);width:120px;margin:48px auto}.body[data-astro-cid-ymihodss] figure.chart{margin:28px 0}.body[data-astro-cid-ymihodss] figure.chart svg{width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.chart figcaption{color:var(--muted);margin-top:8px;font-size:15px}.draft[data-astro-cid-ymihodss]{color:var(--fire-ink)}.respond[data-astro-cid-ymihodss]{background:var(--sand);border-radius:14px;margin:56px 0 0;padding:22px 24px}.respond[data-astro-cid-ymihodss] p[data-astro-cid-ymihodss]{color:var(--muted);margin:0}.back[data-astro-cid-ymihodss]{margin:40px 0 0;font-weight:500}@media (width<=640px){article[data-astro-cid-ymihodss]{padding:48px 16px 64px}}
+</style></head><body><div class="topbar light"><div class="wrap"><nav class="nav" aria-label="Main"><a class="brand" href="/"><!-- The mark: four nodes, one per element, joined as a small graph. --><svg viewBox="0 0 28 28" aria-hidden="true"><g stroke="rgba(22,32,46,0.35)" stroke-width="1.4"><path d="M7 8 L21 6 L19 21 L6 19 Z M7 8 L19 21" fill="none"></path></g><circle cx="7" cy="8" r="3.4" fill="#f39a3d"></circle><circle cx="21" cy="6" r="3.4" fill="#9fd0ff"></circle><circle cx="19" cy="21" r="3.4" fill="#4cc4d4"></circle><circle cx="6" cy="19" r="3.4" fill="#a5c97f"></circle></svg>Liberation Data</a><ul><li class="wide"><a href="/#projects">Projects</a></li><li class="wide"><a href="/#join">Join in</a></li><li><a href="/blog/" aria-current="page">Blog</a></li><li><a href="/#contact">Contact</a></li></ul></nav></div></div><main data-astro-cid-ymihodss><article data-astro-cid-ymihodss><header data-astro-cid-ymihodss><p class="eyebrow" data-astro-cid-ymihodss>Blog</p><h1 data-astro-cid-ymihodss>The (Very Slowly) Ticking Time-Bomb in Your Graph Persistence Stack</h1><p class="meta" data-astro-cid-ymihodss>17 February 2026, by Jasper Blues · Also published on <a href="https://medium.com/@jasper.blues" data-astro-cid-ymihodss>Medium</a></p></header><div class="body" data-astro-cid-ymihodss><p><img alt="Cartoon: four developers with coffee stand around a huge time bomb showing one second left, by a server labelled “Graph Persistence Layer” and a sign reading “Works in Dev ✓”. “So… when does it go off?” “It’s taking its sweet time…”" loading="lazy" decoding="async" width="768" height="768" src="/_astro/1-NGQOt8nk7YYOf88cprA3FA.CXqF_bVU_27yJ03.webp"></p>
+<p>At <a href="http://github.com/embabel/embabel-agent">Embabel</a> recently I’ve been working on persistence. Graph database persistence to be specific. It is an important part of AI-powered applications. Linked RAG document chunks, chat-bot conversation storage, contextual memories — these have all been on the agenda.</p>
+<p>You choose a graph database (and we love <a href="https://neo4j.com/">Neo4j</a>) for good reasons. Maybe <em>great</em> reasons. The pitch is compelling, and it’s not wrong:</p>
+<ul>
+<li><strong>Relationships are first-class citizens</strong>, not afterthoughts bolted on through join tables. Your data <em>is</em> connected, and the database knows it.</li>
+<li><strong>Flexible schema</strong> — add new node types, new relationships, new properties without migration scripts that read like courtroom transcripts from a trial your schema lost.</li>
+</ul>
+<p><img alt="Cartoon: a courtroom with an ALTER TABLE statement on the wall. The judge, gavel raised, says “All rise. The table will now be altered!!” Someone in the gallery replies “Objection! Overly complicated!”" loading="lazy" decoding="async" width="1152" height="768" src="/_astro/1-mT_pJ1Uoce_aMPFjuqtgig.BZmSD6zX_Z1zghJC.webp"></p>
+<ul>
+<li><strong>Performance for connected data</strong> — traversing relationships is what the engine is optimized for. No join penalties. Constant-time hops. In a graph, following a relationship is a pointer chase. In SQL, it’s a reunion tour for a band that probably should’ve retired in the ’90s.</li>
+<li><strong>The data model matches how you think.</strong> Draw it on a whiteboard, and you’ve basically written your schema.</li>
+<li><strong>Knowledge graphs and ontologies</strong> are the backbone of many AI applications — from RAG pipelines grounding LLM responses in structured facts, to agent systems reasoning over domain models. A graph database isn’t just where you store data; it’s where your AI thinks.</li>
+</ul>
+<p>So you spin up Neo4j, sketch your domain, and everything feels right. Then you reach for an OGM, because that’s what you do. You did it with Hibernate, you did it with JPA, you’ll do it again. Muscle memory.</p>
+<p>And for a while, it works. Then it doesn’t.</p>
+<h2 id="weve-all-been-there">We’ve All Been There</h2>
+<p>You’re debugging a query the OGM generated, and it’s… a lot. You didn’t write it. You <em>couldn’t</em> have written it — not like this, not with this many nested <strong>OPTIONAL MATCH</strong> clauses and <strong>COLLECT</strong> calls wrapping other <strong>COLLECT</strong> calls. It emerged from the abstraction layer fully formed, like a butterfly — if butterflies were at first iridescent, majestic… and then faintly demonic if you look too closely.</p>
+<p><img alt="Cartoon: a fiery demon butterfly, its wings covered in OPTIONAL MATCH and COLLECT clauses, looms over a developer at a laptop, who says “Good god! What is that?”" loading="lazy" decoding="async" width="1152" height="768" src="/_astro/1-FMmElmnhbMUCF3TITigLBQ.zevGKvMv_UG5Th.webp"></p>
+<p>The specific problems are familiar to anyone who’s lived with an Object Graph Mapper (OGM) long enough:</p>
+<ul>
+<li><strong>Queries too complex to debug (sometimes even for Claude, and he’s <em>good</em>).</strong> The generated Cypher is opaque. When something goes wrong, you’re reverse-engineering the tool instead of fixing the problem.</li>
+<li><strong>Over-selecting data you don’t need</strong>. The OGM loads the entire entity graph because it can’t know which parts matter for <em>this</em> use case. You asked for a name and got a family tree. (<em>Maybe the sort of aristocratic dynasty where “uncle” and “brother” are negotiable terms.)</em></li>
+<li><strong>Client-side processing to compensate</strong>. All that extra data has to be filtered, mapped, and reshaped in your application code. The database did too much; now your code has to clean up after it.</li>
+<li><strong>Poor performance</strong> — often a direct consequence of over-selecting. You chose a graph database for its speed. The OGM handed it a robe and a vow of latency. Results emerge slowly, like spiritual revelations after decades of silence.</li>
+</ul>
+<p>The very things that made a graph database appealing — natural modeling, fast traversals, flexible schema — get quietly neutralized by a tool that treats every query as “give me everything and let the application sort it out.”</p>
+<p>There had to be a better way. And there is.</p>
+<h2 id="a-better-way--how-it-started">A Better Way — How It Started</h2>
+<p>The first Neo4j-powered application I worked on was a bootstrapped social platform for musicians and creatives. It wasn’t a unicorn. It was something harder: a real product with real users, tight budgets, and no tolerance for architectural indulgence.</p>
+<p>Except…I used an OGM.</p>
+<p>The code was beautiful. Entities were clean. Relationships were elegant. It felt expressive and modern and correct. The object graph mirrored the domain model. Everything had its place.</p>
+<p>And then users started signing up. They signed up fast.</p>
+<p>That’s when “the stillness” began.</p>
+<p>Queries that once snapped to attention began lingering. Traversals expanded beyond what was asked. What should have been a pointer hop became a pilgrimage. The database — optimized for constant-time relationship hops — was now taking the scenic route through half the graph.</p>
+<p>The abstraction that had felt so graceful in development grew heavy under load. Over-selection crept in. Entire sub-graphs were materialized because the OGM couldn’t know which parts mattered for this use case.</p>
+<p>So we rewrote.</p>
+<p>The next version stripped the abstraction away. Carefully tuned, explicit Cypher queries replaced the OGM. Traversals became precise again. Performance returned. Users were happy.</p>
+<p>But there was a cost.</p>
+<p>Infrastructure concerns leaked into business logic. Transaction handling mixed with use-case code. Boilerplate multiplied. The code was fast — but less cohesive. The pendulum had swung from beautiful abstraction to raw control.</p>
+<p>That tension — between architectural clarity and database-native performance — <strong>is where Drivine was born</strong>.</p>
+<blockquote>
+<p>Contrary to what some say, I’m convinced that clean code — with design patterns, high cohesion and adhering to single responsibility principle is as important as ever in this era of AI-assisted coding. LLMs are great at switching between big picture concerns and details as needed. But don’t give them a big picture that looks like a plate of spaghetti.</p>
+</blockquote>
+<h2 id="a-better-way--how-it-is-going">A Better Way — How It Is Going</h2>
+<p>Originally introduced <a href="https://github.com/liberation-data/drivine/">as a TypeScript library</a>, Drivine took a different position. Use-case-specific, carefully tuned Cypher queries could be projected onto an object graph. The raw power of Cypher was preserved. Performance remained explicit.</p>
+<p>The library handled transaction management, boilerplate, and infrastructure concerns. In this way, cohesive design patterns and the single-responsibility principle could coexist with the database’s native strengths.</p>
+<p>The traditional ORM gives you a single object model — one entity to serve every use case — and then generates queries on your behalf. This is the canonical solution to the “impedance mismatch,” that perennial tension between how your code thinks about data and how your database stores it.</p>
+<h2 id="heres-the-thing-about-graph-databases">Here’s The Thing About Graph Databases</h2>
+<p>T<strong>he impedance mismatch largely evaporates</strong>. Your object graph <em>is</em> a graph. The shape of your data in Neo4j is already the shape of your data in memory. You can compose an entire object graph in the query itself, returning JSON. No translation layer needed. The data just… fits. The OGM was solving a problem that, for graphs, barely exists. And creating several new ones along the way.</p>
+<p><a href="https://github.com/liberation-data/drivine4j">Drivine4j</a> is the Kotlin/Java port. Same philosophy. Kotlin’s Java-compatible type system.</p>
+<h2 id="json-the-lingua-franca-of-almost-everything">JSON: The Lingua Franca of (Almost) Everything</h2>
+<p>When your queries return JSON-like structures instead of columnar result sets, two genuinely useful things happen.</p>
+<p>First, you can hand all the mapping tedium — type conversion, null handling, the kind of work that’s important but nobody’s excited about — to a custom<a href="https://en.wikipedia.org/wiki/Jackson_%28API%29"> Jackson ObjectMapper</a>. You configure it once. It handles the details. You get on with the interesting parts.</p>
+<p>Second, and this is increasingly relevant: <strong><em>JSON is the lingua franca of LLMs</em></strong>. Your graph query returns a structure that an AI model can consume directly. No transformation pipeline. No adapter layer. The data arrives ready to work with. <strong>Two Levels of Abstraction</strong> (Because the Right Number Isn’t One)</p>
+<p>Drivine4j gives you two ways to talk to your database. This turns out to be the right number. Sometimes you need precision. Sometimes you need convenience. A framework that makes you choose one forever isn’t being opinionated — it’s being inflexible. And inflexibility is just rigidity with better marketing.</p>
+<h2 id="the-persistencemanager-when-you-want-to-drive">The PersistenceManager: When <em>You</em> Want to Drive</h2>
+<p>The first level is the <strong>PersistenceManager</strong>. You write the Cypher. Drivine handles the infrastructure — transaction management, connection connection management, keeping your business logic and your plumbing in separate rooms so they can each do their job without tripping over each other.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="kotlin"><code><span class="line"><span style="color:#B392F0">@Component</span></span>
+<span class="line"><span style="color:#F97583">class</span><span style="color:#B392F0"> PersonRepository</span><span style="color:#B392F0"> @Autowired</span><span style="color:#B392F0"> constructor</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#B392F0">    @param</span><span style="color:#E1E4E8">:</span><span style="color:#B392F0">Qualifier</span><span style="color:#E1E4E8">("</span><span style="color:#B392F0">neoManager</span><span style="color:#E1E4E8">") </span><span style="color:#B392F0">private</span><span style="color:#B392F0"> val</span><span style="color:#B392F0"> persistenceManager</span><span style="color:#E1E4E8">: </span><span style="color:#B392F0">PersistenceManager</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#B392F0">    @param</span><span style="color:#E1E4E8">:</span><span style="color:#B392F0">Qualifier</span><span style="color:#E1E4E8">("</span><span style="color:#B392F0">listPersons</span><span style="color:#E1E4E8">") </span><span style="color:#B392F0">private</span><span style="color:#B392F0"> val</span><span style="color:#B392F0"> stmtListPersons</span><span style="color:#E1E4E8">: </span><span style="color:#B392F0">CypherStatement</span></span>
+<span class="line"><span style="color:#E1E4E8">) {</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    @Transactional</span></span>
+<span class="line"><span style="color:#F97583">    fun</span><span style="color:#B392F0"> findPersonsByCity</span><span style="color:#E1E4E8">(city: </span><span style="color:#B392F0">String</span><span style="color:#E1E4E8">): </span><span style="color:#B392F0">List</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">Person</span><span style="color:#E1E4E8">> {</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#E1E4E8"> persistenceManager.</span><span style="color:#B392F0">query</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#E1E4E8">            QuerySpecification</span></span>
+<span class="line"><span style="color:#E1E4E8">                .</span><span style="color:#B392F0">withStatement</span><span style="color:#E1E4E8">(stmtListPersons)</span></span>
+<span class="line"><span style="color:#E1E4E8">                .</span><span style="color:#B392F0">bind</span><span style="color:#E1E4E8">(</span><span style="color:#B392F0">mapOf</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"city"</span><span style="color:#E1E4E8"> to city))</span></span>
+<span class="line"><span style="color:#E1E4E8">                .</span><span style="color:#B392F0">limit</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">15</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">                .</span><span style="color:#B392F0">transform</span><span style="color:#E1E4E8">(Person::</span><span style="color:#B392F0">class</span><span style="color:#E1E4E8">.java)</span></span>
+<span class="line"><span style="color:#E1E4E8">                .</span><span style="color:#B392F0">filter</span><span style="color:#E1E4E8"> { it.isActive }</span></span>
+<span class="line"><span style="color:#E1E4E8">        )</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>If you like, the query can live in an external .cypher file:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#F97583">MATCH</span><span style="color:#E1E4E8"> (p:Person)</span></span>
+<span class="line"><span style="color:#F97583"> WHERE</span><span style="color:#79B8FF"> p</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">city</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> $city </span><span style="color:#F97583">AND</span><span style="color:#79B8FF"> p</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">createdBy</span><span style="color:#F97583"> =</span><span style="color:#9ECBFF"> 'test'</span></span>
+<span class="line"><span style="color:#F97583">RETURN</span><span style="color:#E1E4E8"> properties(p)</span></span></code></pre>
+<p>You can read it. You can tune it. You can test it independently. I showed a simple case here, but you can put deep object graphs and/or complex queries.</p>
+<h2 id="why-does-this-matter">Why does this matter?</h2>
+<p>In theory, declarative query languages let you describe <em>what</em> you want and leave the <em>how</em> to the optimizer. The shape of the query shouldn’t matter.</p>
+<p>In practice, everyone knows it does. We’ve all seen the benchmark. We’ve all rewritten a query that looked perfectly reasonable but performed terribly. The optimizer is powerful — but it isn’t magic. Query structure influences execution plans, cardinality estimates, and memory use.</p>
+<p>ORM abstractions can quietly encourage a kind of optimism: <em>the framework will sort it out</em>. Sometimes it does. And sometimes it generates a query you would never have written yourself — and you’re left debugging something you didn’t actually author.</p>
+<p>That’s one important reason to use Cypher directly. When performance or clarity matters, you should be able to shape the query deliberately — not fight your tooling to do it.</p>
+<p>There’s another reason, too. Some problems simply <em>fit</em> better in Cypher. Complex traversals. Pattern-heavy logic. Fine-grained control over matching and aggregation. In those cases, expressing the graph directly is often clearer, more precise, and easier to reason about than trying to model it indirectly through an abstraction layer.</p>
+<p>Declarative doesn’t mean indifferent to structure. And good tools shouldn’t make direct expression feel like an escape hatch. It should feel natural.</p>
+<h2 id="graphobjectmanager-autopilot-done-right">GraphObjectManager: Autopilot Done Right</h2>
+<p>The second level is the <strong>GraphObjectManager</strong>, and this is where Drivine’s philosophy really comes through.</p>
+<p>Traditional ORMs over-select. They load the whole entity because they can’t predict which fields you’ll actually use. GraphQL popularized a better idea: <strong><em>fetch what you need</em>.</strong> Drivine4j takes this seriously. You create models for specific use cases — not one model to answer every possible question, but one model per <strong><em>question you’re actually asking</em></strong>.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="kotlin"><code><span class="line"><span style="color:#B392F0">@NodeFragment</span><span style="color:#E1E4E8">(labels </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [</span><span style="color:#9ECBFF">"Person"</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">"Mapped"</span><span style="color:#E1E4E8">])</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> Person</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#B392F0">    @NodeId</span><span style="color:#F97583"> val</span><span style="color:#E1E4E8"> uuid: </span><span style="color:#B392F0">UUID</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> name: </span><span style="color:#B392F0">String</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> bio: </span><span style="color:#B392F0">String</span><span style="color:#E1E4E8">?</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">@RelationshipFragment</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> WorkHistory</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> startDate: </span><span style="color:#B392F0">LocalDate</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> role: </span><span style="color:#B392F0">String</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> target: </span><span style="color:#B392F0">Organization</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">@GraphView</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> PersonCareer</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#B392F0">    @Root</span><span style="color:#F97583"> val</span><span style="color:#E1E4E8"> person: </span><span style="color:#B392F0">Person</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    @GraphRelationship</span><span style="color:#E1E4E8">(type </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "WORKS_FOR"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> employmentHistory: </span><span style="color:#B392F0">List</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">WorkHistory</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>A <strong>PersonCareer</strong> isn’t a <strong>Person</strong>. It’s a <strong><em>view</em></strong> of a person — specifically, a person in the context of where they’ve worked. Need a person in the context of their social connections? That’s a different <strong>@GraphView</strong>. Different question, different shape. Same underlying node in Neo4j. Similarly an <strong>@NodeFragment</strong> need not be all of a node. Just what’s needed for this view.</p>
+<p>This maps to how we actually think. A person can be a holiday customer, a team member, a person of interest, an emergency contact. We all play multiple roles. In real life, nobody finds this confusing.</p>
+<p>In software, we’ve spent decades trying to cram all those roles into a single class — usually via inheritance at first (“Customer extends Person”, “Employee extends Person”) — and then via sheer desperation (“PersonWithEverything”). Eventually it’s 400 lines long with thirty nullable fields and a constructor that looks like a cry for help.</p>
+<p>Drivine’s approach is to just… stop doing that.</p>
+<p>Model roles as composable fragments. Compose what you need for this use case. Let a “person” be a person, and let roles be roles.</p>
+<blockquote>
+<p>Composition over inheritance isn’t just cleaner design — it maps better to reality.</p>
+</blockquote>
+<h2 id="type-safe-dsl">Type-safe DSL</h2>
+<p>Here’s where it gets cool. You query with a type-safe DSL:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="kotlin"><code><span class="line"><span style="color:#F97583">fun</span><span style="color:#B392F0"> findOpenIssues</span><span style="color:#E1E4E8">(): </span><span style="color:#B392F0">List</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">RaisedAndAssignedIssue</span><span style="color:#E1E4E8">> {</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> graphObjectManager.</span><span style="color:#B392F0">loadAll</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">RaisedAndAssignedIssue</span><span style="color:#E1E4E8">> {</span></span>
+<span class="line"><span style="color:#F97583">        where</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">            issue.state eq </span><span style="color:#9ECBFF">"open"</span></span>
+<span class="line"><span style="color:#E1E4E8">            issue.locked eq </span><span style="color:#79B8FF">false</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#B392F0">        orderBy</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">            issue.id.</span><span style="color:#B392F0">desc</span><span style="color:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>And it composes across relationships:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="kotlin"><code><span class="line"><span style="color:#F97583">fun</span><span style="color:#B392F0"> findIssuesFromOrganization</span><span style="color:#E1E4E8">(orgName: </span><span style="color:#B392F0">String</span><span style="color:#E1E4E8">): </span><span style="color:#B392F0">List</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">RaisedAndAssignedIssue</span><span style="color:#E1E4E8">> {</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> graphObjectManager.</span><span style="color:#B392F0">loadAll</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">RaisedAndAssignedIssue</span><span style="color:#E1E4E8">> {</span></span>
+<span class="line"><span style="color:#F97583">        where</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">            raisedBy.worksFor.name eq orgName</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>That <strong>raisedBy.worksFor.name</strong> traversal is compile-time checked. Your IDE autocompletes it. The generated Cypher is readable. This is what happens when you design a graph persistence layer for graphs, instead of adapting a relational one and hoping for the best.</p>
+<h2 id="what-about-depth">What about Depth?</h2>
+<p>The examples above show a single level of relationships: an issue with assignees, a person with employers. But real graph models aren’t flat. They nest. An issue is raised by a person, who works for an organization, which has a location, which is part of a region. The question is: <strong>how deep can you go</strong>?</p>
+<p>The answer: <strong>as deep as you need</strong>. The relationship targets in a <strong>@GraphView</strong> can be:</p>
+<ul>
+<li>A <strong>@NodeFragment</strong> — the simple case. Load a related node with its properties.</li>
+<li>Another <strong>@GraphView</strong> — nested views. The target has its own root fragment <strong>and</strong> its own relationships, recursively resolved — this <strong>@GraphView</strong> can refer to other <strong>@GraphView</strong>’s as well.</li>
+<li>A <strong>@RelationshipFragment</strong>— when the relationship itself carries data. Edge properties plus the target node, captured in a single object, again recursively, if needed.</li>
+</ul>
+<p>Here’s what three levels of nesting looks like:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="kotlin"><code><span class="line"><span style="color:#6A737D">// Level 3 — the leaf</span></span>
+<span class="line"><span style="color:#B392F0">@GraphView</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> DeeplyNestedView</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#B392F0">    @Root</span><span style="color:#F97583"> val</span><span style="color:#E1E4E8"> person: </span><span style="color:#B392F0">Person</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    @GraphRelationship</span><span style="color:#E1E4E8">(type </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "WORKS_FOR"</span><span style="color:#E1E4E8">, direction </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Direction.OUTGOING)</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> employer: </span><span style="color:#B392F0">Organization</span><span style="color:#E1E4E8">?</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Level 2 — the middle</span></span>
+<span class="line"><span style="color:#B392F0">@GraphView</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> MiddleLevelView</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#B392F0">    @Root</span><span style="color:#F97583"> val</span><span style="color:#E1E4E8"> issue: </span><span style="color:#B392F0">Issue</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    @GraphRelationship</span><span style="color:#E1E4E8">(type </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "RAISED_BY"</span><span style="color:#E1E4E8">, direction </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Direction.OUTGOING)</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> raisedBy: </span><span style="color:#B392F0">DeeplyNestedView</span><span style="color:#E1E4E8">?</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Level 1 — the top</span></span>
+<span class="line"><span style="color:#B392F0">@GraphView</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> TopLevelWithNestedGraphViews</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#B392F0">    @Root</span><span style="color:#F97583"> val</span><span style="color:#E1E4E8"> root: </span><span style="color:#B392F0">Organization</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    @GraphRelationship</span><span style="color:#E1E4E8">(type </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "HAS_ISSUES"</span><span style="color:#E1E4E8">, direction </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Direction.OUTGOING)</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> issues: </span><span style="color:#B392F0">List</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">MiddleLevelView</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>And when relationships themselves carry meaning — not just “who’s connected” but “how” — that’s what <strong>@RelationshipFragment</strong> is for:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="kotlin"><code><span class="line"><span style="color:#B392F0">@RelationshipFragment</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> WorkHistory</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> startDate: </span><span style="color:#B392F0">LocalDate</span><span style="color:#E1E4E8">,    </span><span style="color:#6A737D">// property on the edge</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> role: </span><span style="color:#B392F0">String</span><span style="color:#E1E4E8">,            </span><span style="color:#6A737D">// property on the edge</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> target: </span><span style="color:#B392F0">Organization</span><span style="color:#6A737D">     // the target node</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">@GraphView</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> PersonCareer</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#B392F0">    @Root</span><span style="color:#F97583"> val</span><span style="color:#E1E4E8"> person: </span><span style="color:#B392F0">Person</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">    @GraphRelationship</span><span style="color:#E1E4E8">(type </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "WORKS_FOR"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> employmentHistory: </span><span style="color:#B392F0">List</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">WorkHistory</span><span style="color:#E1E4E8">></span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>The employment history isn’t just a list of organizations — it’s a list of <strong><em>relationships</em></strong>, each carrying its own start date and role. The edge has data. Drivine models that directly.</p>
+<h2 id="show-me-the-cypher">Show Me the Cypher</h2>
+<p>One promise of Drivine is that the generated Cypher should be something you’d actually want to read. Here’s what the <strong>GraphObjectManager</strong> generates for a two-level <strong>RaisedAndAssignedIssue</strong> view (actual test output, not a cleaned-up example):</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#F97583">MATCH</span><span style="color:#E1E4E8"> (issue:Issue)</span></span>
+<span class="line"><span style="color:#F97583">WHERE</span><span style="color:#F97583"> EXISTS</span><span style="color:#E1E4E8"> { (issue)</span><span style="color:#F97583">-</span><span style="color:#E1E4E8">[:RAISED_BY]</span><span style="color:#F97583">-></span><span style="color:#E1E4E8">(_:Person:Mapped) }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">WITH</span></span>
+<span class="line"><span style="color:#F97583">    //</span><span style="color:#E1E4E8"> Issue</span></span>
+<span class="line"><span style="color:#E1E4E8">    issue {</span></span>
+<span class="line"><span style="color:#E1E4E8">        body: </span><span style="color:#79B8FF">issue</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">body</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        id: </span><span style="color:#79B8FF">issue</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">id</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        locked: </span><span style="color:#79B8FF">issue</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">locked</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">        state</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">issue</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">state</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        title: </span><span style="color:#79B8FF">issue</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">title</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        uuid: </span><span style="color:#79B8FF">issue</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">uuid</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        labels: labels(issue)</span></span>
+<span class="line"><span style="color:#E1E4E8">    } </span><span style="color:#F97583">AS</span><span style="color:#E1E4E8"> issue,</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    //</span><span style="color:#E1E4E8"> assignedTo (</span><span style="color:#79B8FF">0</span><span style="color:#F97583"> or</span><span style="color:#E1E4E8"> many Person)</span></span>
+<span class="line"><span style="color:#E1E4E8">    [(issue)-</span><span style="color:#79B8FF">[</span><span style="color:#E1E4E8">:ASSIGNED_TO]</span><span style="color:#F97583">-></span><span style="color:#E1E4E8">(assignedTo:Person:Mapped) |</span></span>
+<span class="line"><span style="color:#E1E4E8">        assignedTo {</span></span>
+<span class="line"><span style="color:#E1E4E8">            bio: </span><span style="color:#79B8FF">assignedTo</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">bio</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">            name</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">assignedTo</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">name</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">            uuid: </span><span style="color:#79B8FF">assignedTo</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">uuid</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">            labels: labels(assignedTo)</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#E1E4E8">    ] </span><span style="color:#F97583">AS</span><span style="color:#E1E4E8"> assignedTo,</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    //</span><span style="color:#E1E4E8"> raisedBy (</span><span style="color:#79B8FF">0</span><span style="color:#F97583"> or</span><span style="color:#79B8FF"> 1</span><span style="color:#E1E4E8"> PersonContext)</span></span>
+<span class="line"><span style="color:#E1E4E8">    [(issue)-</span><span style="color:#79B8FF">[</span><span style="color:#E1E4E8">:RAISED_BY]</span><span style="color:#F97583">-></span><span style="color:#E1E4E8">(raisedBy:Person:Mapped) |</span></span>
+<span class="line"><span style="color:#E1E4E8">        raisedBy {</span></span>
+<span class="line"><span style="color:#E1E4E8">            person: {</span></span>
+<span class="line"><span style="color:#E1E4E8">                bio: </span><span style="color:#79B8FF">raisedBy</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">bio</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">                name</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">raisedBy</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">name</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                uuid: </span><span style="color:#79B8FF">raisedBy</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">uuid</span></span>
+<span class="line"><span style="color:#E1E4E8">            },</span></span>
+<span class="line"><span style="color:#E1E4E8">            worksFor: [</span></span>
+<span class="line"><span style="color:#E1E4E8">                (raisedBy)-</span><span style="color:#79B8FF">[</span><span style="color:#E1E4E8">:WORKS_FOR]</span><span style="color:#F97583">-></span><span style="color:#E1E4E8">(worksFor:Organization) |</span></span>
+<span class="line"><span style="color:#E1E4E8">                worksFor {</span></span>
+<span class="line"><span style="color:#F97583">                    name</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">worksFor</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">name</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                    uuid: </span><span style="color:#79B8FF">worksFor</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">uuid</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                    labels: labels(worksFor)</span></span>
+<span class="line"><span style="color:#E1E4E8">                }</span></span>
+<span class="line"><span style="color:#E1E4E8">            ]</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#E1E4E8">    ][0] </span><span style="color:#F97583">AS</span><span style="color:#E1E4E8"> raisedBy</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">RETURN</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    issue: issue,</span></span>
+<span class="line"><span style="color:#E1E4E8">    assignedTo: assignedTo,</span></span>
+<span class="line"><span style="color:#E1E4E8">    raisedBy: raisedBy</span></span>
+<span class="line"><span style="color:#E1E4E8">} </span><span style="color:#F97583">AS</span><span style="color:#E1E4E8"> result</span></span></code></pre>
+<p>Compare that with what a typical OGM generates. This query is commented. It selects exactly the fields each fragment declares. Collections use pattern comprehensions. Single relationships use <code>[0]</code>. Nested <strong>@GraphView</strong> targets (like <strong>PersonContext</strong>) are recursively projected — <strong>raisedBy</strong> includes its own <strong>person</strong> root fragment <strong><em>and</em></strong> its <strong>worksFor</strong> relationship, all in one query.</p>
+<p>You could paste this into the Neo4j browser, read it, debug it, tune it. That’s the point.</p>
+<p>And for three levels of nesting? The generated Cypher just keeps composing:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#F97583">MATCH</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">root</span><span style="color:#E1E4E8">:Organization)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">WITH</span></span>
+<span class="line"><span style="color:#F97583">    root</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">        name</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">root</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">name</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        uuid: </span><span style="color:#79B8FF">root</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">uuid</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        labels: labels(</span><span style="color:#F97583">root</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">    } </span><span style="color:#F97583">AS</span><span style="color:#F97583"> root</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    //</span><span style="color:#E1E4E8"> issues (</span><span style="color:#79B8FF">0</span><span style="color:#F97583"> or</span><span style="color:#E1E4E8"> many MiddleLevelView)</span></span>
+<span class="line"><span style="color:#E1E4E8">    [(root)-</span><span style="color:#79B8FF">[</span><span style="color:#E1E4E8">:HAS_ISSUES]</span><span style="color:#F97583">-></span><span style="color:#E1E4E8">(issues:Issue) |</span></span>
+<span class="line"><span style="color:#E1E4E8">        issues {</span></span>
+<span class="line"><span style="color:#E1E4E8">            issue: {</span></span>
+<span class="line"><span style="color:#E1E4E8">                body: </span><span style="color:#79B8FF">issues</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">body</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                id: </span><span style="color:#79B8FF">issues</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">id</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                locked: </span><span style="color:#79B8FF">issues</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">locked</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">                state</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">issues</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">state</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                title: </span><span style="color:#79B8FF">issues</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">title</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                uuid: </span><span style="color:#79B8FF">issues</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">uuid</span></span>
+<span class="line"><span style="color:#E1E4E8">            },</span></span>
+<span class="line"><span style="color:#E1E4E8">            raisedBy: [</span></span>
+<span class="line"><span style="color:#E1E4E8">                (issues)-</span><span style="color:#79B8FF">[</span><span style="color:#E1E4E8">:RAISED_BY]</span><span style="color:#F97583">-></span><span style="color:#E1E4E8">(raisedBy:Person:Mapped) |</span></span>
+<span class="line"><span style="color:#E1E4E8">                raisedBy {</span></span>
+<span class="line"><span style="color:#E1E4E8">                    person: {</span></span>
+<span class="line"><span style="color:#E1E4E8">                        bio: </span><span style="color:#79B8FF">raisedBy</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">bio</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">                        name</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">raisedBy</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">name</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                        uuid: </span><span style="color:#79B8FF">raisedBy</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">uuid</span></span>
+<span class="line"><span style="color:#E1E4E8">                    },</span></span>
+<span class="line"><span style="color:#E1E4E8">                    employer: [</span></span>
+<span class="line"><span style="color:#E1E4E8">                        (raisedBy)-</span><span style="color:#79B8FF">[</span><span style="color:#E1E4E8">:WORKS_FOR]</span><span style="color:#F97583">-></span><span style="color:#E1E4E8">(employer:Organization) |</span></span>
+<span class="line"><span style="color:#E1E4E8">                        employer {</span></span>
+<span class="line"><span style="color:#F97583">                            name</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">employer</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">name</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                            uuid: </span><span style="color:#79B8FF">employer</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">uuid</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">                            labels: labels(employer)</span></span>
+<span class="line"><span style="color:#E1E4E8">                        }</span></span>
+<span class="line"><span style="color:#E1E4E8">                    ][0]</span></span>
+<span class="line"><span style="color:#E1E4E8">                }</span></span>
+<span class="line"><span style="color:#E1E4E8">            ][0]</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#E1E4E8">    ] </span><span style="color:#F97583">AS</span><span style="color:#E1E4E8"> issues</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">RETURN</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    root</span><span style="color:#E1E4E8">: </span><span style="color:#F97583">root</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    issues: issues</span></span></code></pre>
+<p>Organization → Issues → Raised By (Person + Employer). Three levels deep, one query, all readable. The structure mirrors the Kotlin model definitions almost exactly.</p>
+<h2 id="saving-cascade-policies">Saving: Cascade Policies</h2>
+<p>Loading is half the story. When you save a modified <strong>@GraphView</strong>, Drivine needs to know what to do with relationships that have changed — particularly when a relationship is removed. Did you just unlink the node, or do you want it gone? Drivine provides three cascade policies:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="kotlin"><code><span class="line"><span style="color:#F97583">enum</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> CascadeType</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#E1E4E8">    NONE,           </span><span style="color:#6A737D">// Delete the relationship only. The safest default.</span></span>
+<span class="line"><span style="color:#E1E4E8">    DELETE_ORPHAN,  </span><span style="color:#6A737D">// Delete the target if no other relationships point to it.</span></span>
+<span class="line"><span style="color:#E1E4E8">    DELETE_ALL      </span><span style="color:#6A737D">// Delete the target unconditionally. The nuclear option.</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D">// Usage</span></span>
+<span class="line"><span style="color:#E1E4E8">graphObjectManager.</span><span style="color:#B392F0">save</span><span style="color:#E1E4E8">(modifiedView, CascadeType.DELETE_ORPHAN)</span></span></code></pre>
+<p><strong>NONE</strong> is the default — removing an assignee from an issue shouldn’t delete the person. <strong>DELETE_ORPHAN</strong> is the thoughtful middle ground: clean up after yourself, but only if nobody else is using it. <strong>DELETE_ALL</strong> is there for when you mean it.</p>
+<h2 id="the-snapshot-cache-only-write-what-changed">The Snapshot Cache: Only Write What Changed</h2>
+<p>When the <strong>GraphObjectManager</strong> loads an object, it takes a JSON snapshot. When you save it back, it compares the current state to the snapshot and only writes the fields that actually changed.</p>
+<p>This is a small optimization that compounds. If you load a view with twenty fields and change one, the merge statement targets that one field. No unnecessary writes. No accidental overwrites of data that another process might have changed in the meantime.</p>
+<p>The session tracks objects by <strong>className:id</strong>, so it works across nested fragments. Load an issue, modify the <strong>title</strong>, save — Drivine merges only the title. The <strong>assignees</strong>, the <strong>raiser</strong>, the <strong>organization</strong> chain — all untouched.</p>
+<h2 id="ontologies-and-recursive-structures">Ontologies and Recursive Structures</h2>
+<p>There’s one pattern that graph databases handle beautifully but most persistence layers don’t touch: recursive relationships. Ontologies and hierarchies — the kind of structures that let you infer new facts from the shape of the data itself.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="ruby"><code><span class="line"><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">:Location</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">-</span><span style="color:#E1E4E8">[</span><span style="color:#79B8FF">:HAS_LOCATION</span><span style="color:#E1E4E8">]</span><span style="color:#79B8FF">-></span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">:Location</span><span style="color:#E1E4E8">)</span><span style="color:#F97583">-</span><span style="color:#E1E4E8">[</span><span style="color:#79B8FF">:HAS_LOCATION</span><span style="color:#E1E4E8">]</span><span style="color:#79B8FF">-></span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">:Location</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>A country contains regions. Regions contain countries. Countries contain cities.</p>
+<blockquote>
+<p>In a knowledge graph, this kind of hierarchy lets you reason upward and downward — “is this address in France?” becomes a traversal, not a lookup table.</p>
+</blockquote>
+<p>These structures are central to AI applications. RAG pipelines use them to ground responses in structured knowledge. Agent systems use them to reason over domain models. Drivine supports them directly.</p>
+<p>A <strong>@GraphView</strong> can reference its own type. Drivine expands the self-reference to a configurable depth using nested pattern comprehensions:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="kotlin"><code><span class="line"><span style="color:#B392F0">@NodeFragment</span><span style="color:#E1E4E8">(labels </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> [</span><span style="color:#9ECBFF">"Location"</span><span style="color:#E1E4E8">])</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> Location</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#B392F0">    @NodeId</span><span style="color:#F97583"> val</span><span style="color:#E1E4E8"> uuid: </span><span style="color:#B392F0">UUID</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> name: </span><span style="color:#B392F0">String</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> type: </span><span style="color:#B392F0">String</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">@GraphView</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> LocationHierarchy</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> location: </span><span style="color:#B392F0">Location</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#B392F0">    @GraphRelationship</span><span style="color:#E1E4E8">(type </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "HAS_LOCATION"</span><span style="color:#E1E4E8">, direction </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Direction.OUTGOING, maxDepth </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> 3</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> subLocations: </span><span style="color:#B392F0">List</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">LocationHierarchy</span><span style="color:#E1E4E8">>  </span><span style="color:#6A737D">// Self-referential</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p><strong>maxDepth = 3</strong> means Drivine expands three levels deep. Load a continent and you get:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="less"><code><span class="line"><span style="color:#E1E4E8">Europe (continent)</span></span>
+<span class="line"><span style="color:#E1E4E8">├── Western Europe (</span><span style="color:#79B8FF">region</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">│ ├── France (country) → subLocations: []</span></span>
+<span class="line"><span style="color:#E1E4E8">│ ├── Germany (country) → subLocations: []</span></span>
+<span class="line"><span style="color:#E1E4E8">│ └── …</span></span>
+<span class="line"><span style="color:#E1E4E8">├── Northern Europe (</span><span style="color:#79B8FF">region</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#E1E4E8">│ ├── Sweden (country) → subLocations: []</span></span>
+<span class="line"><span style="color:#E1E4E8">│ └── …</span></span>
+<span class="line"><span style="color:#E1E4E8">└── …</span></span></code></pre>
+<p>At the terminal depth, collections become <strong>[]</strong> and nullable singles become <strong>null</strong>. No infinite recursion. No “fetch the entire graph” surprises.</p>
+<p>The generated Cypher nests pattern comprehensions at each level:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sql"><code><span class="line"><span style="color:#F97583">MATCH</span><span style="color:#E1E4E8"> (</span><span style="color:#F97583">location</span><span style="color:#E1E4E8">:</span><span style="color:#F97583">Location</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">WITH</span></span>
+<span class="line"><span style="color:#F97583">    location</span><span style="color:#E1E4E8"> { </span><span style="color:#F97583">name</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">location</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">name</span><span style="color:#E1E4E8">, </span><span style="color:#F97583">type</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">location</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">type</span><span style="color:#E1E4E8">, uuid: </span><span style="color:#79B8FF">location</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">uuid</span><span style="color:#E1E4E8"> } </span><span style="color:#F97583">AS</span><span style="color:#F97583"> location</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">    [(location)-</span><span style="color:#79B8FF">[</span><span style="color:#E1E4E8">:HAS_LOCATION]</span><span style="color:#F97583">-></span><span style="color:#E1E4E8">(sub_d1:</span><span style="color:#F97583">Location</span><span style="color:#E1E4E8">) |</span></span>
+<span class="line"><span style="color:#E1E4E8">        sub_d1 {</span></span>
+<span class="line"><span style="color:#F97583">            location</span><span style="color:#E1E4E8">: { </span><span style="color:#F97583">name</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">sub_d1</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">name</span><span style="color:#E1E4E8">, </span><span style="color:#F97583">type</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">sub_d1</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">type</span><span style="color:#E1E4E8">, uuid: </span><span style="color:#79B8FF">sub_d1</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">uuid</span><span style="color:#E1E4E8"> },</span></span>
+<span class="line"><span style="color:#E1E4E8">            subLocations: [(sub_d1)-</span><span style="color:#79B8FF">[</span><span style="color:#E1E4E8">:HAS_LOCATION]</span><span style="color:#F97583">-></span><span style="color:#E1E4E8">(sub_d2:</span><span style="color:#F97583">Location</span><span style="color:#E1E4E8">) |</span></span>
+<span class="line"><span style="color:#E1E4E8">                sub_d2 {</span></span>
+<span class="line"><span style="color:#F97583">                    location</span><span style="color:#E1E4E8">: { </span><span style="color:#F97583">name</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">sub_d2</span><span style="color:#E1E4E8">.</span><span style="color:#79B8FF">name</span><span style="color:#E1E4E8">, ... },</span></span>
+<span class="line"><span style="color:#E1E4E8">                    subLocations: [(sub_d2)-</span><span style="color:#79B8FF">[</span><span style="color:#E1E4E8">:HAS_LOCATION]</span><span style="color:#F97583">-></span><span style="color:#E1E4E8">(sub_d3:</span><span style="color:#F97583">Location</span><span style="color:#E1E4E8">) |</span></span>
+<span class="line"><span style="color:#E1E4E8">                        sub_d3 { </span><span style="color:#F97583">location</span><span style="color:#E1E4E8">: { ... }, subLocations: [] }</span></span>
+<span class="line"><span style="color:#E1E4E8">                    ]</span></span>
+<span class="line"><span style="color:#E1E4E8">                }</span></span>
+<span class="line"><span style="color:#E1E4E8">            ]</span></span>
+<span class="line"><span style="color:#E1E4E8">        }</span></span>
+<span class="line"><span style="color:#E1E4E8">    ] </span><span style="color:#F97583">AS</span><span style="color:#E1E4E8"> subLocations</span></span>
+<span class="line"><span style="color:#F97583">RETURN</span><span style="color:#E1E4E8"> { </span><span style="color:#F97583">location</span><span style="color:#E1E4E8">: </span><span style="color:#F97583">location</span><span style="color:#E1E4E8">, subLocations: subLocations } </span><span style="color:#F97583">AS</span><span style="color:#E1E4E8"> result</span></span></code></pre>
+<p>Readable. Debuggable. And you didn’t write it.</p>
+<blockquote>
+<p><strong>Why nested comprehensions instead of variable-length paths?</strong> Variable-length paths ([0..3] return flat results — reconstructing the tree client-side or in Cypher negates traversal speed advantage. Comprehensions return the tree pre-shaped, matching the data class directly, so Jackson can map it. It also generalizes beyond simple self-references like (:Location)-[:HAS_LOCATION]->(:Location) to repeating patterns like (:Researcher)-[:AUTHORED]->(:Paper)-[:AUTHORED_BY]->(:Researcher)</p>
+</blockquote>
+<p><strong>Traversing upward</strong> is just a different view with <strong>Direction.INCOMING</strong>:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="kotlin"><code><span class="line"><span style="color:#B392F0">@GraphView</span></span>
+<span class="line"><span style="color:#F97583">data</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> LocationAncestry</span><span style="color:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> location: </span><span style="color:#B392F0">Location</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#B392F0">    @GraphRelationship</span><span style="color:#E1E4E8">(type </span><span style="color:#F97583">=</span><span style="color:#9ECBFF"> "HAS_LOCATION"</span><span style="color:#E1E4E8">, direction </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> Direction.INCOMING, maxDepth </span><span style="color:#F97583">=</span><span style="color:#79B8FF"> 3</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">    val</span><span style="color:#E1E4E8"> parent: </span><span style="color:#B392F0">LocationAncestry</span><span style="color:#E1E4E8">?  </span><span style="color:#6A737D">// Nullable — each location has at most one parent</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>Load “France” and you get <strong>France → Western Europe → Europe → null</strong>. Same model, different direction, same compositional approach.</p>
+<p>You can also override depth at query time:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="kotlin"><code><span class="line"><span style="color:#E1E4E8">graphObjectManager.</span><span style="color:#B392F0">loadAll</span><span style="color:#E1E4E8">&#x3C;</span><span style="color:#B392F0">LocationHierarchy</span><span style="color:#E1E4E8">> {</span></span>
+<span class="line"><span style="color:#B392F0">    depth</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"subLocations"</span><span style="color:#E1E4E8">, </span><span style="color:#79B8FF">5</span><span style="color:#E1E4E8">)  </span><span style="color:#6A737D">// Override the annotation's maxDepth=3</span></span>
+<span class="line"><span style="color:#F97583">    where</span><span style="color:#E1E4E8"> { query.location.type eq </span><span style="color:#9ECBFF">"continent"</span><span style="color:#E1E4E8"> }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>And for structures where the cycle goes through multiple types — Person → Organization → Person — Drivine tracks visit counts and terminates at <strong>maxDepth</strong>, so you get bounded traversal without manual bookkeeping.</p>
+<h2 id="whats-next">What’s Next</h2>
+<p>The original TypeScript Drivine supports multiple Cypher-compatible graph databases — not just Neo4j, but any engine that speaks the language. In principle, Drivine4j could do the same. The architecture doesn’t assume Neo4j internals; it generates standard Cypher.</p>
+<p>In practice, Neo4j is miles ahead. And not all graph databases support the Cypher features Drivine leans on — pattern comprehensions, <code>labels()</code>, <code>EXISTS</code> subqueries. The further you go from Neo4j, the more you’d need to negotiate what’s available. It’s doable, but there may be compromises for other platforms.</p>
+<p>Still, the door is open. If the Cypher ecosystem continues to converge — and there are signs that it will — multi-database support becomes a natural extension rather than a rewrite.</p>
+<h2 id="wrapping-up">Wrapping Up</h2>
+<p>Drivine4j started as a reaction to a real problem — an OGM that made a fast database slow — and grew into a framework with a genuine point of view. Let’s recap what it offers.</p>
+<p><strong>Two levels of abstraction</strong>, because that’s how many you actually need:</p>
+<ul>
+<li>
+<p>The <strong>PersistenceManager</strong> lets you write your own Cypher — tuned, tested, readable — and project the results onto typed objects, or return one or more simple scalar values. Drivine handles transactions, connection pooling, and the infrastructure plumbing. You keep control of the query. This is the right choice when performance matters, when the query is complex, or when you simply want to see exactly what’s hitting the database.</p>
+</li>
+<li>
+<p>The <strong>GraphObjectManager</strong> generates Cypher from compositional models. <strong>@NodeFragment</strong>, <strong>@RelationshipFragment</strong>, and <strong>@GraphView</strong> compose into use-case-specific views — not one god-entity for all scenarios, but one model per question you’re asking. The generated Cypher is readable and debuggable. Dirty tracking means saves only write what changed. Cascade policies give you control over deletions.</p>
+</li>
+</ul>
+<p><strong>The type-safe DSL</strong> deserves a special mention. Built via KSP code generation, it gives you compile-time checked queries with full IDE autocomplete — filter across nested relationships, sort collections database-side with APOC, query polymorphic types with <strong>instanceOf<t>()</t></strong>. It makes the <strong>GraphObjectManager</strong> feel less like a framework and more like a language feature. And if Java is your thing, there’s a fluent Java API that mirrors the Kotlin DSL — <strong>filterWith()</strong>, <strong>where()</strong>, <strong>whereAny()</strong>, <strong>orderBy()</strong> — pretty much feature-parity with Kotlin.</p>
+<p><strong>Recursive relationships</strong> let you model <strong>ontologies</strong> and hierarchies — the structures that power knowledge graphs and AI reasoning — with the same compositional approach that works for everything else.</p>
+<p>And the generated Cypher? You can read it. You can paste it into the Neo4j browser and debug it. You can show it to someone who’s never seen Drivine and they’ll understand what it does.</p>
+<p>If you’re working with Neo4j and you’ve felt the friction of the OGM — the slow queries, the over-selection, the generated Cypher you can’t debug — <a href="http://github.com/liberation-data/drivine4j">Drivine4j</a> might be worth a look. It’s open source and we make good use of it in the <a href="https://github.com/embabel">Embabel</a> ecosystem.</p>
+<p>Next up: I’ll show how we used Drivine4j to build <a href="https://github.com/embabel/embabel-chat-store"><strong>embabel-chat-store</strong></a> — a conversation persistence layer for AI agents where the graph model really shines. Multi-party messages, explicit attribution, async persistence. I’m looking forward to share that with you. Until then, have fun with Embabel- in our opinion, the best tool for creating Agentic AI applications :)</p></div><aside class="respond" data-astro-cid-ymihodss><p data-astro-cid-ymihodss>Thoughts? Start a thread in <a href="https://github.com/liberation-data/.github/discussions" data-astro-cid-ymihodss>Discussions</a>, or write to <a href="mailto:jasper@liberation-data.com" data-astro-cid-ymihodss>jasper@liberation-data.com</a>. If you’re using one of the <a href="https://github.com/liberation-data" data-astro-cid-ymihodss>projects</a>, a star on GitHub is always welcome.</p></aside><p class="back" data-astro-cid-ymihodss><a href="/blog/" data-astro-cid-ymihodss>← All posts</a></p></article></main><footer><div class="wrap"><div class="about"><p>Open-source software for data and AI. A brand of AppsQuick.ly Pty Ltd, Australia.</p><p><a href="mailto:jasper@liberation-data.com">jasper@liberation-data.com</a></p></div><nav aria-label="Footer"><div><span>Liberation Data</span><a href="/">Home</a><a href="/#projects">Projects</a><a href="/#join">Join in</a><a href="/blog/">Blog</a><a href="/blog/rss.xml">RSS</a></div><div><span>Projects</span><a href="https://fornax4j.org">Fornax4j</a><a href="https://drivine.org">Drivine</a><a href="/desk/">Desk</a></div><div><span>Elsewhere</span><a href="https://github.com/liberation-data">GitHub</a><a href="https://github.com/jasperblues">Jasper on GitHub</a></div></nav></div><div class="wrap elements"><p>Four elements of <a href="https://worlds.embabel.com">Embabel Worlds</a>.</p><ul><li><a class="fire" href="https://fornax4j.org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.4 4.8 5.6 4.8 10.6a4.8 4.8 0 0 1-9.6 0c0-2.3 1-3.8 2.2-5 .2 1.6.9 2.6 1.9 3.1-.6-3.2-.1-6.2.7-8.7Z"></path><path d="M12 21.5a2.4 2.4 0 0 1-2.4-2.4c0-1.6 1.4-2.4 2.4-3.9 1 1.5 2.4 2.3 2.4 3.9a2.4 2.4 0 0 1-2.4 2.4Z"></path></svg><span><b>Fire</b><small>Fornax4j</small></span></a></li><li><a class="water" href="https://drivine.org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9c1.6 0 2.4-1.5 3.9-1.5S8.7 9 10.3 9s2.4-1.5 3.8-1.5S16.5 9 18 9s2.4-1.5 3.5-1.5"></path><path d="M2.5 13.5c1.6 0 2.4-1.5 3.9-1.5s2.3 1.5 3.9 1.5 2.4-1.5 3.8-1.5 2.4 1.5 3.9 1.5 2.4-1.5 3.5-1.5"></path><path d="M2.5 18c1.6 0 2.4-1.5 3.9-1.5S8.7 18 10.3 18s2.4-1.5 3.8-1.5S16.5 18 18 18s2.4-1.5 3.5-1.5"></path></svg><span><b>Water</b><small>Drivine</small></span></a></li><li><a class="air" href="/desk/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h11.5a2.7 2.7 0 1 0-2.7-2.7"></path><path d="M3 12.5h16a2.7 2.7 0 1 1-2.7 2.7"></path><path d="M3 16.5h7.5a2.2 2.2 0 1 1-2.2 2.2"></path></svg><span><b>Air</b><small>Desk</small></span></a></li><li class="soon"><span class="earth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.5 9 9l3.2 5.1L15 10l6.5 9.5Z"></path><path d="m7.2 12 1.8 1.4 1.4-1.2"></path></svg><span><b>Earth</b><small>Coming soon</small></span></span></li></ul></div></footer></body></html><script type="module" src="/_astro/_id_.astro_astro_type_script_index_0_lang.CUwSGEIz.js"></script>
