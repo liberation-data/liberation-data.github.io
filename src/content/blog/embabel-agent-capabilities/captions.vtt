@@ -1,0 +1,194 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.680
+Embabel Agent Capabilities is a new library that lets your agents mix and match models,
+
+00:00:07.680 --> 00:00:11.920
+not just for text generation and embeddings, but for all kinds of capabilities.
+
+00:00:11.920 --> 00:00:16.680
+Many frontier models already expose a model with capabilities, either truly multimodal or
+
+00:00:16.680 --> 00:00:18.400
+through tool calling.
+
+00:00:18.400 --> 00:00:23.320
+But this first release has a twist: it uses Fornax4j, so you can run open models from Hugging
+
+00:00:23.320 --> 00:00:25.840
+Face right on your own GPU.
+
+00:00:25.840 --> 00:00:29.280
+I'm Jasper Blues, or at least I'm the AI clone.
+
+00:00:29.280 --> 00:00:35.680
+The other Jasper is tied up at the Fornax4j forge and sent me to walk you through this.
+
+00:00:35.680 --> 00:00:37.360
+So how does it work?
+
+00:00:37.360 --> 00:00:41.320
+One of the nice things about building an agent framework on the JVM is the richness of the
+
+00:00:41.320 --> 00:00:42.960
+type system.
+
+00:00:42.960 --> 00:00:47.180
+For example, Embabel puts the type system to work in its planner, where it builds plans
+
+00:00:47.180 --> 00:00:51.160
+from the types of your actions, capabilities do the same.
+
+00:00:51.160 --> 00:00:56.200
+What a model can do is an interface, so the compiler can check it.
+
+00:00:56.200 --> 00:01:01.120
+The first release ships with five, and more from the Fornax4j catalog are on the way.
+
+00:01:01.120 --> 00:01:04.840
+Your agents can see, hear, speak, draw and rank.
+
+00:01:04.840 --> 00:01:07.920
+A provider is a mix of the capabilities it has.
+
+00:01:07.920 --> 00:01:11.620
+Fornax4j has all five.
+
+00:01:11.620 --> 00:01:15.120
+Another provider can offer just one, and the agent's code doesn't change.
+
+00:01:15.120 --> 00:01:20.100
+A new kind of model is one more interface, not another stack of plumbing.
+
+00:01:20.100 --> 00:01:22.760
+And that's the fun part for JVM developers.
+
+00:01:22.760 --> 00:01:27.400
+Name a model from Hugging Face, and Fornax4j downloads it and runs it right on your own
+
+00:01:27.400 --> 00:01:30.680
+GPU inside your JVM.
+
+00:01:30.680 --> 00:01:36.040
+Running open models from Java or Kotlin used to mean Python or a model server on the side,
+
+00:01:36.040 --> 00:01:37.960
+now it's a dependency.
+
+00:01:37.960 --> 00:01:47.760
+I build on a 13-inch AMD Strix Halo laptop with 128GB of memory shared with its GPU,
+
+00:01:47.760 --> 00:01:49.920
+but it isn't tied to one vendor.
+
+00:01:49.920 --> 00:01:57.880
+Fornax4j runs on Vulkan, which AMD, Intel and Nvidia GPUs all speak, and on Metal on a Mac.
+
+00:01:57.880 --> 00:02:01.520
+It's tested every night on AMD and on Apple silicon.
+
+00:02:01.520 --> 00:02:05.280
+Windows, and Nvidia's own CUDA, are on the way.
+
+00:02:05.280 --> 00:02:07.280
+Each capability has its own models.
+
+00:02:07.280 --> 00:02:11.880
+Image generation draws with z-image-turbo or flux2-klein.
+
+00:02:11.880 --> 00:02:14.240
+Speech synthesis speaks with Kokoro.
+
+00:02:14.240 --> 00:02:17.900
+Transcription listens with Whisper base.en.
+
+00:02:17.900 --> 00:02:24.780
+Object detection sees, with Qwen3-VL 4B. And reranking puts passages in order with Qwen3-Reranker.
+
+00:02:24.780 --> 00:02:28.740
+Each comes with an agent tool ready to hand to an agent.
+
+00:02:28.740 --> 00:02:33.900
+By default, the models run inside your JVM, on your own machine's GPU with nothing else
+
+00:02:33.900 --> 00:02:34.900
+to install.
+
+00:02:34.900 --> 00:02:36.540
+That's the way to prototype.
+
+00:02:36.540 --> 00:02:43.980
+Your own machine, one user, small models, set one URL, and the same agent uses a Fornax4j
+
+00:02:43.980 --> 00:02:48.260
+Server instead for shared use and bigger models.
+
+00:02:48.260 --> 00:02:50.780
+Here it is in a sample, Fridge to Table.
+
+00:02:50.780 --> 00:02:54.460
+Photograph your fridge, and it'll identify what's in there and figure out something
+
+00:02:54.460 --> 00:02:55.700
+you can make.
+
+00:02:55.700 --> 00:02:57.980
+You can ask for something too.
+
+00:02:57.980 --> 00:03:01.820
+Don't worry if you're well past due for another trip to the farmer's market.
+
+00:03:01.820 --> 00:03:03.340
+Our agent gets pretty creative.
+
+00:03:03.340 --> 00:03:08.340
+We'll also try and trick it with some non-food items and see how it holds up.
+
+00:03:08.340 --> 00:03:16.740
+Whisper base.en writes down the voice note, Qwen3-VL 4B finds and boxes the ingredients, Qwen3-Reranker
+
+00:03:16.740 --> 00:03:22.980
+picks the best cooking tips, a hosted chat model plans the recipe, Kokoro reads it aloud
+
+00:03:22.980 --> 00:03:27.540
+as Walter the chef, and z-image-turbo draws the dish.
+
+00:03:27.540 --> 00:03:31.140
+Sunglasses in the fridge, bold, chilly, and somehow confident.
+
+00:03:31.140 --> 00:03:32.140
+The sunglasses,
+
+00:03:32.140 --> 00:03:33.140
+What a treasure.
+
+00:03:33.140 --> 00:03:35.700
+They look like they have excellent opinions about cucumbers.
+
+00:03:35.700 --> 00:03:37.460
+I respect that.
+
+00:03:37.460 --> 00:03:38.460
+Anyway, food.
+
+00:03:38.460 --> 00:03:44.020
+A frontier model does the thinking, and small local models do the seeing, hearing, drawing
+
+00:03:44.020 --> 00:03:45.300
+and speaking.
+
+00:03:45.300 --> 00:03:50.820
+If one of them can't run, only its own step says so, and the rest carry on.
+
+00:03:50.820 --> 00:03:53.620
+It's incubating at version 0.1.
+
+00:03:53.620 --> 00:03:58.620
+Add the starter from Embabel's repository on Java 22 or newer.
+
+00:03:58.620 --> 00:04:00.420
+The link is below.
+
+00:04:00.420 --> 00:04:02.580
+Tell us what your agents should sense next.
+
