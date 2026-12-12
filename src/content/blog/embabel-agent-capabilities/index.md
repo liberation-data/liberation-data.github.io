@@ -1,6 +1,6 @@
 ---
 title: "Embabel Agent Capabilities"
-date: 2026-12-14
+date: 2026-12-12
 summary: "Give Embabel agents pictures, speech, transcription, reranking and object detection, with open models on your own GPU"
 tags: ["Embabel", "Fornax4j", "AI", "Agents", "Java", "Kotlin"]
 ---
