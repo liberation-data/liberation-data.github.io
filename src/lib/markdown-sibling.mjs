@@ -3,8 +3,9 @@
 
 const FENCE = /^\s{0,3}(`{3,}|~{3,})/;
 const HEADING = /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
-// A link's or image's target, or a link definition's, unless it already has a scheme (https:, mailto:).
-const LINK = /(\]\(|^\s{0,3}\[(?!\^)[^\]]+\]:\s*)(?![a-z][a-z0-9+.-]*:)([^)\s]+)/gi;
+// A link's or image's target, or a link definition's, bare or in <angle brackets>, unless it already has a scheme
+// (https:, mailto:).
+const LINK = /(\]\(|^\s{0,3}\[(?!\^)[^\]]+\]:\s*)(<?)(?![a-z][a-z0-9+.-]*:)((?<=<)[^>\n]+|[^<)\s][^)\s]*)/gi;
 
 /**
  * The Markdown sibling of the page at pageUrl, from its title, its Markdown body, and the headings the page renders
@@ -31,7 +32,7 @@ export function markdownSibling({ title, body, headings, pageUrl }) {
             if (id?.depth !== heading[1].length) throw new Error(`The heading "${heading[2]}" isn't the page's heading at its place`);
             line = `${heading[1]} ${heading[2]} {#${id.slug}}`;
         }
-        return line.replace(LINK, (_, open, target) => open + new URL(target, page).href);
+        return line.replace(LINK, (_, open, angle, target) => open + angle + new URL(target, page).href);
     });
     if (next !== headings.length) throw new Error(`The page has ${headings.length} headings, the Markdown ${next}`);
     return `# ${title}\n\n${lines.join('\n')}\n`;

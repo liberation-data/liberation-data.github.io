@@ -38,3 +38,19 @@ test("a heading's own # is kept; only a closing sequence after a space is droppe
     const out = markdownSibling({ title: 'T', body: '## Using C#\n\n## Closed ##\n', headings, pageUrl });
     assert.equal(out, '# T\n\n## Using C# {#using-c}\n\n## Closed {#closed}\n');
 });
+
+test('protocol-relative, query-only and relative image targets are made absolute; tel:, data: and autolinks are left', () => {
+    const body = '[p](//cdn.example/x.js) [q](?v=2) ![i](i.svg "I") [t](tel:+61) ![d](data:image/png;base64,AAA=) <https://x.example/>\n';
+    assert.equal(
+        markdownSibling({ title: 'T', body, headings: [], pageUrl }),
+        '# T\n\n[p](https://cdn.example/x.js) [q](https://liberation-data.com/a/b/?v=2) ![i](https://liberation-data.com/a/b/i.svg "I") [t](tel:+61) ![d](data:image/png;base64,AAA=) <https://x.example/>\n'
+    );
+});
+
+test('a target in angle brackets keeps them, and is made absolute only if it is relative', () => {
+    const body = '[a](<https://a.example/x y>) [b](<b c.md>)\n\n[d]: <./d/>\n';
+    assert.equal(
+        markdownSibling({ title: 'T', body, headings: [], pageUrl }),
+        '# T\n\n[a](<https://a.example/x y>) [b](<https://liberation-data.com/a/b/b%20c.md>)\n\n[d]: <https://liberation-data.com/a/b/d/>\n'
+    );
+});

@@ -121,6 +121,7 @@ curl -sI https://drivine.org/jvm/building-from-source.md
 # HTTP/2 200
 # content-type: text/markdown; charset=utf-8
 
+url=https://drivine.org/jvm/building-from-source.md
 type=$(curl -sI "$url" | tr -d '\r' | awk -F': ' 'tolower($1) == "content-type" { print $2 }')
 case "$type" in
     text/markdown*) echo "Markdown" ;;
@@ -128,8 +129,8 @@ case "$type" in
 esac
 ```
 
-The same goes for `llms.txt` and `llms-full.txt`, served as `text/plain` or `text/markdown`: if they come back as
-`text/html`, they aren't there.
+The same goes for `llms.txt` and `llms-full.txt`, served as `text/plain` or `text/markdown`, and for `docs.zip`,
+served as `application/zip`: if they come back as `text/html`, they aren't there.
 
 ### How readers find your docs
 
@@ -138,7 +139,8 @@ A reader tries the cheapest complete source first, and falls back one step at a 
 For a whole site:
 
 1. `/docs.zip`. One request brings every page, as Markdown, already split into files.
-2. `/llms-full.txt`. Also one request for everything, as a single file to split by its headings.
+2. `/llms-full.txt`. Also one request for everything, as a single file to split at each page's `#` heading,
+   outside code fences.
 3. The links in `/llms.txt`. One request for the list, then one per page, each already Markdown.
 4. `/sitemap.xml`, then each page's `.md`. The sitemap finds the pages where there is no index, and the copies spare the
    reader the HTML.
@@ -151,9 +153,9 @@ For one page:
    but a site may not follow it, so the check stands in for the site's word.
 3. The HTML. As for a whole site, the last resort.
 
-To notice a new version, a reader compares the release it already holds with the one the site names: the zip's name
-(`mauna-docs-0.2.0.zip`) or the first line of `llms-full.txt` (`# Mauna 0.2.0: the docs`). When they differ, it fetches
-again.
+To notice a new version, a reader compares the release it already holds with the one the site names: the name of
+the release's zip (`mauna-docs-0.2.0.zip`) or the first line of `llms-full.txt` (`# Mauna 0.2.0: the docs`). When they
+differ, it fetches again.
 
 ## Code to copy
 
