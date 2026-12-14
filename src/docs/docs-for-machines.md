@@ -3,10 +3,11 @@ title: Docs that machines can read
 description: How the Liberation Data project sites publish their docs as Markdown for assistants and other tools, and how a reader should fetch and check them.
 ---
 
-Each of the Liberation Data project sites publishes its docs twice: as pages for people, and as plain Markdown for
-assistants and other tools, such as a documents tool that takes a URL and reads what it finds there. This page sets out
-how. It is for two readers: someone building one of the sites, who needs to know what to publish, and someone, or
-something, reading one, who needs to know what to fetch and how to check it.
+The Liberation Data project sites publish their docs twice: as pages for people, and as plain Markdown for assistants
+and other tools, such as a documents tool that takes a URL and reads what it finds there. This page sets out how. Not
+every site does all of it yet, so a reader should check what it gets, as set out below. The page is for two readers:
+someone building one of the sites, who needs to know what to publish, and someone, or something, reading one, who
+needs to know what to fetch and how to check it.
 
 The paths below are from the site's root. For a site served under a path, such as `liberation-data.com/desk/`, they
 are under that path: `/desk/llms.txt`, `/desk/index.md`.

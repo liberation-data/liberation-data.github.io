@@ -2,8 +2,9 @@
 // heading, every link absolute, and each heading carrying the id it has on the page, `## Testing {#testing}`.
 
 const FENCE = /^\s{0,3}(`{3,}|~{3,})/;
-const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
-const LINK = /(\]\()([/#][^)\s]*)/g;
+const HEADING = /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
+// A link's or image's target, or a link definition's, unless it already has a scheme (https:, mailto:).
+const LINK = /(\]\(|^\s{0,3}\[(?!\^)[^\]]+\]:\s*)(?![a-z][a-z0-9+.-]*:)([^)\s]+)/gi;
 
 /**
  * The Markdown sibling of the page at pageUrl, from its title, its Markdown body, and the headings the page renders
