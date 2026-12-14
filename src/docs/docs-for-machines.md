@@ -167,7 +167,7 @@ Two sites already write a Markdown copy of each page, in two different ways:
   in liberation-data/drivine.
 - **hub.embabel.com**, a Next.js site, writes them after its static export with `scripts/export-markdown.mjs`, which
   turns each page's MDX into plain Markdown, makes its links absolute, marks its headings' ids and writes
-  `sitemap.xml`.
+  `sitemap.xml`. Its repository isn't public, so there is no link to it here.
 
 For `llms.txt`, `llms-full.txt` and the versioned zip, Fornax4j's
 [`website/scripts/docs-markdown.ts`](https://github.com/liberation-data/fornax4j/blob/main/website/scripts/docs-markdown.ts)
