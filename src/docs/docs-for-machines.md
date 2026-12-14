@@ -71,8 +71,12 @@ Each page's `<head>` points to its Markdown copy, so a reader holding the page's
 
 - `/llms.txt` is an index: the project's name, one line on what it is, and a list of the docs pages, each a link to its
   Markdown, with a line on what it holds where its title doesn't say.
-- `/llms-full.txt` is every page's Markdown in one file. Its first line names the release it documents.
-- `/docs.zip` is the latest docs as a zip of the Markdown pages.
+- `/llms-full.txt` is every page's Markdown in one file. Where it documents one release, its first line names it.
+- `/docs.zip` is the latest release's docs as a zip of the Markdown pages.
+
+A site may split them: `/docs.zip` (and a one-file copy beside it) is the latest release's docs, while `/llms.txt`
+and `/llms-full.txt` are the site's current pages, with pages about the next release marked. A reader that wants one
+release's docs takes `/docs.zip`.
 
 Each release also carries its own docs as assets, named for the version, so a reader can pin the docs to the version
 it uses: `<project>-docs-<version>.zip` and `<project>-docs-<version>.md`, the second being the same text as that
@@ -140,7 +144,8 @@ For a whole site:
 
 1. `/docs.zip`. One request brings every page, as Markdown, already split into files.
 2. `/llms-full.txt`. Also one request for everything, as a single file to split at each page's `#` heading,
-   outside code fences.
+   outside code fences. On a site that splits them, it is the current pages rather than one release's docs, so a
+   reader that needs a release's docs stops at step 1.
 3. The links in `/llms.txt`. One request for the list, then one per page, each already Markdown.
 4. `/sitemap.xml`, then each page's `.md`. The sitemap finds the pages where there is no index, and the copies spare the
    reader the HTML.
@@ -154,8 +159,10 @@ For one page:
 3. The HTML. As for a whole site, the last resort.
 
 To notice a new version, a reader compares the release it already holds with the one the site names: the name of
-the release's zip (`mauna-docs-0.2.0.zip`) or the first line of `llms-full.txt` (`# Mauna 0.2.0: the docs`). When they
-differ, it fetches again.
+the release's zip (`mauna-docs-0.2.0.zip`), or the first line of `llms-full.txt` (`# Mauna 0.2.0: the docs`). On a site
+that splits them, `llms-full.txt` names no version, since it is the live site. There the version is in the zip itself
+(as a `version` field in an index file, say) and at the head of its one-file copy. When they differ, it fetches
+again.
 
 ## Code to copy
 
