@@ -8,6 +8,8 @@ to `master` and published to the `gh-pages` branch, which GitHub Pages serves at
   drivine.org and liberation-data.com/desk/; keep the copies in step, apart from its line of text, which here doesn't
   name Liberation Data, and which element is lit.
 - `src/content/blog/`: one folder per post (see below), served at `/blog/<folder>/`, plus `/blog/rss.xml`.
+- `src/docs/docs-for-machines.md`: the text of `/docs-for-machines/`, how the project sites publish docs for assistants and
+  other tools. `src/pages/docs-for-machines.md.ts` serves it as `/docs-for-machines.md`, as the page asks of every docs page.
 - `src/plugins/`: draws the posts' charts and videos at build time.
 - `public/`: the CNAME, `.nojekyll`, the Neo4j certificate, and redirects from the 2018 site's addresses.
 
@@ -102,4 +104,4 @@ also in that folder, numbered, for any that the paste leaves out.
 
 ## Tests
 
-`npm test` covers the video block, `npm run posters` and the Medium copy.
+`npm test` covers the video block, `npm run posters`, the Medium copy and the Markdown sibling.

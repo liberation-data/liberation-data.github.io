@@ -1,0 +1,35 @@
+---
+// How the project sites publish their docs for assistants and other tools. The text is src/docs/docs-for-machines.md, so
+// that its Markdown sibling (docs-for-machines.md.ts) is the page's own Markdown, as the page asks of every docs page.
+import Base from '../layouts/Base.astro';
+import { Content, frontmatter } from '../docs/docs-for-machines.md';
+
+const markdown = new URL('/docs-for-machines.md', Astro.site).href;
+---
+
+<Base title={`${frontmatter.title}: Liberation Data`} description={frontmatter.description}>
+    <link slot="head" rel="alternate" type="text/markdown" href={markdown} />
+    <main>
+        <article>
+            <header>
+                <p class="eyebrow">Docs</p>
+                <h1>{frontmatter.title}</h1>
+            </header>
+            <div class="body"><Content /></div>
+        </article>
+    </main>
+</Base>
+
+<style>
+    article { max-width: 760px; margin: 0 auto; padding: 72px 32px 96px; }
+    header { margin-bottom: 40px; }
+    h1 { margin: 0 0 12px; font-size: clamp(32px, 5vw, 46px); }
+    .body :global(h2) { margin: 56px 0 14px; font-size: 30px; }
+    .body :global(h3) { margin: 36px 0 12px; font-size: 22px; }
+    .body :global(p), .body :global(li) { font-size: 18px; line-height: 1.7; }
+    .body :global(li) { margin: 4px 0; }
+    /* Code here is to be copied as it is: no ligatures turning -> into an arrow. */
+    .body :global(code) { font-variant-ligatures: none; }
+    .body :global(pre) { padding: 18px 20px; border-radius: 10px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
+    @media (max-width: 640px) { article { padding: 48px 16px 64px; } }
+</style>
