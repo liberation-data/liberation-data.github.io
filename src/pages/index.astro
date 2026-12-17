@@ -1,11 +1,13 @@
 ---
 // The home page: Liberation Data as the home of Jasper Blues' open-source work in data and AI. The person behind it, how
-// it came about and how to join in, the projects (the four elements of Embabel Worlds), the writing, and a quiet hello.
+// it came about and how to join in, the projects (the four elements of Embabel Worlds,
+// with a line under them for Mail, built on them), the writing, and a quiet hello.
 // The hero is a graph drawn by the script at the end: nodes in the four elements' colours, drifting very slowly, joined
 // when they come near one another.
 import { getPosts, postDate as date } from '../lib/posts';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { MAIL_NAME } from '../lib/mail';
 import jasper from '../assets/jasper.png';
 
 const ORG = 'https://github.com/liberation-data';
@@ -132,6 +134,7 @@ const JOIN = [
                         </li>
                     ))}
                 </ul>
+                <p class="built-on">Built on them: <a href="/mail/">{MAIL_NAME}</a>, a desktop mail app on Desk and Drivine, with models through Fornax4j to come. In development.</p>
             </div>
         </section>
 
@@ -218,6 +221,10 @@ const JOIN = [
     .card.water { --c: var(--water); }
     .card.air { --c: var(--air); }
     .card.earth { --c: var(--earth); }
+    /* Something built on the elements, apart from them: a line under the cards, not a card of its own. */
+    .built-on { margin: 48px 0 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 16px; color: #b8c6d6; }
+    .built-on a { font-weight: 500; color: var(--air); }
+    .built-on a:hover, .built-on a:focus-visible { color: #fff; }
 
 
     .writing ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 36px 0 0; padding: 0; list-style: none; }
