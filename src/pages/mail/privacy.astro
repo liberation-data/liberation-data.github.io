@@ -9,6 +9,7 @@ import { postDate } from '../../lib/posts';
 const UPDATED = '2026-12-17';
 const POLICY = 'https://developers.google.com/terms/api-services-user-data-policy';
 const CONTACT = 'jasper@liberation-data.com';
+const CONNECTIONS = 'https://myaccount.google.com/connections';
 ---
 
 <Base title={`${MAIL_NAME} privacy policy: Liberation Data`} description={`How ${MAIL_NAME}, a desktop mail app from Liberation Data, handles your mail and your Google account data.`}>
@@ -26,7 +27,14 @@ const CONTACT = 'jasper@liberation-data.com';
             </p>
 
             <h2>Everything stays on your computer</h2>
-            <p>{MAIL_NAME} is a desktop app, and it keeps everything on your computer. There is no {MAIL_NAME} server.</p>
+            <p>
+                {MAIL_NAME} is a desktop app. There is no {MAIL_NAME} server. {MAIL_NAME} copies your mail from Gmail onto your
+                computer and talks only to Google’s Gmail service. Your mail goes nowhere else.
+            </p>
+            <p>
+                Pictures from the web in an email aren’t loaded until you click Load Images, so senders can’t tell when you’ve
+                opened it.
+            </p>
 
             <h2>Your sign-ins</h2>
             <p>When you sign in to a Google account, {MAIL_NAME} keeps that sign-in (its token) in your system’s keyring.</p>
@@ -40,8 +48,34 @@ const CONTACT = 'jasper@liberation-data.com';
                 <li>never sent to AI models off your device.</li>
             </ul>
 
+            <h2>What {MAIL_NAME} reads and changes in Gmail</h2>
+            <p>
+                {MAIL_NAME} reads your messages and their attachments, your labels, your address, and the name Gmail sends your
+                mail under (send-as), to show, search and send your mail.
+            </p>
+            <p>Apart from the one change below, it changes your Gmail only when you act. It:</p>
+            <ul>
+                <li>sends the mail you write;</li>
+                <li>marks mail read or unread, and flags it (Gmail’s star);</li>
+                <li>moves mail to and from the Inbox, Archive and Trash;</li>
+                <li>moves mail in or out of Gmail’s Promotions and Updates tabs.</li>
+            </ul>
+            <p>
+                It makes one change without you acting, which you can turn off: a reply you send from one of your accounts
+                arrives in your other accounts already read. It’s a setting in Settings › Accounts, on by default.
+            </p>
+            <p>{MAIL_NAME} never deletes mail for good, and never changes your Gmail settings.</p>
+
             <h2>Signing out</h2>
-            <p>Signing out of an account removes that account’s mail from your computer. Your mail stays in Gmail.</p>
+            <p>
+                Signing out deletes that account’s mail, files and search index from your computer. Your mail stays in Gmail. To
+                remove everything, sign out of every account, or delete {MAIL_NAME}’s data folder.
+            </p>
+            <p>
+                Signing out doesn’t remove {MAIL_NAME}’s permission in your Google account. To remove it, go to your Google
+                Account, then Security, then Your connections to third-party apps, or visit{' '}
+                <a href={CONNECTIONS}>https://myaccount.google.com/connections</a>.
+            </p>
 
             <h2>Google’s Limited Use requirements</h2>
             <p>
