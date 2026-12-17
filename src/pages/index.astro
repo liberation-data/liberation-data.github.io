@@ -1,12 +1,16 @@
 ---
 // The home page: Liberation Data as the home of Jasper Blues' open-source work in data and AI. The person behind it, how
-// it came about and how to join in, the projects (the four elements of Embabel Worlds), the writing, and a quiet hello.
+// it came about and how to join in, the projects (the four elements of Embabel Worlds,
+// then Liberation Mail, built on them), the writing, and a quiet hello.
 // The hero is a graph drawn by the script at the end: nodes in the four elements' colours, drifting very slowly, joined
 // when they come near one another.
 import { getPosts, postDate as date } from '../lib/posts';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { MAIL_NAME } from '../lib/mail';
+import { ICONS } from '../lib/elements';
 import jasper from '../assets/jasper.png';
+import mailShot from '../assets/mail/inbox-reader.png';
 
 const ORG = 'https://github.com/liberation-data';
 const posts = await getPosts();
@@ -17,14 +21,6 @@ const ELEMENTS = [
     { key: 'air', element: 'Air', name: 'Desk', href: '/desk/', text: 'A React library for building web apps with desktop-style windows, menus, a dock and a command system.' },
     { key: 'earth', element: 'Earth', name: 'Mauna', href: '/mauna/', text: 'Serve live speech to text and text to speech from your own hardware, with open models running on your GPU through Fornax4j.' }
 ];
-
-// The elements' icons: the same drawings as the footer's elements strip (src/layouts/Base.astro).
-const ICONS: Record<string, string[]> = {
-    fire: ['M12 2.5c.6 3.4 4.8 5.6 4.8 10.6a4.8 4.8 0 0 1-9.6 0c0-2.3 1-3.8 2.2-5 .2 1.6.9 2.6 1.9 3.1-.6-3.2-.1-6.2.7-8.7Z', 'M12 21.5a2.4 2.4 0 0 1-2.4-2.4c0-1.6 1.4-2.4 2.4-3.9 1 1.5 2.4 2.3 2.4 3.9a2.4 2.4 0 0 1-2.4 2.4Z'],
-    water: ['M2.5 9c1.6 0 2.4-1.5 3.9-1.5S8.7 9 10.3 9s2.4-1.5 3.8-1.5S16.5 9 18 9s2.4-1.5 3.5-1.5', 'M2.5 13.5c1.6 0 2.4-1.5 3.9-1.5s2.3 1.5 3.9 1.5 2.4-1.5 3.8-1.5 2.4 1.5 3.9 1.5 2.4-1.5 3.5-1.5', 'M2.5 18c1.6 0 2.4-1.5 3.9-1.5S8.7 18 10.3 18s2.4-1.5 3.8-1.5S16.5 18 18 18s2.4-1.5 3.5-1.5'],
-    air: ['M3 8.5h11.5a2.7 2.7 0 1 0-2.7-2.7', 'M3 12.5h16a2.7 2.7 0 1 1-2.7 2.7', 'M3 16.5h7.5a2.2 2.2 0 1 1-2.2 2.2'],
-    earth: ['M2.5 19.5 9 9l3.2 5.1L15 10l6.5 9.5Z', 'm7.2 12 1.8 1.4 1.4-1.2']
-};
 
 const FACTS = [
     { title: '8-bit beginnings', html: 'Started programming in the 80s on the Commodore 64 and Apple II.' },
@@ -135,6 +131,21 @@ const JOIN = [
             </div>
         </section>
 
+        <section class="built" id="mail">
+            <div class="wrap">
+                <div class="text">
+                    <p class="eyebrow">Built on them</p>
+                    <h2>{MAIL_NAME}</h2>
+                    <p>
+                        A desktop mail app that keeps your mail on your computer. It uses Desk and Drivine today, with models
+                        through Fornax4j and voice through Mauna to come. It’s in development.
+                    </p>
+                    <p class="all"><a href="/mail/">About {MAIL_NAME} →</a></p>
+                </div>
+                <Image class="shot" src={mailShot} widths={[720, 1440]} sizes="(max-width: 960px) calc(100vw - 64px), 640px" alt={`${MAIL_NAME} with an inbox and a thread open in the reader`} />
+            </div>
+        </section>
+
         <section class="writing">
             <div class="wrap">
                 <p class="eyebrow">Writing</p>
@@ -218,6 +229,12 @@ const JOIN = [
     .card.water { --c: var(--water); }
     .card.air { --c: var(--air); }
     .card.earth { --c: var(--earth); }
+    /* Something built on the elements, apart from them: its own section after theirs, text beside a picture as in Who. */
+    .built { background: var(--sand); }
+    .built .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 48px 64px; align-items: center; }
+    .built p:not(.eyebrow) { margin: 0 0 16px; color: var(--muted); font-size: 18px; }
+    .built .all { margin: 24px 0 0; font-weight: 500; font-size: 17px; }
+    .built .shot { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 18px 44px rgba(13, 21, 36, 0.18); }
 
 
     .writing ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 36px 0 0; padding: 0; list-style: none; }
@@ -236,6 +253,7 @@ const JOIN = [
 
     @media (max-width: 960px) {
         .who .wrap { grid-template-columns: 1fr; gap: 36px; }
+        .built .wrap { grid-template-columns: 1fr; gap: 32px; }
         .facts { grid-template-columns: repeat(2, 1fr); }
         .cards { grid-template-columns: repeat(2, 1fr); }
         .work ul, .writing ul { grid-template-columns: 1fr; }
