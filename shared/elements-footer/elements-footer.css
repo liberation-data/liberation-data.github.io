@@ -17,10 +17,11 @@ footer .elements svg { width: 26px; height: 26px; fill: none; stroke: currentCol
 footer .elements b { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 footer .elements small { display: block; font-size: 14px; color: var(--elements-text, #c4cfdc); }
 footer .elements li a:hover, footer .elements li a:hover small, footer .elements li a:focus-visible, footer .elements li a:focus-visible small { color: var(--elements-hover, #fff); text-decoration: none; }
-footer .elements .fire { --elements-own: var(--elements-fire, #f39a3d); }
-footer .elements .water { --elements-own: var(--elements-water, #4cc4d4); }
-footer .elements .air { --elements-own: var(--elements-air, #9fd0ff); }
-footer .elements .earth { --elements-own: var(--elements-earth, #a5c97f); }
+/* Each element's class is prefixed, so a site's own .fire or .water can't reach into the strip. */
+footer .elements .elements-fire { --elements-own: var(--elements-fire, #f39a3d); }
+footer .elements .elements-water { --elements-own: var(--elements-water, #4cc4d4); }
+footer .elements .elements-air { --elements-own: var(--elements-air, #9fd0ff); }
+footer .elements .elements-earth { --elements-own: var(--elements-earth, #a5c97f); }
 /* The lit element is this site's own; tinted (the home site's) gives every element its colour and lights none. */
 footer .elements li.here a, footer .elements.tinted li a, footer .elements.tinted li a:hover, footer .elements.tinted li a:focus-visible { color: var(--elements-own); }
 footer .elements li.here small { color: var(--elements-lit-text, #fff); }

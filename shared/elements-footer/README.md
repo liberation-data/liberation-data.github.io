@@ -39,10 +39,10 @@ strip at the end of its `<footer>`, lighting its own element:
 
 **A plain page** pastes `elements-footer.html` at the end of its `<footer>`, from the `<!-- elements-footer` comment to
 `<!-- /elements-footer -->`, and `elements-footer.css` into its styles. To light its own element, it adds `here` to that
-element's `<li>` class and `aria-current="page"` to its link:
+element's `<li>` class (`elements-earth`, and so on: prefixed, so the site's own classes can't reach in) and `aria-current="page"` to its link:
 
 ```html
-<li class="earth here"><a href="https://liberation-data.com/mauna/" aria-current="page">…
+<li class="elements-earth here"><a href="https://liberation-data.com/mauna/" aria-current="page">…
 ```
 
 It copies `check.sh` beside its other scripts, as `check-elements-footer.sh`.

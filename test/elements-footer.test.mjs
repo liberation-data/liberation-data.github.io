@@ -28,7 +28,7 @@ test("the partial is elements.json's sentence, links and elements", () => {
         ])
     ]);
     for (const link of data.line.links) assert.ok(partial.includes(`<a href="${link.url}">${link.text}</a>`), link.text);
-    for (const element of data.elements) assert.ok(partial.includes(`<li class="${element.id}">`), element.id);
+    for (const element of data.elements) assert.ok(partial.includes(`<li class="elements-${element.id}">`), element.id);
 });
 
 test('the Astro component says what the partial says', () => {
@@ -83,7 +83,7 @@ const page = (name, strip) => {
 
 for (const check of ['mjs', 'sh']) {
     test(`check.${check}: a copy with its own lit element passes; a changed sentence, link, mark or name fails`, () => {
-        assert.equal(run(check, page('lit.html', partial.replace('<li class="air"><a href="https://liberation-data.com/desk/"', '<li class="air here"><a href="https://liberation-data.com/desk/" aria-current="page"'))), 0);
+        assert.equal(run(check, page('lit.html', partial.replace('<li class="elements-air"><a href="https://liberation-data.com/desk/"', '<li class="elements-air here"><a href="https://liberation-data.com/desk/" aria-current="page"'))), 0);
         assert.equal(run(check, new URL('ElementsFooter.astro', dir).pathname), 0);
         assert.equal(run(check, page('line.html', partial.replace('proud to present', 'proud to provide'))), 1);
         assert.equal(run(check, page('link.html', partial.replace('https://drivine.org', 'https://drivine.org/'))), 1);
