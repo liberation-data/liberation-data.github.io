@@ -1,10 +1,11 @@
 ---
-// Liberation Mail's project page: a desktop mail app on Desk, with mail kept in Drivine and, later, local models through Fornax4j.
-// It is open source and in development, with no release yet, so the page links to its source but offers no download.
-// The page keeps what works in the app today apart from what is still coming: answers, plain-words search, picture
-// search and summaries exist only in the prototype, and the app runs no models yet. Screenshots come only from the
-// prototype's made-up mail (src/assets/mail), never a real mailbox; the hero's two photos sit beside them. The app's
-// name and source link come from src/lib/mail.ts.
+// Liberation Mail's product page: a desktop mail client built on Liberation Data's four elements, with local storage
+// through Drivine and local models through Fornax4j. It isn't released yet, so the page describes the app as planned for
+// launch, says "Coming soon" once by the hero's links, and offers the source but no download. Keep it a product page:
+// the roadmap lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in the app or planned
+// in its repository's issues; voice (Mauna) comes after launch, and its card says so. Screenshots come only from the
+// prototype's made-up mail (src/assets/mail), never a real mailbox, and one caption says so; the hero's two photos sit
+// beside them. The app's name and source link come from src/lib/mail.ts.
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import HeroChoice from '../../components/HeroChoice.astro';
@@ -25,61 +26,53 @@ const HEROES = [
 ];
 const HERO_IMAGE = { formats: ['avif', 'webp'], widths: [640, 960, 1280, 1920, 2560], sizes: '100vw', loading: 'eager', fetchpriority: 'high' } as const;
 
-const WORKS = [
-    { name: 'Your Gmail, on your computer', text: 'Your mail is synced from Gmail into a SQLite database on your computer, through Drivine.' },
-    { name: 'One inbox for several accounts', text: 'Add more than one Google account and read them all in one inbox.' },
-    { name: 'Sending mail', text: 'Send mail, with an Outbox and Undo.' },
-    { name: 'Writing in rich text', text: 'Compose in rich text, in Desk’s editor.' },
-    { name: 'Changes saved back to Gmail', text: `Read, flag, archive, Trash and Quiet: what you do in ${MAIL_NAME} is saved back to Gmail.` },
-    { name: 'Your own replies arrive read', text: 'Replies you send from your other accounts arrive already read.' }
-];
-
-const COMING = [
+// The intelligent features, first: two with a screenshot each, then the rest in a grid.
+const SHOWN = [
     {
-        name: 'Ask, and get the answer',
-        text: `Type “when is the viewing?” and ${MAIL_NAME} will answer from your mail, with a link to the message the answer came from.`,
+        name: 'Ask your inbox',
+        text: 'Type “when is the viewing?” and the answer comes straight from your mail: Saturday at 10:15, with a link to the message that said so.',
         image: answer,
-        alt: `The prototype with the search “when is the viewing?”: an answer card says the viewing is Saturday at 10:15, with the matching messages below it`
+        alt: `${MAIL_NAME} with the search “when is the viewing?”: an answer card says the viewing is Saturday at 10:15, with the matching messages below it`
     },
     {
-        name: 'Search in plain words, and for pictures',
-        text: 'Look for “photos of nature” and you will find the pictures, matched by what is in them as well as the words around them.',
+        name: 'Find pictures by what they show',
+        text: 'Search for “photos of nature” and you get the waterfall your friend sent last month, found by what’s in the picture.',
         image: search,
-        alt: 'The prototype searching for “photos of nature”, with matching photos found by what they show'
+        alt: `${MAIL_NAME} searching for “photos of nature”, with matching photos found by what they show`
     }
 ];
 
+const SMART = [
+    { name: 'Search by meaning', text: 'Ask for “unread invoices” or “from Tess this week”. It finds mail and attachments by what they’re about, and shows how it read the question.' },
+    { name: 'Catch up on long conversations', text: 'A long thread opens with a short summary of where things stand, so you can skip forty replies about a meeting time.' },
+    { name: 'Draft replies with context', text: 'Draft a Reply writes from the conversation and what you’ve typed so far, in your own voice. It never sends: the draft is yours to edit.' }
+];
+
 const MODELS = [
-    { name: 'Qwen3 4B', text: 'to understand searches, answer questions and summarise threads' },
-    { name: 'Qwen3-VL 4B', text: 'to describe pictures, so you can search for what they show' },
-    { name: 'Qwen3-Embedding 0.6B', text: 'to find mail by meaning, not just matching words' }
+    { name: 'Qwen3 4B', text: 'questions, summaries and drafts' },
+    { name: 'Qwen3-VL 4B', text: 'pictures' },
+    { name: 'Qwen3-Embedding 0.6B', text: 'search by meaning' }
 ];
 
-// The four elements, as the home page's project cards draw them: two in use today, two next.
+const EVERYDAY = [
+    { name: 'Every account, one inbox', text: 'Add several accounts and read them together, or each on its own. A new message goes from the account you’re looking at.' },
+    { name: 'Rich text', text: 'Write in rich text, with the formatting you’d expect from a desktop editor.' },
+    { name: 'Outbox and Undo', text: 'Sent too soon? You have ten seconds to take it back, and Ctrl+Z undoes the rest. Anything that can’t go yet waits in the Outbox.' },
+    { name: 'Quiet', text: 'Newsletters and notifications go to Quiet, out of your Inbox but a click away.' },
+    { name: 'In sync with your provider', text: 'Reading, flagging, archiving and Trash are saved back to your mail provider, starting with Gmail.' }
+];
+
+// The four elements, as the home page's project cards draw them. Voice through Mauna comes after launch: its card alone
+// carries a note.
 const ELEMENTS = [
-    { key: 'air', element: 'Air', name: 'Desk', href: '/desk/', now: true, text: `The whole interface: the windows, menus, sidebar, swipe actions and rich-text editor. ${MAIL_NAME} is a desktop app built on Desk.` },
-    { key: 'water', element: 'Water', name: 'Drivine', href: 'https://drivine.org', now: true, text: 'All your mail is stored in Drivine, in a SQLite database on your computer, so searching and sorting don’t wait on a server.' },
-    { key: 'fire', element: 'Fire', name: 'Fornax4j', href: 'https://fornax4j.org', now: false, text: 'Will run the models on your own computer, for answers, search and summaries. Nothing will go to a cloud model.' },
-    { key: 'earth', element: 'Earth', name: 'Mauna', href: '/mauna/', now: false, text: 'Will bring voice, running on your own hardware.' }
-];
-
-const DONE = [
-    'Several Google accounts, with one inbox for all of them',
-    'Sending mail, with an Outbox and Undo',
-    `Changes in ${MAIL_NAME} saved back to Gmail: read, flag, archive, Trash and Quiet`
-];
-
-const TO_DO = [
-    'Other mail providers, over IMAP',
-    'Models running on your computer, through Fornax4j',
-    'Summaries of threads',
-    'Captions for pictures, so you can search for what they show',
-    'Search in plain words',
-    'Draft a reply'
+    { key: 'air', element: 'Air', name: 'Desk', href: '/desk/', text: 'The desktop experience: windows, menus, swipe gestures and rich-text editing.' },
+    { key: 'water', element: 'Water', name: 'Drivine', href: 'https://drivine.org', text: 'Local storage and retrieval of your mail, so search and sorting don’t wait on a server.' },
+    { key: 'fire', element: 'Fire', name: 'Fornax4j', href: 'https://fornax4j.org', text: 'On-device intelligence for search, summaries and writing.' },
+    { key: 'earth', element: 'Earth', name: 'Mauna', href: '/mauna/', later: 'In a later release', text: 'On-device speech recognition and synthesis, so you can ask your mail out loud.' }
 ];
 ---
 
-<Base title={`${MAIL_NAME}, a desktop mail app: Liberation Data`} description={`${MAIL_NAME} is a desktop mail app built on Desk and Drivine, with several Google accounts in one inbox and your mail kept on your computer. Open source, in development.`} dark>
+<Base title={`${MAIL_NAME}, a desktop mail client: Liberation Data`} description={`${MAIL_NAME} is a desktop mail client with intelligent search, conversation summaries and AI-assisted writing, on models that run on your own computer. Open source, Linux first. Coming soon.`} dark>
     <header class="hero">
         <!-- Only the chosen picture is fetched: each is held as text until the script below puts it in place. Without
              JavaScript the first one shows. -->
@@ -96,18 +89,20 @@ const TO_DO = [
         </script>
         <div class="wrap">
             <div class="hero-text">
-                <p class="eyebrow">In development</p>
                 <h1>{MAIL_NAME}</h1>
+                <p class="tagline">Your mail. A little more intelligent.</p>
                 <p class="lead">
-                    A desktop mail app that keeps your mail on your computer. It brings several Google accounts into one inbox, and
-                    it’s built on Desk and Drivine, with models running on your own machine through Fornax4j to come.
+                    A modern desktop mail client with intelligent search, conversation summaries and AI-assisted writing. Your mail
+                    and your models run on your own computer.
                 </p>
+                <!-- "Coming soon" is a status, not a control: a plain label beside the one real link. -->
+                <div class="actions">
+                    <span class="soon">Coming soon</span>
+                    <a class="button" href={MAIL_SOURCE}>Source on GitHub</a>
+                </div>
                 <ul class="facts">
-                    <li>Runs on Linux</li>
-                    <li>Gmail today, other providers before 1.0</li>
-                    <li>Not yet available to download</li>
+                    <li>Linux first</li>
                     <li>Apache 2.0 licence</li>
-                    <li><a href={MAIL_SOURCE}>Source on GitHub</a></li>
                     <li><a href="/mail/privacy/">Privacy policy</a></li>
                 </ul>
             </div>
@@ -117,52 +112,17 @@ const TO_DO = [
     <div class="intro">
         <div class="wrap">
             <figure class="shot">
-                <Image src={inbox} widths={[960, 1440, 2880]} sizes="(max-width: 1184px) calc(100vw - 64px), 1120px" alt={`${MAIL_NAME} with an inbox and a thread open in the reader. The summary at the top of the thread is a feature still to come.`} />
+                <Image src={inbox} widths={[960, 1440, 2880]} sizes="(max-width: 1184px) calc(100vw - 64px), 1120px" alt={`${MAIL_NAME} with an inbox and a thread open in the reader, a short summary of the thread at its top`} />
+                <figcaption>Screenshots are from the prototype, with made-up mail. This page describes {MAIL_NAME} as planned for launch.</figcaption>
             </figure>
         </div>
     </div>
 
     <main>
-        <section class="works">
-            <div class="wrap">
-                <p class="eyebrow">Works today</p>
-                <h2>What it does now</h2>
-                <ul>
-                    {WORKS.map((w) => (<li><h3>{w.name}</h3><p>{w.text}</p></li>))}
-                </ul>
-            </div>
-        </section>
-
-        <section class="feature">
-            <div class="wrap">
-                <div class="text">
-                    <p class="eyebrow">Works today</p>
-                    <h2>Swipe, the way you’d expect</h2>
-                    <p>Swipe a message to act on it, here to move it to Trash.</p>
-                </div>
-                <figure class="shot">
-                    <Image src={swipe} widths={[720, 1440]} sizes="(max-width: 960px) calc(100vw - 64px), 680px" alt="A message in the list held open by a swipe, showing its Trash action" />
-                    <figcaption>The description under the receipt picture is a feature still to come.</figcaption>
-                </figure>
-            </div>
-        </section>
-
-        <section class="coming-head">
-            <div class="wrap">
-                <p class="eyebrow">Coming</p>
-                <h2>Answers, search and summaries</h2>
-                <p class="lead">
-                    These are in the prototype, shown here with made-up mail. They aren’t in the app yet, and the app doesn’t run
-                    any models yet.
-                </p>
-            </div>
-        </section>
-
-        {COMING.map((f, i) => (
+        {SHOWN.map((f, i) => (
             <section class:list={['feature', { alt: i % 2 === 0 }]}>
                 <div class="wrap">
                     <div class="text">
-                        <p class="eyebrow">Coming</p>
                         <h2>{f.name}</h2>
                         <p>{f.text}</p>
                     </div>
@@ -173,16 +133,49 @@ const TO_DO = [
             </section>
         ))}
 
+        <section class="grid">
+            <div class="wrap">
+                <ul>
+                    {SMART.map((w) => (<li><h3>{w.name}</h3><p>{w.text}</p></li>))}
+                </ul>
+            </div>
+        </section>
+
         <section class="models">
             <div class="wrap">
-                <p class="eyebrow">Planned</p>
-                <h2>The models it will use</h2>
+                <p class="eyebrow">Local models</p>
+                <h2>Intelligence, built in</h2>
                 <p class="lead">
-                    {MAIL_NAME} doesn’t run models yet. When it does, they’ll run on your computer, and it will name the model
-                    behind each answer, summary and search. These are the ones planned:
+                    The models run on your own hardware, through Fornax4j, so your mail doesn’t go to a cloud AI provider to be
+                    analysed. There are no API keys to set up, and nothing is billed by the question.
                 </p>
+                <p class="lead">
+                    Each job gets a model sized for your machine, named beside the result. Change any of them in Settings.
+                </p>
+                <p class="picks">
+                    A typical line-up:{' '}
+                    {MODELS.map((m, i) => (<span><b>{m.name}</b> for {m.text}{i < MODELS.length - 1 ? '; ' : '.'}</span>))}
+                </p>
+            </div>
+        </section>
+
+        <section class="feature">
+            <div class="wrap">
+                <div class="text">
+                    <p class="eyebrow">Everyday mail</p>
+                    <h2>A mail client first</h2>
+                    <p>Swipe a message with two fingers to flag it or move it to Trash, with a little detent you can feel before it commits.</p>
+                </div>
+                <figure class="shot">
+                    <Image src={swipe} widths={[720, 1440]} sizes="(max-width: 960px) calc(100vw - 64px), 680px" alt="A message in the list held open by a swipe, showing its Trash action" />
+                </figure>
+            </div>
+        </section>
+
+        <section class="grid">
+            <div class="wrap">
                 <ul>
-                    {MODELS.map((m) => (<li><b>{m.name}</b> {m.text}</li>))}
+                    {EVERYDAY.map((w) => (<li><h3>{w.name}</h3><p>{w.text}</p></li>))}
                 </ul>
             </div>
         </section>
@@ -192,8 +185,7 @@ const TO_DO = [
                 <p class="eyebrow">How it’s made</p>
                 <h2>Built on the four elements</h2>
                 <p class="lead">
-                    {MAIL_NAME} uses Liberation Data’s four open-source projects. Desk and Drivine are in it today; Fornax4j and Mauna
-                    come next.
+                    {MAIL_NAME} brings Liberation Data’s four open-source projects together in one desktop app.
                 </p>
                 <ul class="cards">
                     {ELEMENTS.map((e) => (
@@ -201,8 +193,8 @@ const TO_DO = [
                             <a href={e.href}>
                                 <span class="el"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[e.key].map((d) => <path d={d} />)}</svg>{e.element}</span>
                                 <h3>{e.name}</h3>
-                                <p class:list={['state', { next: !e.now }]}>{e.now ? 'In use today' : 'Next'}</p>
                                 <p>{e.text}</p>
+                                {e.later && <p class="later">{e.later}</p>}
                             </a>
                         </li>
                     ))}
@@ -210,33 +202,13 @@ const TO_DO = [
             </div>
         </section>
 
-        <section class="plan">
-            <div class="wrap">
-                <p class="eyebrow">The plan</p>
-                <h2>On the way to 1.0</h2>
-                <div class="lists">
-                    <div>
-                        <h3>Done</h3>
-                        <ul class="done">
-                            {DONE.map((p) => (<li>{p}</li>))}
-                        </ul>
-                    </div>
-                    <div>
-                        <h3>Still to do</h3>
-                        <ul>
-                            {TO_DO.map((p) => (<li>{p}</li>))}
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <section class="privacy">
             <div class="wrap">
                 <p class="eyebrow">Privacy</p>
-                <h2>Your mail stays with you</h2>
+                <h2>Who sees your mail</h2>
                 <p class="lead">
-                    {MAIL_NAME} keeps your mail on your computer. There is no {MAIL_NAME} server.{' '}
+                    Your mail provider still holds your mail, as it does for any mail app. {MAIL_NAME} keeps its own copy locally
+                    and does its reading there, and there is no {MAIL_NAME} server.{' '}
                     <a href="/mail/privacy/">Read the privacy policy</a>.
                 </p>
             </div>
@@ -253,9 +225,16 @@ const TO_DO = [
     .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(8, 14, 25, 0.6), rgba(8, 14, 25, 0) 24%), linear-gradient(90deg, rgba(8, 14, 25, 0.86), rgba(8, 14, 25, 0.6) 45%, rgba(8, 14, 25, 0) 75%); }
     /* Narrow enough to stay clear of the eagle's left wingtip, which reaches about half way across. */
     .hero-text { max-width: min(540px, 44vw); padding: 128px 0 96px; }
-    .hero .eyebrow { color: var(--air); }
-    .hero h1 { margin: 0 0 24px; font-size: clamp(44px, 7vw, 72px); }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(44px, 7vw, 72px); }
+    .hero .tagline { margin: 0 0 24px; font-size: clamp(22px, 2.6vw, 28px); font-weight: 500; line-height: 1.3; color: var(--air); }
     .hero .lead { font-size: 21px; margin: 0 0 24px; color: rgba(255, 255, 255, 0.92); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0 0 24px; }
+    /* A status label, deliberately not a button: no fill, no pointer, a dot like a status light. */
+    .soon { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(8, 14, 25, 0.45); font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+    .soon::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--air); }
+    .button { display: inline-flex; align-items: center; padding: 12px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; background: var(--link); color: #fff; }
+    .button:hover, .button:focus-visible { background: var(--link-hover); color: #fff; }
+    .button:focus-visible { outline: 2px solid var(--air); outline-offset: 2px; }
     .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
     .facts a { color: var(--air); }
     .facts a:hover, .facts a:focus-visible { color: #fff; }
@@ -273,12 +252,7 @@ const TO_DO = [
 
     .shot { margin: 0; }
     .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 24px 60px -28px rgba(13, 21, 36, 0.35); }
-    figcaption { margin-top: 12px; font-size: 14px; color: var(--muted); }
-
-    .works { background: var(--sand); }
-    .works ul { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 32px 48px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-    .works h3 { margin: 0 0 8px; font-size: 20px; }
-    .works li p { margin: 0; color: var(--muted); }
+    figcaption { margin-top: 12px; max-width: 68ch; font-size: 14px; color: var(--muted); }
 
     .feature { padding: 72px 32px; }
     .feature .wrap { display: grid; grid-template-columns: 1fr 1.7fr; gap: 48px; align-items: center; }
@@ -294,12 +268,16 @@ const TO_DO = [
     }
     @media (max-width: 640px) { .feature { padding: 48px 16px; } }
 
-    .coming-head { background: var(--sand); padding-bottom: 0; }
-    .coming-head .lead { margin: 0; }
+    /* The features without a screenshot, in a grid under the ones with. */
+    .grid { padding-top: 16px; }
+    .grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 32px 48px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .grid h3 { margin: 0 0 8px; font-size: 20px; }
+    .grid li p { margin: 0; color: var(--muted); }
 
     .models { background: var(--sand); }
-    .models ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; max-width: 720px; }
-    .models b { color: var(--ink); }
+    .models .lead { margin: 0 0 16px; }
+    .models .picks { margin: 24px 0 0; max-width: 68ch; font-size: 15px; color: var(--muted); }
+    .models b { font-weight: 500; color: var(--ink); }
 
     /* The four elements, drawn as the home page's project cards draw them (src/pages/index.astro), on the same night band. */
     .elements { background: var(--night); color: #e6edf5; }
@@ -310,25 +288,15 @@ const TO_DO = [
     .card > a:hover, .card > a:focus-visible { background: rgba(255, 255, 255, 0.08); color: inherit; }
     .card .el { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--c); }
     .card .el svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-    .card h3 { margin: 12px 0 4px; font-size: 24px; color: #fff; }
+    .card h3 { margin: 12px 0 8px; font-size: 24px; color: #fff; }
     .card p { margin: 0; font-size: 15px; color: #b8c6d6; }
-    .card .state { margin-bottom: 12px; font-weight: 500; color: #fff; }
-    .card .state.next { color: #b8c6d6; font-weight: 400; font-style: italic; }
+    .card .later { margin-top: auto; padding-top: 12px; font-style: italic; color: #fff; }
     .card.fire { --c: var(--fire); }
     .card.water { --c: var(--water); }
     .card.air { --c: var(--air); }
     .card.earth { --c: var(--earth); }
     @media (max-width: 960px) { .cards { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
-
-    .plan { background: var(--sand); }
-    .plan .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px 48px; margin-top: 32px; max-width: 960px; }
-    .plan h3 { margin: 0 0 12px; font-size: 20px; }
-    .plan ul { margin: 0; padding-left: 24px; }
-    .plan li { margin: 0 0 8px; }
-    .plan .done { list-style: none; padding-left: 0; }
-    .plan .done li { position: relative; padding-left: 26px; color: var(--muted); }
-    .plan .done li::before { content: '✓'; position: absolute; left: 0; font-weight: 700; color: var(--earth-ink); }
 
     .privacy .lead { margin: 0; }
 </style>
