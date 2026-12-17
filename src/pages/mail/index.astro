@@ -1,13 +1,14 @@
 ---
 // Liberation Mail's project page: a desktop mail app on Desk, with mail kept in Drivine and, later, local models through Fornax4j.
-// It is in development and its repository is private for now, so the page offers no download. The page keeps what works
-// in the app today apart from what is still coming: answers, plain-words search, picture search and summaries exist only
-// in the prototype, and the app runs no models yet. Screenshots come only from the prototype's made-up mail
-// (src/assets/mail), never a real mailbox; the hero's two photos sit beside them. The app's name comes from src/lib/mail.ts.
+// It is open source and in development, with no release yet, so the page links to its source but offers no download.
+// The page keeps what works in the app today apart from what is still coming: answers, plain-words search, picture
+// search and summaries exist only in the prototype, and the app runs no models yet. Screenshots come only from the
+// prototype's made-up mail (src/assets/mail), never a real mailbox; the hero's two photos sit beside them. The app's
+// name and source link come from src/lib/mail.ts.
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import HeroChoice from '../../components/HeroChoice.astro';
-import { MAIL_NAME } from '../../lib/mail';
+import { MAIL_NAME, MAIL_SOURCE } from '../../lib/mail';
 import { ICONS } from '../../lib/elements';
 import inbox from '../../assets/mail/inbox-reader.png';
 import answer from '../../assets/mail/answer.png';
@@ -78,7 +79,7 @@ const TO_DO = [
 ];
 ---
 
-<Base title={`${MAIL_NAME}, a desktop mail app: Liberation Data`} description={`${MAIL_NAME} is a desktop mail app built on Desk and Drivine, with several Google accounts in one inbox and your mail kept on your computer. In development.`} dark>
+<Base title={`${MAIL_NAME}, a desktop mail app: Liberation Data`} description={`${MAIL_NAME} is a desktop mail app built on Desk and Drivine, with several Google accounts in one inbox and your mail kept on your computer. Open source, in development.`} dark>
     <header class="hero">
         <!-- Only the chosen picture is fetched: each is held as text until the script below puts it in place. Without
              JavaScript the first one shows. -->
@@ -105,6 +106,8 @@ const TO_DO = [
                     <li>Runs on Linux</li>
                     <li>Gmail today, other providers before 1.0</li>
                     <li>Not yet available to download</li>
+                    <li>Apache 2.0 licence</li>
+                    <li><a href={MAIL_SOURCE}>Source on GitHub</a></li>
                     <li><a href="/mail/privacy/">Privacy policy</a></li>
                 </ul>
             </div>
