@@ -4,7 +4,7 @@ The Liberation Data site: an [Astro](https://astro.build) site, built by `.githu
 to `master` and published to the `gh-pages` branch, which GitHub Pages serves at liberation-data.com.
 
 - `src/pages/index.astro`: the home page, styles included. The hero's graph is drawn by the script at its end.
-- `src/pages/mail/`: Mail's project page (`/mail/`) and its privacy policy (`/mail/privacy/`), which Google's sign-in
+- `src/pages/mail/`: Liberation Mail's project page (`/mail/`) and its privacy policy (`/mail/privacy/`), which Google's sign-in
   asks for. The app's name is in `src/lib/mail.ts`; the pictures, from the prototype's made-up mail, are in
   `src/assets/mail/`.
 - `src/layouts/Base.astro`: the top bar and the footer. The footer's elements strip is also on fornax4j.org,
