@@ -8,9 +8,10 @@ to `master` and published to the `gh-pages` branch, which GitHub Pages serves at
   asks for. The app's name and its source link are in `src/lib/mail.ts`; the screenshots, from the prototype's made-up
   mail, and the hero's two photos are in `src/assets/mail/`. The hero shows one photo at random, or the one `?hero=blue`
   or `?hero=red` names; `src/components/HeroChoice.astro` holds each as text so only the chosen one is downloaded.
-- `src/layouts/Base.astro`: the top bar and the footer. The footer's elements strip is also on fornax4j.org,
-  drivine.org and liberation-data.com/desk/; keep the copies in step, apart from its line of text, which here doesn't
-  name Liberation Data, and which element is lit.
+- `src/layouts/Base.astro`: the top bar and the footer.
+- `shared/elements-footer/`: the footer's elements strip, Liberation Data's projects as the four elements of Embabel
+  Worlds. It is the source of the strip on every Liberation Data site: fornax4j.org, drivine.org,
+  liberation-data.com/desk/ and /mauna/ each keep a checked copy. Its README says how.
 - `src/content/blog/`: one folder per post (see below), served at `/blog/<folder>/`, plus `/blog/rss.xml`.
 - `src/docs/docs-for-machines.md`: the text of `/docs-for-machines/`, how the project sites publish docs for assistants and
   other tools. `src/pages/docs-for-machines.md.ts` serves it as `/docs-for-machines.md`, as the page asks of every docs page.
