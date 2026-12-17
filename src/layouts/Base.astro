@@ -1,6 +1,7 @@
 ---
 // The frame every page shares: head, the top bar, and the footer with the elements strip. Pages put their own
 // sections in the default slot; a page with a dark hero of its own passes `dark` so the top bar reads on it.
+import { MAIL_NAME } from '../lib/mail';
 import '@fontsource/ubuntu/latin-400.css';
 import '@fontsource/ubuntu/latin-500.css';
 import '@fontsource/ubuntu/latin-700.css';
@@ -159,7 +160,7 @@ const here = Astro.url.pathname.replace(/\/?$/, '/');
                 </div>
                 <nav aria-label="Footer">
                     <div><span>Liberation Data</span><a href="/">Home</a><a href="/#projects">Projects</a><a href="/#join">Join in</a><a href="/blog/">Blog</a><a href="/blog/rss.xml">RSS</a><a href="/docs-for-machines/">Docs for machines</a></div>
-                    <div><span>Projects</span><a href="https://fornax4j.org">Fornax4j</a><a href="https://drivine.org">Drivine</a><a href="/desk/">Desk</a><a href="/mauna/">Mauna</a></div>
+                    <div><span>Projects</span><a href="https://fornax4j.org">Fornax4j</a><a href="https://drivine.org">Drivine</a><a href="/desk/">Desk</a><a href="/mauna/">Mauna</a><a href="/mail/">{MAIL_NAME}</a></div>
                     <div><span>Elsewhere</span><a href="https://github.com/liberation-data">GitHub</a><a href="https://github.com/jasperblues">Jasper on GitHub</a></div>
                 </nav>
             </div>

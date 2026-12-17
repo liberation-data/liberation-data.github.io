@@ -7,7 +7,7 @@
 import { getPosts, postDate as date } from '../lib/posts';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { MAIL_NAME } from '../lib/mail';
+import { MAIL_NAME, MAIL_SOURCE } from '../lib/mail';
 import { ICONS } from '../lib/elements';
 import jasper from '../assets/jasper.png';
 import mailShot from '../assets/mail/inbox-reader.png';
@@ -26,7 +26,7 @@ const FACTS = [
     { title: '8-bit beginnings', html: 'Started programming in the 80s on the Commodore 64 and Apple II.' },
     { title: 'SpringSource', html: 'Worked at the company behind the Spring Framework in the 2000s.' },
     { title: 'Typhoon', html: 'Built an <a href="https://github.com/appsquickly/typhoon">open-source dependency injection framework</a> for Objective-C and Swift at AppsQuick.ly.' },
-    { title: 'Open source', html: 'Creator of <a href="https://drivine.org">Drivine</a>, <a href="https://fornax4j.org">Fornax4j</a>, <a href="/desk/">Desk</a> and <a href="/mauna/">Mauna</a>.' },
+    { title: 'Open source', html: 'Creator of <a href="https://drivine.org">Drivine</a>, <a href="https://fornax4j.org">Fornax4j</a>, <a href="/desk/">Desk</a>, <a href="/mauna/">Mauna</a> and <a href="/mail/">Liberation Mail</a>.' },
     { title: 'Graph databases', html: 'Long-time graph database developer and <a href="/certifications/jasper-blues-neo.pdf">certified Neo4j professional</a>.' }
 ];
 
@@ -37,7 +37,7 @@ const JOIN = [
 ];
 ---
 
-<Base title="Liberation Data: open source for data and AI" description="Open-source software for data and AI: Fornax4j, Drivine, Desk and Mauna." dark>
+<Base title="Liberation Data: open source for data and AI" description="Open-source software for data and AI: Fornax4j, Drivine, Desk, Mauna and Liberation Mail." dark>
     <header class="hero">
         <canvas class="graph" aria-hidden="true"></canvas>
         <div class="wrap">
@@ -140,7 +140,7 @@ const JOIN = [
                         A desktop mail app that keeps your mail on your computer. It uses Desk and Drivine today, with models
                         through Fornax4j and voice through Mauna to come. It’s in development.
                     </p>
-                    <p class="all"><a href="/mail/">About {MAIL_NAME} →</a></p>
+                    <p class="all"><a href="/mail/">About {MAIL_NAME} →</a><a href={MAIL_SOURCE}>Source on GitHub</a></p>
                 </div>
                 <Image class="shot" src={mailShot} widths={[720, 1440]} sizes="(max-width: 960px) calc(100vw - 64px), 640px" alt={`${MAIL_NAME} with an inbox and a thread open in the reader`} />
             </div>
@@ -233,7 +233,7 @@ const JOIN = [
     .built { background: var(--sand); }
     .built .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 48px 64px; align-items: center; }
     .built p:not(.eyebrow) { margin: 0 0 16px; color: var(--muted); font-size: 18px; }
-    .built .all { margin: 24px 0 0; font-weight: 500; font-size: 17px; }
+    .built .all { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 24px 0 0; font-weight: 500; font-size: 17px; }
     .built .shot { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 18px 44px rgba(13, 21, 36, 0.18); }
 
 
