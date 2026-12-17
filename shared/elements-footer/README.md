@@ -74,23 +74,36 @@ so they outrank the site's own `footer .wrap` whichever stylesheet comes last; t
 
 ### The check
 
-One step in the site's workflow, after its build:
+One step in the site's workflow, with `--ci`:
 
 ```
-node scripts/check-elements-footer.mjs src/components/elements-footer/ElementsFooter.astro
-scripts/check-elements-footer.sh site/index.html
+node scripts/check-elements-footer.mjs --ci src/components/elements-footer/ElementsFooter.astro
+scripts/check-elements-footer.sh --ci site/index.html
 ```
 
 It takes the strip in the named file, from `<!-- elements-footer` to `<!-- /elements-footer -->`, and compares it with
-`elements-footer.html` here on `master`, fetched from `raw.githubusercontent.com`: the line's text, its links with the words
-each is on, every link, and each element's mark, name and project, in order. Colours and the lit element may differ from site to site, so it doesn't
-compare them. A second argument names another source, a URL or a path, to try a change before it is on `master`.
+`elements-footer.html` here on `master`, fetched from `raw.githubusercontent.com`: the line's text, its links with the
+words each is on, every link, and each element's mark, name and project, in order. Colours and the lit element may
+differ from site to site, so it doesn't compare them. A last argument names another source, a URL or a path, to try a
+change before it is on `master`.
 
 Both checks exit 0 when the strip matches, 1 when it differs, and 2 when they can't check: no arguments, a file or source
 that can't be read or fetched, or a page with no strip in it.
 
+With `--ci` they follow the sites' policy, reading the event from `GITHUB_EVENT_NAME`:
+
+| The copy…           | On a pull request | On a push, a schedule or a manual run |
+|---------------------|-------------------|---------------------------------------|
+| matches             | passes            | passes                                |
+| differs             | **fails**         | passes, with a warning to copy it again |
+| can't be checked    | passes, with a warning | passes, with a warning           |
+
+So a pull request that changes a site's copy has to match the source, but a change here, or GitHub being out of reach,
+never stops a site's build or deploy, its daily builds included. The warning is a GitHub annotation on the run:
+"Elements footer differs from the shared source at liberation-data.github.io master; re-copy it".
+
 ## Changing it
 
 Change this folder, keeping `elements.json`, `elements-footer.html` and `ElementsFooter.astro` in step (`npm test`
-checks them), and merge. Every site's check then fails until that site copies the strip again: copy the files as above,
-with the new commit in their headers, and open a pull request there.
+checks them), and merge. Every site's check then warns on its builds, and fails its pull requests (any that run it)
+until the copy is up to date: copy the files as above, with the new commit in their headers, and open a pull request there.

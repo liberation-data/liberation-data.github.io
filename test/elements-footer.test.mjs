@@ -119,3 +119,54 @@ test('check.sh: a source that answers 404 exits 2, not 1', () => {
     assert.equal(run('sh', page('url-404.html', partial), `${origin}/missing.html`), 2);
 });
 
+
+// --ci, as the sites' workflows run it: a copy that differs fails a pull request only; anywhere else, and whenever the
+// check can't run, it warns and passes, so a change to the source or an outage never stops a deploy.
+const ciArgs = (check, event, ...args) => {
+    const [cmd, script] = check === 'mjs' ? ['node', 'check.mjs'] : ['bash', 'check.sh'];
+    const env = { ...process.env, GITHUB_EVENT_NAME: event };
+    if (event === undefined) delete env.GITHUB_EVENT_NAME;
+    const result = spawnSync(cmd, [new URL(script, dir).pathname, ...args], { env, encoding: 'utf8' });
+    return { status: result.status, warning: result.stdout.match(/^::warning::.*$/m)?.[0] };
+};
+const ci = (check, event, file, from = source) => ciArgs(check, event, '--ci', file, from);
+const differs = '::warning::Elements footer differs from the shared source at liberation-data.github.io master; re-copy it';
+const cannot = "::warning::Elements footer couldn't be checked against the shared source at liberation-data.github.io master";
+
+for (const check of ['mjs', 'sh']) {
+    test(`check.${check} --ci: a copy that differs fails a pull request, and only warns on a push, a schedule or by hand`, () => {
+        const changed = page('ci-differs.html', partial.replace('proud to present', 'proud to provide'));
+        assert.deepEqual(ci(check, 'pull_request', changed), { status: 1, warning: undefined });
+        for (const event of ['push', 'schedule', 'workflow_dispatch', undefined]) {
+            assert.deepEqual(ci(check, event, changed), { status: 0, warning: differs }, String(event));
+        }
+    });
+
+    test(`check.${check} --ci: a copy that matches passes without a warning`, () => {
+        for (const event of ['pull_request', 'push']) assert.deepEqual(ci(check, event, page('ci-ok.html', partial)), { status: 0, warning: undefined });
+    });
+
+    test(`check.${check} --ci: when it can't check (no strip, no file, a 404), it warns and passes, on a pull request too`, () => {
+        for (const event of ['pull_request', 'push']) {
+            assert.deepEqual(ci(check, event, page('ci-none.html', '<p>No strip.</p>\n')), { status: 0, warning: cannot });
+            assert.deepEqual(ci(check, event, join(scratch, 'ci-missing.html')), { status: 0, warning: cannot });
+        }
+        assert.deepEqual(ci(check, 'pull_request', page('ci-url-none.html', partial), `${origin}/none.html`), { status: 0, warning: cannot });
+    });
+
+    test(`check.${check} --ci: the flag may come after the file or the source, and with no file it warns and passes`, () => {
+        const status = (...args) => ciArgs(check, 'pull_request', ...args);
+        const none = page('ci-late-none.html', '<p>No strip.</p>\n');
+        assert.deepEqual(status(none, '--ci', source), { status: 0, warning: cannot });
+        assert.deepEqual(status(none, source, '--ci'), { status: 0, warning: cannot });
+        const changed = page('ci-late-differs.html', partial.replace('proud to present', 'proud to provide'));
+        assert.deepEqual(status(changed, source, '--ci'), { status: 1, warning: undefined });
+        assert.deepEqual(status(page('ci-late-ok.html', partial), source, '--ci'), { status: 0, warning: undefined });
+        assert.deepEqual(status('--ci'), { status: 0, warning: cannot });
+    });
+}
+
+// check.mjs retries a failed fetch for 15 s, so only check.sh's 404 under --ci is driven here.
+test('check.sh --ci: a source that answers 404 warns and passes on a pull request', () => {
+    assert.deepEqual(ci('sh', 'pull_request', page('ci-url-404.html', partial), `${origin}/missing.html`), { status: 0, warning: cannot });
+});
