@@ -7,6 +7,7 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { MAIL_NAME } from '../../lib/mail';
+import { ICONS } from '../../lib/elements';
 import inbox from '../../assets/mail/inbox-reader.png';
 import answer from '../../assets/mail/answer.png';
 import search from '../../assets/mail/search.png';
@@ -42,10 +43,12 @@ const MODELS = [
     { name: 'Qwen3-Embedding 0.6B', text: 'to find mail by meaning, not just matching words' }
 ];
 
-const PARTS = [
-    { name: 'Desk', href: '/desk/', text: `The windows, menus, sidebar, swipe actions and rich-text editor. ${MAIL_NAME} is a desktop app built on Desk, like Fornax4j Studio and Drivine Studio.` },
-    { name: 'Drivine', href: 'https://drivine.org', text: 'Your mail is kept on your computer, in a SQLite database through Drivine, so searching and sorting don’t wait on a server.' },
-    { name: 'Fornax4j', href: 'https://fornax4j.org', text: `Will run the models on your own machine, once ${MAIL_NAME} uses them. Nothing will go to a cloud model, and there will be no API key to set up.` }
+// The four elements, as the home page's project cards draw them: two in use today, two next.
+const ELEMENTS = [
+    { key: 'air', element: 'Air', name: 'Desk', href: '/desk/', now: true, text: `The whole interface: the windows, menus, sidebar, swipe actions and rich-text editor. ${MAIL_NAME} is a desktop app built on Desk.` },
+    { key: 'water', element: 'Water', name: 'Drivine', href: 'https://drivine.org', now: true, text: 'All your mail is stored in Drivine, in a SQLite database on your computer, so searching and sorting don’t wait on a server.' },
+    { key: 'fire', element: 'Fire', name: 'Fornax4j', href: 'https://fornax4j.org', now: false, text: 'Will run the models on your own computer, for answers, search and summaries. Nothing will go to a cloud model.' },
+    { key: 'earth', element: 'Earth', name: 'Mauna', href: '/mauna/', now: false, text: 'Will bring voice, running on your own hardware.' }
 ];
 
 const DONE = [
@@ -80,8 +83,7 @@ const TO_DO = [
                 <li><a href="/mail/privacy/">Privacy policy</a></li>
             </ul>
             <figure class="shot hero-shot">
-                <Image src={inbox} widths={[960, 1440, 2880]} sizes="(max-width: 1184px) calc(100vw - 64px), 1120px" alt={`The ${MAIL_NAME} prototype showing an inbox, with a thread open in the reader and, at the top, a short summary of it: a feature still to come`} loading="eager" />
-                <figcaption>The prototype, with made-up mail. The summary at the top of the thread and search in plain words are features still to come: the app doesn’t run models yet.</figcaption>
+                <Image src={inbox} widths={[960, 1440, 2880]} sizes="(max-width: 1184px) calc(100vw - 64px), 1120px" alt={`${MAIL_NAME} with an inbox and a thread open in the reader. The summary at the top of the thread is a feature still to come.`} loading="eager" />
             </figure>
         </div>
     </header>
@@ -106,7 +108,7 @@ const TO_DO = [
                 </div>
                 <figure class="shot">
                     <Image src={swipe} widths={[720, 1440]} sizes="(max-width: 960px) calc(100vw - 64px), 680px" alt="A message in the list held open by a swipe, showing its Trash action" />
-                    <figcaption>The prototype, with made-up mail. The description under the receipt picture is a feature still to come.</figcaption>
+                    <figcaption>The description under the receipt picture is a feature still to come.</figcaption>
                 </figure>
             </div>
         </section>
@@ -151,12 +153,25 @@ const TO_DO = [
             </div>
         </section>
 
-        <section class="parts">
+        <section class="elements">
             <div class="wrap">
                 <p class="eyebrow">How it’s made</p>
-                <h2>Built on three Liberation Data projects</h2>
-                <ul>
-                    {PARTS.map((p) => (<li><h3><a href={p.href}>{p.name}</a></h3><p>{p.text}</p></li>))}
+                <h2>Built on the four elements</h2>
+                <p class="lead">
+                    {MAIL_NAME} uses Liberation Data’s four open-source projects. Desk and Drivine are in it today; Fornax4j and Mauna
+                    come next.
+                </p>
+                <ul class="cards">
+                    {ELEMENTS.map((e) => (
+                        <li class:list={['card', e.key]}>
+                            <a href={e.href}>
+                                <span class="el"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[e.key].map((d) => <path d={d} />)}</svg>{e.element}</span>
+                                <h3>{e.name}</h3>
+                                <p class:list={['state', { next: !e.now }]}>{e.now ? 'In use today' : 'Next'}</p>
+                                <p>{e.text}</p>
+                            </a>
+                        </li>
+                    ))}
                 </ul>
             </div>
         </section>
@@ -233,10 +248,25 @@ const TO_DO = [
     .models ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; max-width: 720px; }
     .models b { color: var(--ink); }
 
-    .parts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 32px 48px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .parts h2 { margin-bottom: 32px; }
-    .parts h3 { margin: 0 0 8px; font-size: 20px; }
-    .parts li p { margin: 0; color: var(--muted); }
+    /* The four elements, drawn as the home page's project cards draw them (src/pages/index.astro), on the same night band. */
+    .elements { background: var(--night); color: #e6edf5; }
+    .elements .eyebrow { color: var(--air); }
+    .elements .lead { color: #b8c6d6; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 48px 0 0; padding: 0; list-style: none; }
+    .card > a { display: flex; flex-direction: column; height: 100%; padding: 24px; border-radius: 16px; text-decoration: none; color: inherit; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-top: 3px solid var(--c); transition: background 0.12s ease; }
+    .card > a:hover, .card > a:focus-visible { background: rgba(255, 255, 255, 0.08); color: inherit; }
+    .card .el { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--c); }
+    .card .el svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .card h3 { margin: 12px 0 4px; font-size: 24px; color: #fff; }
+    .card p { margin: 0; font-size: 15px; color: #b8c6d6; }
+    .card .state { margin-bottom: 12px; font-weight: 500; color: #fff; }
+    .card .state.next { color: #b8c6d6; font-weight: 400; font-style: italic; }
+    .card.fire { --c: var(--fire); }
+    .card.water { --c: var(--water); }
+    .card.air { --c: var(--air); }
+    .card.earth { --c: var(--earth); }
+    @media (max-width: 960px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
 
     .plan { background: var(--sand); }
     .plan .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px 48px; margin-top: 32px; max-width: 960px; }
