@@ -4,7 +4,8 @@
 // launch, says "Coming soon" once by the hero's links, and offers the source but no download. Keep it a product page:
 // the roadmap lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in the app or planned
 // in its repository's issues; voice (Mauna) comes after launch, and its card says so. Screenshots come only from the
-// prototype's made-up mail (src/assets/mail), never a real mailbox, and one caption says so; the hero's picture sits
+// prototype's made-up mail (src/assets/mail), never a real mailbox, drawn as the Linux desktop app's window (Mail's
+// scripts/site-shots.mjs); captions say what each shows. The hero's picture sits
 // beside them. The app's name and source link come from src/lib/mail.ts.
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
@@ -96,7 +97,7 @@ const ELEMENTS = [
         <div class="wrap">
             <figure class="shot">
                 <Image src={inbox} widths={[960, 1440, 2880]} sizes="(max-width: 1184px) calc(100vw - 64px), 1120px" alt={`${MAIL_NAME} with an inbox and a thread open in the reader, a short summary of the thread at its top`} />
-                <figcaption>Screenshots are from the prototype, with made-up mail. This page describes {MAIL_NAME} as planned for launch.</figcaption>
+                <figcaption>A long conversation opens with a short summary of where things stand, and its newest message first.</figcaption>
             </figure>
         </div>
     </div>
