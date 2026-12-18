@@ -4,8 +4,8 @@
 // (MAIL_RELEASE) and says it's early. Keep it a product page: the roadmap lives in the app's repository (MAIL_SOURCE),
 // not here. Every feature named here is in the release, or planned in its repository's issues and marked as later: in
 // 0.1.0 the local models aren't used yet (the app's About says so), so the intelligent features, the Fornax4j card and
-// voice (Mauna) all say they come in a later release. Quiet uses Gmail's own sorting, so it waits on Gmail sign-in,
-// which waits on Google's review of the app. Screenshots come only from the
+// voice (Mauna) all say they come in a later release. Gmail sign-in works, with Google's
+// unverified-app warning until its review of the app completes. Screenshots come only from the
 // prototype's made-up mail (src/assets/mail), never a real mailbox, drawn as the Linux desktop app's window (Mail's
 // scripts/site-shots.mjs); captions say what each shows. The hero's picture sits
 // beside them. The app's name and source link come from src/lib/mail.ts.
@@ -58,8 +58,8 @@ const EVERYDAY = [
     { name: 'Rich text', text: 'Write in rich text, with the formatting you’d expect from a desktop editor.' },
     { name: 'Outbox and Undo', text: 'Sent too soon? You have ten seconds to take it back, and Ctrl+Z undoes the rest. Anything that can’t go yet waits in the Outbox.' },
     { name: 'In sync with your mail server', text: 'Reading, flagging, archiving and Trash are saved back to your mail server.' },
-    { name: 'Zoho, iCloud or your own server', text: 'Add Zoho Mail, iCloud Mail or any IMAP server with an app password. Gmail sign-in comes once Google finishes reviewing the app.' },
-    { name: 'Quiet', text: 'Newsletters and notifications go to Quiet, out of your Inbox but a click away. It uses Gmail’s own sorting, so it comes with Gmail sign-in.' }
+    { name: 'Gmail, Zoho, iCloud or your own server', text: `Sign in with Google, or add Zoho Mail, iCloud Mail or any IMAP server with an app password. Until Google finishes reviewing ${MAIL_NAME}, Google shows a warning when you sign in.` },
+    { name: 'Quiet', text: 'Newsletters and notifications go to Quiet, out of your Inbox but a click away. It uses Gmail’s own sorting, so it works with Gmail accounts.' }
 ];
 
 // The four elements, as the home page's project cards draw them. The local models (Fornax4j) and voice (Mauna) come in a
@@ -92,7 +92,7 @@ const ELEMENTS = [
                     Windows (x64). The Windows build isn’t signed yet, so Windows warns the first time you run it.
                 </p>
                 <ul class="facts">
-                    <li>Zoho, iCloud or any IMAP server</li>
+                    <li>Gmail, Zoho, iCloud or any IMAP server</li>
                     <li>Apache 2.0 licence</li>
                     <li><a href="/mail/privacy/">Privacy policy</a></li>
                 </ul>
