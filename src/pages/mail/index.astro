@@ -4,27 +4,22 @@
 // launch, says "Coming soon" once by the hero's links, and offers the source but no download. Keep it a product page:
 // the roadmap lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in the app or planned
 // in its repository's issues; voice (Mauna) comes after launch, and its card says so. Screenshots come only from the
-// prototype's made-up mail (src/assets/mail), never a real mailbox, and one caption says so; the hero's two photos sit
+// prototype's made-up mail (src/assets/mail), never a real mailbox, and one caption says so; the hero's picture sits
 // beside them. The app's name and source link come from src/lib/mail.ts.
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import HeroChoice from '../../components/HeroChoice.astro';
 import { MAIL_NAME, MAIL_SOURCE } from '../../lib/mail';
 import { ICONS } from '../../lib/elements';
 import inbox from '../../assets/mail/inbox-reader.png';
 import answer from '../../assets/mail/answer.png';
 import search from '../../assets/mail/search.png';
 import swipe from '../../assets/mail/swipe.png';
-import heroBlue from '../../assets/mail/hero-blue-mountains.jpg';
 import heroRed from '../../assets/mail/hero-red-ranges.jpg';
 
-// The hero shows one of these at random on each visit; ?hero=<key> in the URL picks one. The first is the one shown
-// without JavaScript. The eagle is on the right of both, so the text sits on the open sky on the left.
-const HEROES = [
-    { key: 'blue', src: heroBlue, alt: 'A wedge-tailed eagle soaring over the Blue Mountains at sunrise' },
-    { key: 'red', src: heroRed, alt: 'A wedge-tailed eagle soaring over red outback ranges at sunrise' }
-];
-const HERO_IMAGE = { formats: ['avif', 'webp'], widths: [640, 960, 1280, 1920, 2560], sizes: '100vw', loading: 'eager', fetchpriority: 'high' } as const;
+// The hero: rendered at the image model's own 2048 px, not upscaled (its upscale gave the land a smeared, painted look).
+// The eagle is on the right, so the text sits on the open sky on the left, framed by the ghost gum.
+const HERO = { src: heroRed, alt: 'A wedge-tailed eagle soaring over red outback ranges at sunrise' };
+const HERO_IMAGE = { formats: ['avif', 'webp'], widths: [640, 960, 1280, 1920, 2048], sizes: '100vw', loading: 'eager', fetchpriority: 'high' } as const;
 
 // The intelligent features, first: two with a screenshot each, then the rest in a grid.
 const SHOWN = [
@@ -74,19 +69,7 @@ const ELEMENTS = [
 
 <Base title={`${MAIL_NAME}, a desktop mail client: Liberation Data`} description={`${MAIL_NAME} is a desktop mail client with intelligent search, conversation summaries and AI-assisted writing, on models that run on your own computer. Open source, Linux first. Coming soon.`} dark>
     <header class="hero">
-        <!-- Only the chosen picture is fetched: each is held as text until the script below puts it in place. Without
-             JavaScript the first one shows. -->
-        <noscript><Picture class="backdrop" src={HEROES[0].src} alt={HEROES[0].alt} {...HERO_IMAGE} /></noscript>
-        {HEROES.map((h) => (<HeroChoice choice={h.key}><Picture class="backdrop" src={h.src} alt={h.alt} {...HERO_IMAGE} /></HeroChoice>))}
-        <script is:inline>
-            (() => {
-                const hero = document.currentScript.parentElement;
-                const choices = [...hero.querySelectorAll('script[data-hero]')];
-                const asked = new URLSearchParams(location.search).get('hero');
-                const chosen = choices.find((t) => t.dataset.hero === asked) ?? choices[Math.floor(Math.random() * choices.length)];
-                hero.insertAdjacentHTML('afterbegin', chosen.textContent);
-            })();
-        </script>
+        <Picture class="backdrop" src={HERO.src} alt={HERO.alt} {...HERO_IMAGE} />
         <div class="wrap">
             <div class="hero-text">
                 <h1>{MAIL_NAME}</h1>
