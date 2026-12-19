@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Embabel Agent Capabilities: Liberation Data</title><meta name="description" content="Give Embabel agents pictures, speech, transcription, reranking and object detection, with open models on your own GPU"><link rel="canonical" href="https://liberation-data.com/blog/embabel-agent-capabilities/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Liberation Data" href="/blog/rss.xml"><meta property="og:type" content="article"><meta property="og:title" content="Embabel Agent Capabilities: Liberation Data"><meta property="og:description" content="Give Embabel agents pictures, speech, transcription, reranking and object detection, with open models on your own GPU"><meta property="og:url" content="https://liberation-data.com/blog/embabel-agent-capabilities/"><!-- Visit counts: GoatCounter, no cookies, no personal data. --><script data-goatcounter="https://liberation-data.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script><style>article[data-astro-cid-ymihodss]{max-width:760px;margin:0 auto;padding:72px 32px 96px}header[data-astro-cid-ymihodss]{margin-bottom:40px}h1[data-astro-cid-ymihodss]{margin:0 0 12px;font-size:clamp(32px,5vw,46px)}.meta[data-astro-cid-ymihodss]{color:var(--muted);margin:0}.body[data-astro-cid-ymihodss] h2{margin:48px 0 14px;font-size:28px}.body[data-astro-cid-ymihodss] h3{margin:36px 0 12px;font-size:22px}.body[data-astro-cid-ymihodss] p,.body[data-astro-cid-ymihodss] li{font-size:18px;line-height:1.7}.body[data-astro-cid-ymihodss] img{border:1px solid var(--line);border-radius:10px;max-width:100%;height:auto;margin:8px 0;display:block}.body[data-astro-cid-ymihodss] pre{border-radius:10px;padding:18px 20px;font-size:14px;line-height:1.6;overflow-x:auto}.body[data-astro-cid-ymihodss] blockquote{border-left:3px solid var(--water-ink);color:var(--muted);margin:24px 0;padding:4px 22px}.body[data-astro-cid-ymihodss] figure.video{margin:28px 0}.body[data-astro-cid-ymihodss] figure.video iframe{aspect-ratio:16/9;border:0;border-radius:10px;width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.video .film{aspect-ratio:16/9;background:#000;border-radius:10px;width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.video .clip{border-radius:10px;width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.video .play{border-radius:10px;display:block;position:relative}.body[data-astro-cid-ymihodss] figure.video .play img{aspect-ratio:16/9;object-fit:cover;width:100%;margin:0}.body[data-astro-cid-ymihodss] figure.video .play svg{width:68px;height:48px;fill:var(--link);stroke:#ffffff80;stroke-width:1px;transition:fill .2s;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}.body[data-astro-cid-ymihodss] figure.video .play svg path{fill:#fff;stroke:none}.body[data-astro-cid-ymihodss] figure.video .play:hover svg,.body[data-astro-cid-ymihodss] figure.video .play:focus-visible svg{fill:var(--link-hover)}.body[data-astro-cid-ymihodss] figure.video .play:focus-visible{outline:3px solid var(--link);outline-offset:3px}.body[data-astro-cid-ymihodss] figure.video figcaption{color:var(--muted);margin-top:8px;font-size:15px}.body[data-astro-cid-ymihodss] hr{border:0;border-top:1px solid var(--line);width:120px;margin:48px auto}.body[data-astro-cid-ymihodss] figure.chart{margin:28px 0}.body[data-astro-cid-ymihodss] figure.chart svg{width:100%;height:auto;display:block}.body[data-astro-cid-ymihodss] figure.chart figcaption{color:var(--muted);margin-top:8px;font-size:15px}.draft[data-astro-cid-ymihodss]{color:var(--fire-ink)}.respond[data-astro-cid-ymihodss]{background:var(--sand);border-radius:14px;margin:56px 0 0;padding:22px 24px}.respond[data-astro-cid-ymihodss] p[data-astro-cid-ymihodss]{color:var(--muted);margin:0}.back[data-astro-cid-ymihodss]{margin:40px 0 0;font-weight:500}@media (width<=640px){article[data-astro-cid-ymihodss]{padding:48px 16px 64px}}
+</style><link rel="stylesheet" href="/_astro/Base.CY862FkI.css"></head><body><div class="topbar light"><div class="wrap"><nav class="nav" aria-label="Main"><a class="brand" href="/"><!-- The mark: four nodes, one per element, joined as a small graph. --><svg viewBox="0 0 28 28" aria-hidden="true"><g stroke="rgba(22,32,46,0.35)" stroke-width="1.4"><path d="M7 8 L21 6 L19 21 L6 19 Z M7 8 L19 21" fill="none"></path></g><circle cx="7" cy="8" r="3.4" fill="#f39a3d"></circle><circle cx="21" cy="6" r="3.4" fill="#9fd0ff"></circle><circle cx="19" cy="21" r="3.4" fill="#4cc4d4"></circle><circle cx="6" cy="19" r="3.4" fill="#a5c97f"></circle></svg>Liberation Data</a><ul><li class="wide"><a href="/#projects">Projects</a></li><li class="wide"><a href="/#join">Join in</a></li><li><a href="/blog/" aria-current="page">Blog</a></li><li><a href="/#contact">Contact</a></li></ul></nav></div></div><main data-astro-cid-ymihodss><article data-astro-cid-ymihodss><header data-astro-cid-ymihodss><p class="eyebrow" data-astro-cid-ymihodss>Blog</p><h1 data-astro-cid-ymihodss>Embabel Agent Capabilities</h1><p class="meta" data-astro-cid-ymihodss>12 December 2026, by Jasper Blues</p></header><div class="body" data-astro-cid-ymihodss><p>Models do more than chat and embed. Embabel Agent Capabilities is a new library that gives
+<a href="https://github.com/embabel/embabel-agent">Embabel</a> agents pictures, speech, transcription, reranking and object
+detection, with more coming soon.</p>
+<p>What a model can do is an interface, so the compiler can check it. A provider is a mix of the capabilities it has, and
+an agent asks for the capability, not the provider. The first provider is <a href="https://fornax4j.org">Fornax4j</a>: name a
+model from Hugging Face and it runs on your own GPU, inside your JVM. Set one URL and the same agent uses a Fornax4j
+Server instead.</p>
+<figure class="video"><a class="play" href="/blog/embabel-agent-capabilities/video/index.m3u8" data-stream="/blog/embabel-agent-capabilities/video/index.m3u8" data-poster="/blog/embabel-agent-capabilities/still.jpg" data-captions="/blog/embabel-agent-capabilities/captions.vtt" data-title="Embabel Agent Capabilities, with Fornax4j" aria-label="Play video: Embabel Agent Capabilities, with Fornax4j"><img src="/blog/embabel-agent-capabilities/still.jpg" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="12"></rect><path d="M27 14v20l18-10z"></path></svg></a><figcaption>Embabel Agent Capabilities, with Fornax4j</figcaption></figure>
+<h2 id="the-first-five">The first five</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Interface</th>
+<th>Fornax4j model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Make a picture from a description</td>
+<td><code>ImageGeneration</code></td>
+<td><code>z-image-turbo</code>, <code>flux2-klein</code></td>
+</tr>
+<tr>
+<td>Read text aloud</td>
+<td><code>SpeechSynthesis</code></td>
+<td><code>kokoro</code></td>
+</tr>
+<tr>
+<td>Write down what was said</td>
+<td><code>Transcription</code></td>
+<td><code>whisper-base.en</code></td>
+</tr>
+<tr>
+<td>Find and box the objects in a picture</td>
+<td><code>ObjectDetection</code></td>
+<td><code>qwen3-vl-4b</code></td>
+</tr>
+<tr>
+<td>Put passages in order of relevance</td>
+<td><code>Reranking</code></td>
+<td>Qwen3-Reranker</td>
+</tr>
+</tbody>
+</table>
+<p>Each comes with an agent tool, ready to hand to an agent, apart from reranking, which is a retrieval step for code.</p>
+<h2 id="fridge-to-table">Fridge to Table</h2>
+<p>The sample in the video: photograph your fridge, and the agent works out what you can make. Whisper writes down the
+voice note, Qwen3-VL finds and boxes the ingredients, Qwen3-Reranker picks the cooking tips, a hosted chat model plans
+the recipe, Kokoro reads it aloud and z-image-turbo draws the dish. A frontier model does the thinking, and small local
+models do the seeing, hearing, drawing and speaking.</p>
+<h2 id="try-it">Try it</h2>
+<p>It’s incubating, at version 0.1.0. Add the starter from Embabel’s repository, on Java 22 or newer; the README has the
+setup.</p>
+<h2 id="links">Links</h2>
+<ul>
+<li><a href="https://youtu.be/TK2qctQRM9w">Watch on YouTube</a></li>
+<li><a href="https://github.com/embabel/embabel-agent-capabilities">embabel/embabel-agent-capabilities</a></li>
+<li><a href="https://github.com/embabel/embabel-agent">Embabel Agent</a></li>
+<li><a href="https://fornax4j.org">Fornax4j</a></li>
+<li><a href="https://github.com/jasperblues/fedora-for-mac-people">Set up Fedora Linux to feel at home for Mac people</a></li>
+</ul>
+<p>Tell us what your agents should sense next.</p></div><aside class="respond" data-astro-cid-ymihodss><p data-astro-cid-ymihodss>Thoughts? Start a thread in <a href="https://github.com/liberation-data/.github/discussions" data-astro-cid-ymihodss>Discussions</a>, or write to <a href="mailto:jasper@liberation-data.com" data-astro-cid-ymihodss>jasper@liberation-data.com</a>. If you’re using one of the <a href="https://github.com/liberation-data" data-astro-cid-ymihodss>projects</a>, a star on GitHub is always welcome.</p></aside><p class="back" data-astro-cid-ymihodss><a href="/blog/" data-astro-cid-ymihodss>← All posts</a></p></article></main><footer><div class="wrap"><div class="about"><p>Open-source software for data and AI. A brand of AppsQuick.ly Pty Ltd, Australia.</p><p><a href="mailto:jasper@liberation-data.com">jasper@liberation-data.com</a></p></div><nav aria-label="Footer"><div><span>Liberation Data</span><a href="/">Home</a><a href="/#projects">Projects</a><a href="/#join">Join in</a><a href="/blog/">Blog</a><a href="/blog/rss.xml">RSS</a><a href="/docs-for-machines/">Docs for machines</a></div><div><span>Projects</span><a href="https://fornax4j.org">Fornax4j</a><a href="https://drivine.org">Drivine</a><a href="/desk/">Desk</a><a href="/mauna/">Mauna</a><a href="/mail/">Liberation Mail</a></div><div><span>Elsewhere</span><a href="https://github.com/liberation-data">GitHub</a><a href="https://github.com/jasperblues">Jasper on GitHub</a></div></nav></div><!-- elements-footer --><div class="wrap elements tinted"><p>I’m proud to present these <a href="https://liberation-data.com">Liberation Data</a> projects as four elements of <a href="https://worlds.embabel.com">Embabel Worlds</a></p><ul><li class="elements-fire"><a href="https://fornax4j.org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.4 4.8 5.6 4.8 10.6a4.8 4.8 0 0 1-9.6 0c0-2.3 1-3.8 2.2-5 .2 1.6.9 2.6 1.9 3.1-.6-3.2-.1-6.2.7-8.7Z"></path><path d="M12 21.5a2.4 2.4 0 0 1-2.4-2.4c0-1.6 1.4-2.4 2.4-3.9 1 1.5 2.4 2.3 2.4 3.9a2.4 2.4 0 0 1-2.4 2.4Z"></path></svg><span><b>Fire</b><small>Fornax4j</small></span></a></li><li class="elements-water"><a href="https://drivine.org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9c1.6 0 2.4-1.5 3.9-1.5S8.7 9 10.3 9s2.4-1.5 3.8-1.5S16.5 9 18 9s2.4-1.5 3.5-1.5"></path><path d="M2.5 13.5c1.6 0 2.4-1.5 3.9-1.5s2.3 1.5 3.9 1.5 2.4-1.5 3.8-1.5 2.4 1.5 3.9 1.5 2.4-1.5 3.5-1.5"></path><path d="M2.5 18c1.6 0 2.4-1.5 3.9-1.5S8.7 18 10.3 18s2.4-1.5 3.8-1.5S16.5 18 18 18s2.4-1.5 3.5-1.5"></path></svg><span><b>Water</b><small>Drivine</small></span></a></li><li class="elements-air"><a href="https://liberation-data.com/desk/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h11.5a2.7 2.7 0 1 0-2.7-2.7"></path><path d="M3 12.5h16a2.7 2.7 0 1 1-2.7 2.7"></path><path d="M3 16.5h7.5a2.2 2.2 0 1 1-2.2 2.2"></path></svg><span><b>Air</b><small>Desk</small></span></a></li><li class="elements-earth"><a href="https://liberation-data.com/mauna/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.5 9 9l3.2 5.1L15 10l6.5 9.5Z"></path><path d="m7.2 12 1.8 1.4 1.4-1.2"></path></svg><span><b>Earth</b><small>Mauna</small></span></a></li></ul></div><!-- /elements-footer --></footer></body></html><script type="module" src="/_astro/_id_.astro_astro_type_script_index_0_lang.CUwSGEIz.js"></script>
