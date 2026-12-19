@@ -1,12 +1,13 @@
 ---
 // Liberation Mail's privacy policy, which Google's OAuth verification asks for: on the same domain as the /mail/ page, naming the app
 // as its consent screen does (the name comes from src/lib/mail.ts), and carrying Google's Limited Use statement. State
-// only what is true of the app; a change in how it handles Gmail data needs a new "last updated" date here.
+// only what is true of the app; a change in how it handles your data needs a new "last updated" date here. Settings and
+// buttons are named as the app labels them (liberation-data/mail: src/app.tsx and src/reader.tsx).
 import Base from '../../layouts/Base.astro';
 import { MAIL_NAME } from '../../lib/mail';
 import { postDate } from '../../lib/posts';
 
-const UPDATED = '2026-12-17';
+const UPDATED = '2026-12-20';
 const POLICY = 'https://developers.google.com/terms/api-services-user-data-policy';
 const CONTACT = 'jasper@liberation-data.com';
 const CONNECTIONS = 'https://myaccount.google.com/connections';
@@ -28,25 +29,52 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
 
             <h2>Everything stays on your computer</h2>
             <p>
-                {MAIL_NAME} is a desktop app. There is no {MAIL_NAME} server. It copies your mail from Gmail onto your
-                computer and talks only to Google’s Gmail service. Your mail goes nowhere else.
+                {MAIL_NAME} is a desktop app. There is no {MAIL_NAME} server. It copies your mail onto your computer and talks
+                to Gmail and to the other mail servers you add (Zoho Mail, iCloud Mail or any IMAP server). Your mail goes
+                nowhere else.
             </p>
             <p>
-                Pictures from the web in an email aren’t loaded until you click Load Images, so senders can’t tell when you’ve
-                opened it.
+                Your mail, its files and its search index are kept in {MAIL_NAME}’s data folder on your computer, which only your
+                user account can read.
             </p>
+            <p>
+                Pictures from the web in an email aren’t loaded until you click Load images. Loading them fetches them from the
+                sender’s servers, which can then tell that you opened the message; that’s why they wait for your click. To load
+                them in every message without asking, turn on Load pictures from the web, in Settings › Reading.
+            </p>
+
+            <h2>Sender logos</h2>
+            <p>
+                For Gmail mail that Gmail has checked really comes from the sender’s domain (DMARC), {MAIL_NAME} may show the
+                company’s verified logo. To find it, it looks up the sender’s domain in DNS, then downloads the logo’s mark
+                certificate and its certificate authority’s revocation list. These requests come from your computer, and carry
+                no message content and none of your addresses. Logos are looked up as mail arrives, never when you open it.
+                Even so, your DNS resolver and the server holding the certificate can see which companies send you mail.
+            </p>
+            <p>To turn this off, turn off Look up sender pictures, in Settings › Privacy. That also deletes the saved logos.</p>
 
             <h2>Your sign-ins</h2>
             <p>When you sign in to a Google account, {MAIL_NAME} keeps that sign-in (its token) in your system’s keyring.</p>
+            <p>
+                For other mail servers, {MAIL_NAME} keeps the app password you give it in your system’s keyring too, and forgets
+                it when you sign out. It never writes a password to its settings or its logs.
+            </p>
+            <p>
+                On a computer with no keyring, {MAIL_NAME} keeps sign-ins in a file in its data folder instead, which only your
+                user account can read.
+            </p>
 
             <h2>How {MAIL_NAME} uses your Gmail data</h2>
             <p>{MAIL_NAME} uses your Gmail data only to show, search, send and organise your own mail. Your Gmail data is:</p>
             <ul>
                 <li>never sold;</li>
                 <li>never used for ads;</li>
-                <li>never read by people;</li>
-                <li>never sent to AI models off your device.</li>
+                <li>never read by people.</li>
             </ul>
+            <p>
+                {MAIL_NAME}’s AI features, which come in a later release, run on your computer, through Fornax4j, a separate
+                model server on the same computer. Your mail is never sent to AI models anywhere else.
+            </p>
 
             <h2>What {MAIL_NAME} reads and changes in Gmail</h2>
             <p>
@@ -68,13 +96,17 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
 
             <h2>Signing out</h2>
             <p>
-                Signing out deletes that account’s mail, files and search index from your computer. Your mail stays in Gmail. To
-                remove everything, sign out of every account, or delete {MAIL_NAME}’s data folder.
+                Signing out deletes that account’s mail, files and search index from your computer. Your mail stays
+                with your mail provider. To remove everything, sign out of every account, or delete {MAIL_NAME}’s data folder.
             </p>
             <p>
-                Signing out also ends {MAIL_NAME}’s access to your Google account. If it can’t reach Google, it tells
+                Signing out of a Google account also ends {MAIL_NAME}’s access to it. If it can’t reach Google, it tells
                 you, and you can remove the access under your Google Account, Security,{' '}
                 <a href={CONNECTIONS}>Your connections to third-party apps</a>.
+            </p>
+            <p>
+                Signing out of another mail server forgets its password. There is no access to revoke, and your mail stays on
+                that server.
             </p>
 
             <h2>Google’s Limited Use requirements</h2>
