@@ -38,9 +38,9 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 user account can read.
             </p>
             <p>
-                Pictures from the web in an email aren’t loaded until you click Load images, so senders can’t tell when you’ve
-                opened it. To load them in every message without asking, turn on Load pictures from the web, in Settings ›
-                Reading.
+                Pictures from the web in an email aren’t loaded until you click Load images. Loading them fetches them from the
+                sender’s servers, which can then tell that you opened the message; that’s why they wait for your click. To load
+                them in every message without asking, turn on Load pictures from the web, in Settings › Reading.
             </p>
 
             <h2>Sender logos</h2>
@@ -49,6 +49,7 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 company’s verified logo. To find it, it looks up the sender’s domain in DNS, then downloads the logo’s mark
                 certificate and its certificate authority’s revocation list. These requests come from your computer, and carry
                 no message content and none of your addresses. Logos are looked up as mail arrives, never when you open it.
+                Even so, your DNS resolver and the server holding the certificate can see which companies send you mail.
             </p>
             <p>To turn this off, turn off Look up sender pictures, in Settings › Privacy. That also deletes the saved logos.</p>
 
