@@ -1,9 +1,9 @@
 ---
 // Liberation Mail's product page: a desktop mail client built on Liberation Data's four elements, with local storage
-// through Drivine and local models through Fornax4j. 0.1.0 is a first pre-release: the hero offers its download
+// through Drivine and local models through Fornax4j. 0.1.1 is an early pre-release: the hero offers its download
 // (MAIL_RELEASE) and says it's early. Keep it a product page: the roadmap lives in the app's repository (MAIL_SOURCE),
 // not here. Every feature named here is in the release, or planned in its repository's issues and marked as later: in
-// 0.1.0 the local models aren't used yet (the app's About says so), so the intelligent features, the Fornax4j card and
+// 0.1.1 the local models aren't used yet (the app's About says so), so the intelligent features, the Fornax4j card and
 // voice (Mauna) all say they come in a later release. Gmail sign-in works, with Google's
 // unverified-app warning until its review of the app completes. Screenshots come only from the
 // prototype's made-up mail (src/assets/mail), never a real mailbox, drawn as the Linux desktop app's window (Mail's
@@ -24,7 +24,7 @@ import heroRed from '../../assets/mail/hero-red-ranges.jpg';
 const HERO = { src: heroRed, alt: 'A wedge-tailed eagle soaring over red outback ranges at sunrise' };
 const HERO_IMAGE = { formats: ['avif', 'webp'], widths: [640, 960, 1280, 1920, 2048], sizes: '100vw', loading: 'eager', fetchpriority: 'high' } as const;
 
-// The intelligent features, first: two with a screenshot each, then the rest in a grid. None is in 0.1.0: each section
+// The intelligent features, first: two with a screenshot each, then the rest in a grid. None is in 0.1.1: each section
 // and the grid say they come later.
 const SHOWN = [
     {
@@ -88,7 +88,7 @@ const ELEMENTS = [
                     <a class="button ghost" href={MAIL_SOURCE}>Source on GitHub</a>
                 </div>
                 <p class="status">
-                    Version 0.1.0 is an early release, for trying out. For Linux (x64, arm64), Mac (Apple silicon, Intel) and
+                    Version 0.1.1 is an early release, for trying out. For Linux (x64, arm64), Mac (Apple silicon, Intel) and
                     Windows (x64). The Windows build isn’t signed yet, so Windows warns the first time you run it.
                 </p>
                 <ul class="facts">
