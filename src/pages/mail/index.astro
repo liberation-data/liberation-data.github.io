@@ -1,15 +1,17 @@
 ---
 // Liberation Mail's product page: a desktop mail client built on Liberation Data's four elements, with local storage
-// through Drivine and local models through Fornax4j. It isn't released yet, so the page describes the app as planned for
-// launch, says "Coming soon" once by the hero's links, and offers the source but no download. Keep it a product page:
-// the roadmap lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in the app or planned
-// in its repository's issues; voice (Mauna) comes after launch, and its card says so. Screenshots come only from the
+// through Drivine and local models through Fornax4j. 0.1.0 is a first pre-release: the hero offers its download
+// (MAIL_RELEASE) and says it's early. Keep it a product page: the roadmap lives in the app's repository (MAIL_SOURCE),
+// not here. Every feature named here is in the release, or planned in its repository's issues and marked as later: in
+// 0.1.0 the local models aren't used yet (the app's About says so), so the intelligent features, the Fornax4j card and
+// voice (Mauna) all say they come in a later release. Gmail sign-in works, with Google's
+// unverified-app warning until its review of the app completes. Screenshots come only from the
 // prototype's made-up mail (src/assets/mail), never a real mailbox, drawn as the Linux desktop app's window (Mail's
 // scripts/site-shots.mjs); captions say what each shows. The hero's picture sits
 // beside them. The app's name and source link come from src/lib/mail.ts.
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import { MAIL_NAME, MAIL_SOURCE } from '../../lib/mail';
+import { MAIL_NAME, MAIL_RELEASE, MAIL_SOURCE } from '../../lib/mail';
 import { ICONS } from '../../lib/elements';
 import inbox from '../../assets/mail/inbox-reader.png';
 import answer from '../../assets/mail/answer.png';
@@ -22,7 +24,8 @@ import heroRed from '../../assets/mail/hero-red-ranges.jpg';
 const HERO = { src: heroRed, alt: 'A wedge-tailed eagle soaring over red outback ranges at sunrise' };
 const HERO_IMAGE = { formats: ['avif', 'webp'], widths: [640, 960, 1280, 1920, 2048], sizes: '100vw', loading: 'eager', fetchpriority: 'high' } as const;
 
-// The intelligent features, first: two with a screenshot each, then the rest in a grid.
+// The intelligent features, first: two with a screenshot each, then the rest in a grid. None is in 0.1.0: each section
+// and the grid say they come later.
 const SHOWN = [
     {
         name: 'Ask your inbox',
@@ -41,7 +44,7 @@ const SHOWN = [
 const SMART = [
     { name: 'Search by meaning', text: 'Ask for “unread invoices” or “from Tess this week”. It finds mail and attachments by what they’re about, and shows how it read the question.' },
     { name: 'Catch up on long conversations', text: 'A long thread opens with a short summary of where things stand, so you can skip forty replies about a meeting time.' },
-    { name: 'Draft replies with context', text: 'Draft a Reply writes from the conversation and what you’ve typed so far, in your own voice. It never sends: the draft is yours to edit.' }
+    { name: 'Draft replies with context', text: 'Draft a reply writes from the conversation and what you’ve typed so far, in your own voice. It never sends: the draft is yours to edit.' }
 ];
 
 const MODELS = [
@@ -54,21 +57,22 @@ const EVERYDAY = [
     { name: 'Every account, one inbox', text: 'Add several accounts and read them together, or each on its own. A new message goes from the account you’re looking at.' },
     { name: 'Rich text', text: 'Write in rich text, with the formatting you’d expect from a desktop editor.' },
     { name: 'Outbox and Undo', text: 'Sent too soon? You have ten seconds to take it back, and Ctrl+Z undoes the rest. Anything that can’t go yet waits in the Outbox.' },
-    { name: 'Quiet', text: 'Newsletters and notifications go to Quiet, out of your Inbox but a click away.' },
-    { name: 'In sync with your provider', text: 'Reading, flagging, archiving and Trash are saved back to your mail provider, starting with Gmail.' }
+    { name: 'In sync with your mail server', text: 'Reading, flagging, archiving and Trash are saved back to your mail server.' },
+    { name: 'Gmail, Zoho, iCloud or your own server', text: `Sign in with Google, or add Zoho Mail, iCloud Mail or any IMAP server with an app password. Until Google finishes reviewing ${MAIL_NAME}, Google shows a warning when you sign in.` },
+    { name: 'Quiet', text: 'Newsletters and notifications go to Quiet, out of your Inbox but a click away. It uses Gmail’s own sorting, so it works with Gmail accounts.' }
 ];
 
-// The four elements, as the home page's project cards draw them. Voice through Mauna comes after launch: its card alone
-// carries a note.
+// The four elements, as the home page's project cards draw them. The local models (Fornax4j) and voice (Mauna) come in a
+// later release, and their cards say so.
 const ELEMENTS = [
     { key: 'air', element: 'Air', name: 'Desk', href: '/desk/', text: 'The desktop experience: windows, menus, swipe gestures and rich-text editing.' },
     { key: 'water', element: 'Water', name: 'Drivine', href: 'https://drivine.org', text: 'Local storage and retrieval of your mail, so search and sorting don’t wait on a server.' },
-    { key: 'fire', element: 'Fire', name: 'Fornax4j', href: 'https://fornax4j.org', text: 'On-device intelligence for search, summaries and writing.' },
+    { key: 'fire', element: 'Fire', name: 'Fornax4j', href: 'https://fornax4j.org', later: 'In a later release', text: 'On-device intelligence for search, summaries and writing.' },
     { key: 'earth', element: 'Earth', name: 'Mauna', href: '/mauna/', later: 'In a later release', text: 'On-device speech recognition and synthesis, so you can ask your mail out loud.' }
 ];
 ---
 
-<Base title={`${MAIL_NAME}, a desktop mail client: Liberation Data`} description={`${MAIL_NAME} is a desktop mail client with intelligent search, conversation summaries and AI-assisted writing, on models that run on your own computer. Open source, Linux first. Coming soon.`} dark>
+<Base title={`${MAIL_NAME}, a desktop mail client: Liberation Data`} description={`${MAIL_NAME} is a desktop mail client that keeps your mail on your own computer, for Linux, Mac and Windows. Open source. An early release is out to try; intelligent search, summaries and AI-assisted writing, on local models, follow in later releases.`} dark>
     <header class="hero">
         <Picture class="backdrop" src={HERO.src} alt={HERO.alt} {...HERO_IMAGE} />
         <div class="wrap">
@@ -76,16 +80,19 @@ const ELEMENTS = [
                 <h1>{MAIL_NAME}</h1>
                 <p class="tagline">Your mail. A little more intelligent.</p>
                 <p class="lead">
-                    A modern desktop mail client with intelligent search, conversation summaries and AI-assisted writing. Your mail
-                    and your models run on your own computer.
+                    A modern desktop mail client that keeps your mail on your own computer. Intelligent search, conversation
+                    summaries and AI-assisted writing follow in later releases, on models that run there too.
                 </p>
-                <!-- "Coming soon" is a status, not a control: a plain label beside the one real link. -->
                 <div class="actions">
-                    <span class="soon">Coming soon</span>
-                    <a class="button" href={MAIL_SOURCE}>Source on GitHub</a>
+                    <a class="button primary" href={MAIL_RELEASE}>Download</a>
+                    <a class="button ghost" href={MAIL_SOURCE}>Source on GitHub</a>
                 </div>
+                <p class="status">
+                    Version 0.1.0 is an early release, for trying out. For Linux (x64, arm64), Mac (Apple silicon, Intel) and
+                    Windows (x64). The Windows build isn’t signed yet, so Windows warns the first time you run it.
+                </p>
                 <ul class="facts">
-                    <li>Linux first</li>
+                    <li>Gmail, Zoho, iCloud or any IMAP server</li>
                     <li>Apache 2.0 licence</li>
                     <li><a href="/mail/privacy/">Privacy policy</a></li>
                 </ul>
@@ -97,7 +104,7 @@ const ELEMENTS = [
         <div class="wrap">
             <figure class="shot">
                 <Image src={inbox} widths={[960, 1440, 2880]} sizes="(max-width: 1184px) calc(100vw - 64px), 1120px" alt={`${MAIL_NAME} with an inbox and a thread open in the reader, a short summary of the thread at its top`} />
-                <figcaption>A long conversation opens with a short summary of where things stand, and its newest message first.</figcaption>
+                <figcaption>A long conversation opens at its newest message. The short summary of where things stand, at its top, comes in a later release.</figcaption>
             </figure>
         </div>
     </div>
@@ -107,6 +114,7 @@ const ELEMENTS = [
             <section class:list={['feature', { alt: i % 2 === 0 }]}>
                 <div class="wrap">
                     <div class="text">
+                        <p class="eyebrow">In a later release</p>
                         <h2>{f.name}</h2>
                         <p>{f.text}</p>
                     </div>
@@ -119,6 +127,7 @@ const ELEMENTS = [
 
         <section class="grid">
             <div class="wrap">
+                <p class="eyebrow">Also in a later release</p>
                 <ul>
                     {SMART.map((w) => (<li><h3>{w.name}</h3><p>{w.text}</p></li>))}
                 </ul>
@@ -128,16 +137,17 @@ const ELEMENTS = [
         <section class="models">
             <div class="wrap">
                 <p class="eyebrow">Local models</p>
-                <h2>Intelligence, built in</h2>
+                <h2>Intelligence on your own computer</h2>
                 <p class="lead">
-                    The models run on your own hardware, through Fornax4j, so your mail doesn’t go to a cloud AI provider to be
-                    analysed. There are no API keys to set up, and nothing is billed by the question.
+                    The intelligent features come in a later release. Their models will run on your own hardware, through
+                    Fornax4j, so your mail doesn’t go to a cloud AI provider to be analysed. There are no API keys to set up, and
+                    nothing is billed by the question.
                 </p>
                 <p class="lead">
-                    Each job gets a model sized for your machine, named beside the result. Change any of them in Settings.
+                    Each job will get a model sized for your machine, named beside the result.
                 </p>
                 <p class="picks">
-                    A typical line-up:{' '}
+                    The planned line-up:{' '}
                     {MODELS.map((m, i) => (<span><b>{m.name}</b> for {m.text}{i < MODELS.length - 1 ? '; ' : '.'}</span>))}
                 </p>
             </div>
@@ -192,7 +202,8 @@ const ELEMENTS = [
                 <h2>Who sees your mail</h2>
                 <p class="lead">
                     Your mail provider still holds your mail, as it does for any mail app. {MAIL_NAME} keeps its own copy locally
-                    and does its reading there, and there is no {MAIL_NAME} server.{' '}
+                    and does its reading there, and there is no {MAIL_NAME} server. It talks to your mail servers, and, unless you
+                    turn it off, looks up the verified logos of companies that mail you.{' '}
                     <a href="/mail/privacy/">Read the privacy policy</a>.
                 </p>
             </div>
@@ -213,12 +224,16 @@ const ELEMENTS = [
     .hero .tagline { margin: 0 0 24px; font-size: clamp(22px, 2.6vw, 28px); font-weight: 500; line-height: 1.3; color: var(--air); }
     .hero .lead { font-size: 21px; margin: 0 0 24px; color: rgba(255, 255, 255, 0.92); }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0 0 24px; }
-    /* A status label, deliberately not a button: no fill, no pointer, a dot like a status light. */
-    .soon { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(8, 14, 25, 0.45); font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
-    .soon::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--air); }
-    .button { display: inline-flex; align-items: center; padding: 12px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; background: var(--link); color: #fff; }
-    .button:hover, .button:focus-visible { background: var(--link-hover); color: #fff; }
+    /* Download first, the source beside it, as the home page's hero pairs its buttons. */
+    .button { display: inline-flex; align-items: center; padding: 12px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; }
+    .button.primary { background: var(--link); color: #fff; }
+    .button.primary:hover, .button.primary:focus-visible { background: var(--link-hover); color: #fff; }
+    /* Its edge holds 3:1 where the shade thins towards the eagle (0.4, as on the home page, measured 2.9:1 there). */
+    .button.ghost { color: #fff; border: 1px solid rgba(255, 255, 255, 0.55); }
+    .button.ghost:hover, .button.ghost:focus-visible { background: rgba(255, 255, 255, 0.1); color: #fff; }
     .button:focus-visible { outline: 2px solid var(--air); outline-offset: 2px; }
+    /* The release's status and platforms: plain text under the buttons, quieter than the lead. */
+    .hero .status { margin: 0 0 24px; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
     .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
     .facts a { color: var(--air); }
     .facts a:hover, .facts a:focus-visible { color: #fff; }
