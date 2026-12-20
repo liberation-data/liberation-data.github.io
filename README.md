@@ -5,7 +5,7 @@ to `master` and published to the `gh-pages` branch, which GitHub Pages serves at
 
 - `src/pages/index.astro`: the home page, styles included. The hero's graph is drawn by the script at its end.
 - `src/pages/mail/`: Liberation Mail's project page (`/mail/`) and its privacy policy (`/mail/privacy/`), which Google's sign-in
-  asks for. The app's name, its source link and its download (release) link are in `src/lib/mail.ts`; the screenshots,
+  asks for. The app's name, its source link and its downloads (always the latest release) are in `src/lib/mail.ts`; the screenshots,
   from the prototype's made-up mail, and the hero's picture are in `src/assets/mail/`.
 - `src/layouts/Base.astro`: the top bar and the footer.
 - `shared/elements-footer/`: the footer's elements strip, Liberation Data's projects as the four elements of Embabel

@@ -33,6 +33,24 @@ test('the hero offers the build for the visitor\'s system', () => {
     assert.equal(pick('', ''), null);
 });
 
+test('an iPad, which says it is a Mac, gets the list; a Mac with a trackpad still gets the Mac build', () => {
+    const ipad = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15';
+    assert.equal(pickDownload(ipad, 'MacIntel', 5), null);
+    assert.equal(pickDownload(ipad, 'MacIntel', 0)?.id, 'mac-arm64.dmg');
+});
+
+test('Chrome on arm Linux: userAgentData says only "Linux", navigator.platform names the processor', () => {
+    // Chrome's reduced user agent says x86_64 on every Linux; the page passes both platform strings.
+    assert.equal(pickDownload('Mozilla/5.0 (X11; Linux x86_64) Chrome/140', 'Linux Linux aarch64')?.id, 'linux-arm64.AppImage');
+});
+
+test('the page names no version and no Intel Mac, and each download link reads as its visible text', () => {
+    const page = readFileSync(new URL('../src/pages/mail/index.astro', import.meta.url), 'utf8');
+    assert.doesNotMatch(page, /\b0\.\d+\.\d+\b|MAIL_RELEASE\b/);
+    assert.doesNotMatch(page, /Intel Mac|Mac \(Intel|, Intel\)/);
+    assert.match(page, /<a href=\{d\.file\}>\{d\.short\}<\/a>/);
+});
+
 test('without JavaScript the hero\'s Download leads to the full list', () => {
     const page = readFileSync(new URL('../src/pages/mail/index.astro', import.meta.url), 'utf8');
     assert.match(page, /<a class="button primary" href="#download" data-download>Download<\/a>/);

@@ -44,13 +44,16 @@ export const checksumOf = (download: MailDownload): string => `${download.file}.
 
 /**
  * The download for the visitor's system, from what the browser says about it, or null when it can't tell (a phone, say):
- * then the page offers them all alike. A Mac is Apple silicon. Linux gets the AppImage, which runs on any distribution;
- * arm when the browser says so. Windows on arm gets the x64 build, which Windows runs.
+ * then the page offers them all alike. `platform` is every platform string the browser gives (userAgentData's and
+ * navigator.platform), and `touchPoints` its navigator.maxTouchPoints: an iPad says it is a Mac, and a touch screen with
+ * a Mac's name is one. A Mac is Apple silicon. Linux gets the AppImage, which runs on any distribution; arm when the
+ * browser says so. Windows on arm gets the x64 build, which Windows runs.
  */
-export function pickDownload(userAgent: string, platform = ''): MailDownload | null {
+export function pickDownload(userAgent: string, platform = '', touchPoints = 0): MailDownload | null {
     const said = `${platform} ${userAgent}`;
     const find = (id: string): MailDownload | null => MAIL_DOWNLOADS.find((d) => d.id === id) ?? null;
     if (/iPhone|iPad|Android/i.test(userAgent)) return null;
+    if (/Mac/i.test(said) && touchPoints > 1) return null;
     if (/Mac/i.test(said)) return find('mac-arm64.dmg');
     if (/Win/i.test(said)) return find('win-x64.exe');
     if (/Linux|X11|CrOS/i.test(said)) return find(/aarch64|arm64|armv8/i.test(said) ? 'linux-arm64.AppImage' : 'linux-x86_64.AppImage');

@@ -5,7 +5,7 @@
 // its checksum, all of them always the latest release's (src/lib/mail.ts). Without JavaScript the hero's button leads
 // to that section. Keep it a product page: the roadmap lives in the app's repository (MAIL_SOURCE),
 // not here. Every feature named here is in the release, or planned in its repository's issues and marked as later: in
-// 0.1.1 the local models aren't used yet (the app's About says so), so the intelligent features, the Fornax4j card and
+// the current release the local models aren't used yet (the app's About says so), so the intelligent features, the Fornax4j card and
 // voice (Mauna) all say they come in a later release. Gmail sign-in works, with Google's
 // unverified-app warning until its review of the app completes. Screenshots come only from the
 // prototype's made-up mail (src/assets/mail), never a real mailbox, drawn as the Linux desktop app's window (Mail's
@@ -26,7 +26,7 @@ import heroRed from '../../assets/mail/hero-red-ranges.jpg';
 const HERO = { src: heroRed, alt: 'A wedge-tailed eagle soaring over red outback ranges at sunrise' };
 const HERO_IMAGE = { formats: ['avif', 'webp'], widths: [640, 960, 1280, 1920, 2048], sizes: '100vw', loading: 'eager', fetchpriority: 'high' } as const;
 
-// The intelligent features, first: two with a screenshot each, then the rest in a grid. None is in 0.1.1: each section
+// The intelligent features, first: two with a screenshot each, then the rest in a grid. None is in the current release: each section
 // and the grid say they come later.
 const SHOWN = [
     {
@@ -224,7 +224,7 @@ const ELEMENTS = [
                             <ul>
                                 {MAIL_DOWNLOADS.filter((d) => d.system === s.system).map((d) => (
                                     <li>
-                                        <a href={d.file} aria-label={d.label}>{d.short}</a>
+                                        <a href={d.file}>{d.short}</a>
                                         <a class="sum" href={checksumOf(d)} aria-label={`SHA-256 checksum for ${d.label}`}>SHA-256</a>
                                     </li>
                                 ))}
@@ -257,9 +257,9 @@ const ELEMENTS = [
     // JavaScript, it leads to the Download section, which lists every build.
     import { pickDownload } from '../../lib/mail';
     const ua = navigator as Navigator & { userAgentData?: { platform?: string } };
-    // An iPad says it is a Mac: a touch screen with a Mac's name is one.
-    const touchMac = /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
-    const picked = touchMac ? null : pickDownload(navigator.userAgent, ua.userAgentData?.platform ?? navigator.platform);
+    // Both platform strings: userAgentData's says only "Linux", navigator.platform also names the processor.
+    const platform = `${ua.userAgentData?.platform ?? ''} ${navigator.platform}`;
+    const picked = pickDownload(navigator.userAgent, platform, navigator.maxTouchPoints);
     const button = document.querySelector<HTMLAnchorElement>('[data-download]');
     const other = document.querySelector<HTMLElement>('[data-download-other]');
     const said = document.querySelector<HTMLElement>('[data-download-said]');
