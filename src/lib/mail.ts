@@ -20,21 +20,20 @@ export interface MailDownload {
     /** The same under its system's heading, where the system goes without saying. */
     readonly short: string;
     readonly file: string;
-    readonly arm: boolean;
 }
 
 const file = (name: string): string => `${MAIL_SOURCE}/releases/latest/download/${name}`;
 
 // Every build, as the release names them. No Intel Mac: Apple silicon only.
 const BUILDS: readonly Omit<MailDownload, 'file'>[] = [
-    { id: 'mac-arm64.dmg', system: 'mac', label: 'Mac (Apple silicon)', short: 'Apple silicon, .dmg', arm: true },
-    { id: 'win-x64.exe', system: 'windows', label: 'Windows (x64)', short: 'x64, .exe', arm: false },
-    { id: 'linux-x86_64.AppImage', system: 'linux', label: 'Linux AppImage (x86_64)', short: 'AppImage, x86_64', arm: false },
-    { id: 'linux-arm64.AppImage', system: 'linux', label: 'Linux AppImage (arm64)', short: 'AppImage, arm64', arm: true },
-    { id: 'linux-x86_64.rpm', system: 'linux', label: 'Linux .rpm (x86_64)', short: '.rpm for Fedora and RHEL, x86_64', arm: false },
-    { id: 'linux-aarch64.rpm', system: 'linux', label: 'Linux .rpm (aarch64)', short: '.rpm for Fedora and RHEL, aarch64', arm: true },
-    { id: 'linux-amd64.deb', system: 'linux', label: 'Linux .deb (amd64)', short: '.deb for Debian and Ubuntu, amd64', arm: false },
-    { id: 'linux-arm64.deb', system: 'linux', label: 'Linux .deb (arm64)', short: '.deb for Debian and Ubuntu, arm64', arm: true }
+    { id: 'mac-arm64.dmg', system: 'mac', label: 'Mac (Apple silicon)', short: 'Apple silicon, .dmg' },
+    { id: 'win-x64.exe', system: 'windows', label: 'Windows (x64)', short: 'x64, .exe' },
+    { id: 'linux-x86_64.AppImage', system: 'linux', label: 'Linux AppImage (x86_64)', short: 'AppImage, x86_64' },
+    { id: 'linux-arm64.AppImage', system: 'linux', label: 'Linux AppImage (arm64)', short: 'AppImage, arm64' },
+    { id: 'linux-x86_64.rpm', system: 'linux', label: 'Linux .rpm (x86_64)', short: '.rpm for Fedora and RHEL, x86_64' },
+    { id: 'linux-aarch64.rpm', system: 'linux', label: 'Linux .rpm (aarch64)', short: '.rpm for Fedora and RHEL, aarch64' },
+    { id: 'linux-amd64.deb', system: 'linux', label: 'Linux .deb (amd64)', short: '.deb for Debian and Ubuntu, amd64' },
+    { id: 'linux-arm64.deb', system: 'linux', label: 'Linux .deb (arm64)', short: '.deb for Debian and Ubuntu, arm64' }
 ];
 
 export const MAIL_DOWNLOADS: readonly MailDownload[] = BUILDS.map((b) => ({ ...b, file: file(`liberation-mail-${b.id}`) }));

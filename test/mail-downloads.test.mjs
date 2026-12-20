@@ -57,3 +57,14 @@ test('without JavaScript the hero\'s Download leads to the full list', () => {
     assert.match(page, /<section class="download" id="download">/);
     assert.match(page, /<p class="picked" data-download-other hidden>/);
 });
+
+test('Windows on arm gets the x64 build, which Windows runs', () => {
+    assert.equal(pickDownload('Mozilla/5.0 (Windows NT 10.0; ARM64) Edg/140', 'Windows Win32')?.id, 'win-x64.exe');
+});
+
+test('the page says Windows warns as the build is unsigned, and Google warns the app is unverified at Gmail sign-in', () => {
+    const page = readFileSync(new URL('../src/pages/mail/index.astro', import.meta.url), 'utf8');
+    assert.match(page, /system: 'windows', name: 'Windows', note: 'The Windows build isn’t signed yet, so Windows warns/);
+    assert.match(page, /Windows warns the first time you run it`/, 'by the hero\'s button when it picks Windows');
+    assert.equal(page.match(/Google warns that the app is unverified when you sign in\s+with Gmail/g)?.length, 2, 'in the hero and the Download section');
+});
