@@ -1,7 +1,9 @@
 ---
 // Liberation Mail's product page: a desktop mail client built on Liberation Data's four elements, with local storage
-// through Drivine and local models through Fornax4j. 0.1.1 is an early pre-release: the hero offers its download
-// (MAIL_RELEASE) and says it's early. Keep it a product page: the roadmap lives in the app's repository (MAIL_SOURCE),
+// through Drivine and local models through Fornax4j. The latest release is an early one: the hero offers the build for
+// the visitor's system (pickDownload, when the browser says which), and the Download section lists every build with
+// its checksum, all of them always the latest release's (src/lib/mail.ts). Without JavaScript the hero's button leads
+// to that section. Keep it a product page: the roadmap lives in the app's repository (MAIL_SOURCE),
 // not here. Every feature named here is in the release, or planned in its repository's issues and marked as later: in
 // 0.1.1 the local models aren't used yet (the app's About says so), so the intelligent features, the Fornax4j card and
 // voice (Mauna) all say they come in a later release. Gmail sign-in works, with Google's
@@ -11,7 +13,7 @@
 // beside them. The app's name and source link come from src/lib/mail.ts.
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import { MAIL_NAME, MAIL_RELEASE, MAIL_SOURCE } from '../../lib/mail';
+import { MAIL_CHECKSUMS, MAIL_DOWNLOADS, MAIL_NAME, MAIL_RELEASES, MAIL_SOURCE, checksumOf, type MailSystem } from '../../lib/mail';
 import { ICONS } from '../../lib/elements';
 import inbox from '../../assets/mail/inbox-reader.png';
 import answer from '../../assets/mail/answer.png';
@@ -62,6 +64,13 @@ const EVERYDAY = [
     { name: 'Quiet', text: 'Newsletters and notifications go to Quiet, out of your Inbox but a click away. It uses Gmail’s own sorting, so it works with Gmail accounts.' }
 ];
 
+// The Download section: each system's builds, with what to expect when it first runs.
+const SYSTEMS: readonly { system: MailSystem; name: string; note?: string }[] = [
+    { system: 'mac', name: 'Mac' },
+    { system: 'windows', name: 'Windows', note: 'The Windows build isn’t signed yet, so Windows warns the first time you run it.' },
+    { system: 'linux', name: 'Linux', note: 'The AppImage runs on any distribution; the .rpm and .deb install as packages.' }
+];
+
 // The four elements, as the home page's project cards draw them. The local models (Fornax4j) and voice (Mauna) come in a
 // later release, and their cards say so.
 const ELEMENTS = [
@@ -84,12 +93,15 @@ const ELEMENTS = [
                     summaries and AI-assisted writing follow in later releases, on models that run there too.
                 </p>
                 <div class="actions">
-                    <a class="button primary" href={MAIL_RELEASE}>Download</a>
+                    <a class="button primary" href="#download" data-download>Download</a>
                     <a class="button ghost" href={MAIL_SOURCE}>Source on GitHub</a>
                 </div>
+                <p class="picked" data-download-other hidden>
+                    <span data-download-said></span> · <a href="#download">Other systems and checksums</a>
+                </p>
                 <p class="status">
-                    Version 0.1.1 is an early release, for trying out. For Linux (x64, arm64), Mac (Apple silicon, Intel) and
-                    Windows (x64). The Windows build isn’t signed yet, so Windows warns the first time you run it.
+                    An early release, for trying out, for Mac (Apple silicon), Windows and Linux. Until Google finishes
+                    reviewing it, Google warns that the app is unverified when you sign in with Gmail.
                 </p>
                 <ul class="facts">
                     <li>Gmail, Zoho, iCloud or any IMAP server</li>
@@ -196,6 +208,35 @@ const ELEMENTS = [
             </div>
         </section>
 
+        <section class="download" id="download">
+            <div class="wrap">
+                <p class="eyebrow">Download</p>
+                <h2>Get {MAIL_NAME}</h2>
+                <p class="lead">
+                    Each link is the latest release, an early one for trying out (<a href={MAIL_RELEASES}>release notes</a>).
+                    Until Google finishes reviewing {MAIL_NAME}, Google warns that the app is unverified when you sign in
+                    with Gmail.
+                </p>
+                <div class="systems">
+                    {SYSTEMS.map((s) => (
+                        <div class="system">
+                            <h3>{s.name}</h3>
+                            <ul>
+                                {MAIL_DOWNLOADS.filter((d) => d.system === s.system).map((d) => (
+                                    <li>
+                                        <a href={d.file} aria-label={d.label}>{d.short}</a>
+                                        <a class="sum" href={checksumOf(d)} aria-label={`SHA-256 checksum for ${d.label}`}>SHA-256</a>
+                                    </li>
+                                ))}
+                            </ul>
+                            {s.note && <p class="note">{s.note}</p>}
+                        </div>
+                    ))}
+                </div>
+                <p class="sums">Every checksum in one file: <a href={MAIL_CHECKSUMS}>SHA256SUMS</a>.</p>
+            </div>
+        </section>
+
         <section class="privacy">
             <div class="wrap">
                 <p class="eyebrow">Privacy</p>
@@ -210,6 +251,26 @@ const ELEMENTS = [
         </section>
     </main>
 </Base>
+
+<script>
+    // The hero's Download: the build for the visitor's system, when the browser says which. Otherwise, and without
+    // JavaScript, it leads to the Download section, which lists every build.
+    import { pickDownload } from '../../lib/mail';
+    const ua = navigator as Navigator & { userAgentData?: { platform?: string } };
+    // An iPad says it is a Mac: a touch screen with a Mac's name is one.
+    const touchMac = /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+    const picked = touchMac ? null : pickDownload(navigator.userAgent, ua.userAgentData?.platform ?? navigator.platform);
+    const button = document.querySelector<HTMLAnchorElement>('[data-download]');
+    const other = document.querySelector<HTMLElement>('[data-download-other]');
+    const said = document.querySelector<HTMLElement>('[data-download-said]');
+    if (picked && button && other && said) {
+        button.href = picked.file;
+        button.textContent = `Download for ${picked.system === 'mac' ? 'Mac' : picked.system === 'windows' ? 'Windows' : 'Linux'}`;
+        // The Windows build's own warning, by the button that downloads it: the Download section says it for the rest.
+        said.textContent = picked.system === 'windows' ? `${picked.label}, not signed yet: Windows warns the first time you run it` : picked.label;
+        other.hidden = false;
+    }
+</script>
 
 <style>
     /* The hero: an eagle over Australian ranges at sunrise, the text on its left, on a shade like the home page's so it
@@ -233,6 +294,9 @@ const ELEMENTS = [
     .button.ghost:hover, .button.ghost:focus-visible { background: rgba(255, 255, 255, 0.1); color: #fff; }
     .button:focus-visible { outline: 2px solid var(--air); outline-offset: 2px; }
     /* The release's status and platforms: plain text under the buttons, quieter than the lead. */
+    .hero .picked { margin: -8px 0 12px; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
+    .hero .picked a { color: var(--air); }
+    .hero .picked a:hover, .hero .picked a:focus-visible { color: #fff; }
     .hero .status { margin: 0 0 24px; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
     .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
     .facts a { color: var(--air); }
@@ -298,4 +362,12 @@ const ELEMENTS = [
     @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
 
     .privacy .lead { margin: 0; }
+    .download .lead { margin: 0 0 24px; }
+    .download .systems { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 32px; }
+    .download h3 { margin: 0 0 8px; }
+    .download ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .download li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .download .sum { font-size: 14px; }
+    .download .note { margin: 12px 0 0; font-size: 15px; }
+    .download .sums { margin: 24px 0 0; font-size: 15px; }
 </style>
