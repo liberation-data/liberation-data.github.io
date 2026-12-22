@@ -109,3 +109,5 @@ also in that folder, numbered, for any that the paste leaves out.
 ## Tests
 
 `npm test` covers the video block, `npm run posters`, the Medium copy and the Markdown sibling.
+
+The tests get a temp folder of their own for each run. A test that leaves anything in it fails the run, which names what was left. So a test removes what it makes in `after()` or a `finally`.
