@@ -5,7 +5,9 @@
 //
 // Asset names come from Mail's release workflow and electron/updates.cjs: liberation-mail-<system>-<arch>.<format>, each
 // with a <name>.sha256 beside it, and one SHA256SUMS for the lot. They are picked up by name, so a new platform appears
-// here as its asset does. A Mac is Apple silicon: an Intel Mac build in a release is never offered.
+// here as its asset does. A Mac is Apple silicon: an Intel Mac build in a release is never offered, and nor are the Mac
+// .zip files, which are the app's own updater's. An asset GitHub hasn't finished uploading is left out, as the app's
+// updater leaves it out.
 
 const NAME = /^liberation-mail-(mac|win|linux)-([A-Za-z0-9_]+)\.(dmg|exe|rpm|deb|AppImage)$/;
 
@@ -40,7 +42,7 @@ const megabytes = (bytes) => `${Math.round(bytes / 1_000_000)} MB`;
  * file's link when the release has one, in the order the page lists them: Mac, Windows, Linux; x86_64 before arm64.
  */
 export function downloadsOf(assets) {
-    const list = Array.isArray(assets) ? assets.filter((a) => typeof a?.name === 'string' && typeof a.browser_download_url === 'string') : [];
+    const list = uploaded(assets);
     const url = (name) => list.find((a) => a.name === name)?.browser_download_url;
     const downloads = [];
     for (const asset of list) {
@@ -67,8 +69,43 @@ export function downloadsOf(assets) {
 }
 
 /** The SHA256SUMS file's link, when the release has one. */
-export const sumsOf = (assets) =>
-    (Array.isArray(assets) ? assets : []).find((a) => a?.name === 'SHA256SUMS' && typeof a.browser_download_url === 'string')?.browser_download_url;
+export const sumsOf = (assets) => uploaded(assets).find((a) => a.name === 'SHA256SUMS')?.browser_download_url;
+
+/** The assets GitHub serves: named, with a link, and uploaded (an upload in progress, or one that failed, is `open`). */
+const uploaded = (assets) =>
+    Array.isArray(assets)
+        ? assets.filter((a) => typeof a?.name === 'string' && typeof a.browser_download_url === 'string' && (a.state ?? 'uploaded') === 'uploaded')
+        : [];
+
+/**
+ * What the page's script picks from, as the JSON in its `<script type="application/json">`: the version and the
+ * installers, without their names and checksums. Every `<` is escaped, so nothing in it (a tag with `</script>` in it,
+ * say) can end the script it sits in.
+ */
+export const picksJson = (release) =>
+    JSON.stringify({
+        version: release?.version,
+        downloads: (release?.downloads ?? []).map(({ system, arch, format, url, size }) => ({ system, arch, format, url, size }))
+    }).replace(/</g, '\\u003c');
+
+/**
+ * The Download button for a pick: where it goes, what it says, and the line under it (text, and links to the other
+ * formats as `{ href, text }`). With no pick, it is the plain Download to `fallback`, the release's page, and no line:
+ * so a later, better answer from the browser that has no pick puts the button back rather than leaving an earlier one.
+ */
+export function downloadButton(pick, { version, fallback }) {
+    if (!pick) return { href: fallback, text: 'Download', line: null };
+    const { main, also } = pick;
+    const facts = [version && `Version ${version}`, archLabel(main.system, main.arch), FORMAT[main.format].label, main.size].filter(Boolean);
+    // Text and links in turn: the other formats' links, each with who it's for.
+    const line = [facts.join(' · ')];
+    also.forEach((d, i) => {
+        line[line.length - 1] += i === 0 ? '. Or get the ' : i === also.length - 1 ? ' or the ' : ', the ';
+        line.push({ href: d.url, text: FORMAT[d.format].label }, ` (${FORMAT[d.format].for})`);
+    });
+    if (also.length > 0) line[line.length - 1] += '.';
+    return { href: main.url, text: `Download for ${systemLabel(main.system)}`, line };
+}
 
 /**
  * The installer to offer first, from what the browser says about its system, and on Linux the other formats for the same
@@ -78,7 +115,8 @@ export const sumsOf = (assets) =>
  * processor), `architecture` (userAgentData's high-entropy value, "arm" or "x86", where Chromium gives it) and
  * `touchPoints` (navigator.maxTouchPoints: an iPad says it is a Mac, and a touch screen with a Mac's name is one).
  * A Mac gets Apple silicon. Windows on arm gets the x64 build, which it runs, unless an arm64 one is out. Linux gets the
- * .rpm when the browser names Fedora or a relative, the .deb for Ubuntu, Debian or ChromeOS, else the AppImage.
+ * build for its processor, or none (32-bit arm, or arm with no arm64 build out); the .rpm when the browser names Fedora
+ * or a relative, the .deb for Ubuntu, Debian or ChromeOS, else the AppImage.
  */
 export function pickDownload(downloads, said = {}) {
     const { userAgent = '', platform = '', architecture = '', touchPoints = 0 } = said;
@@ -90,6 +128,8 @@ export function pickDownload(downloads, said = {}) {
     else if (/Linux|X11|CrOS/i.test(all)) system = 'linux';
     if (!system) return null;
 
+    // 32-bit arm Linux (armv7l, as on a Raspberry Pi's 32-bit system) runs neither build: no pick, not the x86_64 one.
+    if (system === 'linux' && /armv[67]/i.test(all)) return null;
     const arm = architecture ? /arm/i.test(architecture) : /aarch64|arm64|armv8/i.test(all);
     const ofSystem = downloads.filter((d) => d.system === system);
     const wanted = system === 'mac' ? 'arm64' : arm && ofSystem.some((d) => d.arch === 'arm64') ? 'arm64' : 'x86_64';

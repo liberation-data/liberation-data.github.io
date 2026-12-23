@@ -7,8 +7,8 @@ export const MAIL_NAME = 'Liberation Mail';
 // Where the app's source lives, linked from the /mail/ page and the home page.
 export const MAIL_SOURCE = 'https://github.com/liberation-data/mail';
 
-// The latest release's page on GitHub: the /mail/ page's Download button when the build couldn't read the release, and
-// without JavaScript.
+// The latest release's page on GitHub: the /mail/ page's Download button when the build couldn't read the release. (When
+// it could, the button leads to that release's own page until the page's script picks an installer.)
 export const MAIL_RELEASES = `${MAIL_SOURCE}/releases/latest`;
 
 const MAIL_REPO = 'liberation-data/mail';
@@ -40,6 +40,7 @@ async function fetchMailRelease(): Promise<MailRelease | undefined> {
     // `releases/latest` is GitHub's newest published release that is neither a draft nor a pre-release.
     const response = await fetch(`https://api.github.com/repos/${MAIL_REPO}/releases/latest`, { headers, signal: AbortSignal.timeout(10_000) });
     if (!response.ok) {
+        console.warn(`Liberation Mail's latest release: GitHub answered ${response.status}, so /mail/ links the releases page.`);
         return undefined;
     }
     const release = await response.json();
@@ -57,9 +58,13 @@ let release: Promise<MailRelease | undefined> | undefined;
 /**
  * Mail's latest release and its installers, read from GitHub once per build (with GITHUB_TOKEN if it's set, given up
  * after 10 s): the daily build keeps it fresh, and a visitor's browser never calls GitHub. If the build can't reach
- * GitHub, or the release has no installers, there is none, and the page's Download button leads to the releases page.
+ * GitHub, or the release has no installers, there is none, and the page's Download button leads to the releases page;
+ * the build's log says why, when it couldn't read the release.
  */
 export function mailRelease(): Promise<MailRelease | undefined> {
-    release ??= fetchMailRelease().catch(() => undefined);
+    release ??= fetchMailRelease().catch((error) => {
+        console.warn(`Liberation Mail's latest release: ${error?.message ?? error}, so /mail/ links the releases page.`);
+        return undefined;
+    });
     return release;
 }

@@ -1,6 +1,6 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { downloadsOf, pickDownload, sumsOf } from '../src/lib/mail-downloads.mjs';
+import { downloadButton, downloadsOf, pickDownload, picksJson, sumsOf } from '../src/lib/mail-downloads.mjs';
 
 // The /mail/ page's downloads: which of a release's assets are offered, the one picked for a visitor, and the build's
 // fallback when GitHub can't be read. The assets are Liberation Mail 0.1.1's, which still carries an Intel Mac build.
@@ -108,4 +108,83 @@ test('the build goes on without the release when GitHub is unreachable, refuses,
     assert.equal(await releaseWith(answer(200, { ...RELEASE, assets: [] })), undefined);
     assert.equal(await releaseWith(answer(200, { ...RELEASE, assets: [asset('SHA256SUMS')] })), undefined);
     assert.equal(await releaseWith(answer(200, { assets: ASSETS })), undefined);
+});
+
+test('Linux on 32-bit arm gets no pick, rather than the x86_64 build', () => {
+    const pi = 'Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+    assert.equal(pickDownload(DOWNLOADS, { userAgent: pi, platform: 'Linux armv7l' }), null);
+    // Chromium on a 64-bit arm board gets arm64 from the platform alone, before it is asked.
+    assert.equal(pickDownload(DOWNLOADS, { userAgent: UA.linux, platform: 'Linux aarch64' }).main.name, 'liberation-mail-linux-arm64.AppImage');
+});
+
+test('Windows on arm gets the arm64 build once one is out', () => {
+    const withArm = downloadsOf([...ASSETS, asset('liberation-mail-win-arm64.exe')]);
+    assert.equal(pickDownload(withArm, { userAgent: UA.windows, platform: 'Win32', architecture: 'arm' }).main.name, 'liberation-mail-win-arm64.exe');
+    assert.equal(pickDownload(withArm, { userAgent: UA.windows, platform: 'Win32', architecture: 'x86' }).main.name, 'liberation-mail-win-x64.exe');
+});
+
+test('an asset GitHub has not finished uploading is not offered', () => {
+    const list = downloadsOf([
+        { ...asset('liberation-mail-mac-arm64.dmg'), state: 'open' },
+        { ...asset('liberation-mail-win-x64.exe'), state: 'uploaded' },
+        { ...asset('liberation-mail-win-x64.exe.sha256'), state: 'open' },
+        { ...asset('SHA256SUMS'), state: 'open' }
+    ]);
+    assert.deepEqual(names(list), ['liberation-mail-win-x64.exe']);
+    assert.equal(list[0].sum, undefined);
+    assert.equal(sumsOf([{ ...asset('SHA256SUMS'), state: 'open' }]), undefined);
+});
+
+test('a release without checksum files still offers its installers, without checksums', () => {
+    const bare = NAMES.map(asset);
+    const list = downloadsOf(bare);
+    assert.equal(list.length, DOWNLOADS.length);
+    assert.ok(list.every((d) => d.sum === undefined));
+    assert.equal(sumsOf(bare), undefined);
+});
+
+test('the picks the page embeds cannot end their script, whatever the release is called', () => {
+    const version = '1.0</script><script>alert(1)</script><!--';
+    const json = picksJson({ version, downloads: DOWNLOADS });
+    assert.ok(!json.includes('<'), json);
+    const back = JSON.parse(json);
+    assert.equal(back.version, version);
+    assert.deepEqual(back.downloads.map((d) => d.url), DOWNLOADS.map((d) => d.url));
+    assert.ok(back.downloads.every((d) => !('sum' in d) && !('name' in d)));
+    assert.deepEqual(JSON.parse(picksJson(undefined)), { downloads: [] });
+});
+
+test('the Download button names the pick, and goes back to the release page when a later answer has none', () => {
+    const fallback = 'https://example.test/releases/tag/v0.1.1';
+    const fedora = downloadButton(pickDownload(DOWNLOADS, { userAgent: UA.fedora, platform: 'Linux x86_64' }), { version: '0.1.1', fallback });
+    assert.equal(fedora.href, 'https://example.test/liberation-mail-linux-x86_64.rpm');
+    assert.equal(fedora.text, 'Download for Linux');
+    assert.deepEqual(fedora.line, [
+        'Version 0.1.1 · x86_64 · .rpm · 198 MB. Or get the ',
+        { href: 'https://example.test/liberation-mail-linux-amd64.deb', text: '.deb' }, ' (Ubuntu, Debian) or the ',
+        { href: 'https://example.test/liberation-mail-linux-x86_64.AppImage', text: 'AppImage' }, ' (any distribution).'
+    ]);
+    assert.deepEqual(downloadButton(pickDownload(DOWNLOADS, { userAgent: UA.mac, platform: 'MacIntel' }), { version: '0.1.1', fallback }).line,
+        ['Version 0.1.1 · Apple silicon · .dmg · 198 MB']);
+    // Chromium on arm Linux says x86_64 at first; asked, it says arm, and with no arm64 build out the button must not keep
+    // the x86_64 one.
+    const x86Only = DOWNLOADS.filter((d) => d.arch !== 'arm64');
+    const said = { userAgent: UA.linux, platform: 'Linux x86_64' };
+    assert.equal(downloadButton(pickDownload(x86Only, said), { fallback }).text, 'Download for Linux');
+    assert.deepEqual(downloadButton(pickDownload(x86Only, { ...said, architecture: 'arm' }), { fallback }), { href: fallback, text: 'Download', line: null });
+});
+
+test('a build that can\'t read the release says why in its log', async () => {
+    const warn = console.warn;
+    const said = [];
+    console.warn = (...args) => said.push(args.join(' '));
+    try {
+        assert.equal(await releaseWith(answer(403, { message: 'API rate limit exceeded' })), undefined);
+        assert.equal(await releaseWith(async () => { throw new TypeError('fetch failed'); }), undefined);
+    } finally {
+        console.warn = warn;
+    }
+    assert.equal(said.length, 2);
+    assert.match(said[0], /403/);
+    assert.match(said[1], /fetch failed/);
 });
