@@ -159,7 +159,8 @@ export function pickDownload(downloads, said = {}) {
 // On Linux it is a command to paste into a terminal, one for each package format, with the packages themselves as files
 // under it; a release with no .rpm or .deb has no command, and its AppImage is the button. Linux's processors are a
 // switch (x86_64 | arm64) inside its part. The page shows all three parts, and without JavaScript every processor and
-// command too; its script turns the switch and the commands into tabs (startTabs), marks the visitor's part
+// command too, each under its own label, with no tabs or Copy drawn; its script turns the switch and the commands into
+// tabs (startTabs), marks the visitor's part
 // (markPage), and on Linux starts the switch on their processor (linuxStart) and the commands on their distribution.
 
 /**
@@ -238,11 +239,16 @@ export function optionsOf(downloads, { version, fallback }) {
 /**
  * The section's three parts, Linux, Mac and Windows, always all three and in that order: each its `system`, its `name`
  * and its `options` (optionsOf's). A system the release has no installer for has no options, and the page links the
- * release's page there instead.
+ * release's page there instead. Linux names its processor in the card's head: `archs` is true when it has two, for the
+ * switch between them, and `arch` is the one's name when it has only one, shown as plain text where the switch would be.
  */
 export function partsOf(downloads, { version, fallback }) {
     const options = optionsOf(downloads, { version, fallback });
-    return SYSTEM_ORDER.map((system) => ({ system, name: systemLabel(system), options: options.filter((o) => o.system === system) }));
+    return SYSTEM_ORDER.map((system) => {
+        const own = options.filter((o) => o.system === system);
+        const linux = system === 'linux';
+        return { system, name: systemLabel(system), options: own, archs: linux && own.length > 1, arch: linux && own.length === 1 ? own[0].label : undefined };
+    });
 }
 
 /**
@@ -270,13 +276,17 @@ export function chooseTab(tab, doc) {
 
 /**
  * Starts every tab list in `doc` on its selected tab, hiding the other panels. The page renders every panel shown, so
- * without JavaScript every processor's commands and files can still be read.
+ * without JavaScript every processor's commands and files can still be read. With it, the page's head marks `<html>`
+ * with the class `js` before the first paint, and its CSS hides the panels that don't start selected (`data-tab-off`)
+ * until this has run, so nothing shows and then folds away; once the panels carry their own `hidden`, it adds
+ * `tabs-on`, which ends that rule, and the tabs alone decide.
  */
 export function startTabs(doc) {
     for (const list of doc.querySelectorAll('[role="tablist"]')) {
         const tab = list.querySelector('[role="tab"][aria-selected="true"]');
         if (tab) chooseTab(tab, doc);
     }
+    doc.documentElement.classList.add('tabs-on');
 }
 
 /**

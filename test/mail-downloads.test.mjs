@@ -447,17 +447,25 @@ const fakeTabs = (keys, selected = 0) => {
     list.querySelector = () => list.tabs.find((t) => t.attrs['aria-selected'] === 'true') ?? null;
     return { list, panels };
 };
-const fakeDoc = (...groups) => ({
-    getElementById: (id) => groups.map((g) => g.panels[id]).find(Boolean) ?? null,
-    querySelectorAll: () => groups.map((g) => g.list)
-});
+const fakeDoc = (...groups) => {
+    const classes = new Set(['js']);
+    return {
+        classes,
+        documentElement: { classList: { add: (c) => classes.add(c) } },
+        getElementById: (id) => groups.map((g) => g.panels[id]).find(Boolean) ?? null,
+        querySelectorAll: () => groups.map((g) => g.list)
+    };
+};
 const state = ({ list, panels }) => list.tabs.map((t) => [t.key, t.attrs['aria-selected'], t.tabIndex, panels[t.attrs['aria-controls']].hidden]);
 
 test('a tab is chosen alone: aria-selected, the one tab in the Tab order, and the only panel shown', () => {
     const archs = fakeTabs(['linux-x86_64', 'linux-arm64']);
     const distros = fakeTabs(['rpm', 'deb']);
     const doc = fakeDoc(archs, distros);
+    assert.equal(doc.classes.has('tabs-on'), false);
     startTabs(doc);
+    // Once the panels carry their own hidden, the first paint's rule (data-tab-off) is ended.
+    assert.deepEqual([...doc.classes], ['js', 'tabs-on']);
     assert.deepEqual(state(archs), [['linux-x86_64', 'true', 0, false], ['linux-arm64', 'false', -1, true]]);
     assert.deepEqual(state(distros), [['rpm', 'true', 0, false], ['deb', 'false', -1, true]]);
     // Both lists are switched the same way, and one doesn't touch the other's.
@@ -484,4 +492,41 @@ test('Copy clicked twice says "Copied" twice: the live region changes each time,
     announce(region, 'Copied');
     assert.equal(region.textContent, first);
     assert.match(SCRIPT, /announce\(copied, ok \? 'Copied'/);
+});
+
+test('a release with one Linux processor names it where the switch would be; with two, the switch, and Mac and Windows neither', () => {
+    for (const [arch, label] of [['x86_64', 'x86_64'], ['arm64', 'arm64']]) {
+        const one = partsOf(REAL_DOWNLOADS.filter((d) => d.system !== 'linux' || d.arch === arch), { version: '0.1.1', fallback });
+        assert.deepEqual(one.map((p) => [p.system, p.archs, p.arch]), [['linux', false, label], ['mac', false, undefined], ['win', false, undefined]]);
+    }
+    const both = partsOf(REAL_DOWNLOADS, { version: '0.1.1', fallback });
+    assert.deepEqual(both.map((p) => [p.system, p.archs, p.arch]), [['linux', true, undefined], ['mac', false, undefined], ['win', false, undefined]]);
+    assert.deepEqual(partsOf([], { fallback }).map((p) => [p.archs, p.arch]), [[false, undefined], [false, undefined], [false, undefined]]);
+    // The page shows the one's name in the card's head, before the switch's place, and the switch only for two.
+    const head = SECTION.slice(SECTION.indexOf('<div class="part-head">'), SECTION.indexOf('{part.options.length === 0'));
+    assert.match(head, /\{part\.arch && <span class="arch">\{part\.arch\}<\/span>\}\s*\{archs && \(\s*<div class="archs" role="tablist"/);
+    assert.match(SECTION, /const \{ archs \} = part;/);
+});
+
+test('without JavaScript each panel has its own label and no tabs or Copy are drawn; with it, nothing shows and then folds', () => {
+    const STYLE = PAGE.slice(PAGE.indexOf('<style>'));
+    // The class is set in the head, inline, before the first paint; the page's own script is a module, run after it.
+    assert.match(PAGE, /<script is:inline slot="head">document\.documentElement\.classList\.add\('js'\);<\/script>/);
+    assert.ok(PAGE.indexOf('slot="head"') < PAGE.indexOf('<header class="hero">'));
+    // Each processor's panel is headed by its name, and each command by its distribution, for the no-JS page.
+    assert.match(SECTION, /\{archs && <h4 class="nojs">\{o\.label\}<\/h4>\}/);
+    assert.match(SECTION, /<p class="nojs code-label">For \{c\.distro\}<\/p>\s*<pre role="tabpanel"/);
+    // Without JS the tab bars (the processor switch, and the bar with the distributions and Copy) aren't drawn; with
+    // it the labels go, and the panels that don't start selected are hidden until the script starts the tabs.
+    assert.match(STYLE, /:global\(html:not\(\.js\)\) \.archs, :global\(html:not\(\.js\)\) \.code-bar \{ display: none; \}/);
+    assert.match(STYLE, /:global\(html\.js\) \.nojs, :global\(html\.js:not\(\.tabs-on\)\) \[data-tab-off\] \{ display: none; \}/);
+    // Copy and the distributions are inside the bar, so both go with it.
+    const bar = SECTION.slice(SECTION.indexOf('<div class="code-bar">'), SECTION.indexOf('{o.commands.map((c, n) => (', SECTION.indexOf('class="copy"')));
+    assert.match(bar, /role="tablist" aria-label="Distribution"/);
+    assert.match(bar, /class="copy" data-copy/);
+    // Only the panels after each list's first start off: the first is the one its tab starts selected.
+    assert.match(SECTION, /data-tab-off=\{archs && i > 0 \? '' : undefined\}/);
+    assert.match(SECTION, /aria-selected=\{i === 0 \? 'true' : 'false'\}/);
+    assert.match(SECTION, /<pre role="tabpanel"[^>]*data-tab-off=\{n > 0 \? '' : undefined\}/);
+    assert.match(SECTION, /aria-selected=\{n === 0 \? 'true' : 'false'\}/);
 });

@@ -92,6 +92,9 @@ const ELEMENTS = [
 ---
 
 <Base title={`${MAIL_NAME}, a desktop mail client: Liberation Data`} description={`${MAIL_NAME} is a desktop mail client that keeps your mail on your own computer, for Linux, Mac and Windows. Open source. An early release is out to try; intelligent search, summaries and AI-assisted writing, on local models, follow in later releases.`} dark>
+    {/* Before the first paint, so the Download section is drawn for JavaScript from the start: its tabs and Copy shown,
+        the panels that don't start selected hidden, and the labels that stand in for the tabs without it gone. */}
+    <script is:inline slot="head">document.documentElement.classList.add('js');</script>
     <header class="hero">
         <Picture class="backdrop" src={HERO.src} alt={HERO.alt} {...HERO_IMAGE} />
         <div class="wrap">
@@ -228,14 +231,18 @@ const ELEMENTS = [
                     <div class="parts">
                         {PARTS.map((part) => {
                             // Linux's processors are a switch when there are two: the first (x86_64) is on until the
-                            // script starts it on the visitor's. Every panel is rendered shown, so without JavaScript
-                            // every command and file can be read; the script hides the others (startTabs).
-                            const archs = part.system === 'linux' && part.options.length > 1;
+                            // script starts it on the visitor's; with one, its name is plain text there. Every panel is
+                            // rendered shown, so without JavaScript every command and file can be read, each under its
+                            // own label (.nojs), with no tabs or Copy drawn. With it, the panels that don't start
+                            // selected (data-tab-off) are hidden from the first paint, and the script hides them for
+                            // good (startTabs).
+                            const { archs } = part;
                             return (
                                 <div class:list={['part', part.system]} data-part={part.system} role="group" aria-labelledby={`part-${part.system}`}>
                                     <div class="part-head">
                                         <h3 id={`part-${part.system}`}>{part.name}</h3>
                                         <span class="mine" data-mine hidden>This computer</span>
+                                        {part.arch && <span class="arch">{part.arch}</span>}
                                         {archs && (
                                             <div class="archs" role="tablist" aria-label="Processor">
                                                 {part.options.map((o, i) => (
@@ -250,8 +257,9 @@ const ELEMENTS = [
                                     {part.system === 'linux' && part.options.some((o) => o.commands.length > 0) && (
                                         <p class="info">To install it, paste a command into a terminal.</p>
                                     )}
-                                    {part.options.map((o) => (
-                                        <div class="option" data-option={o.key} id={`option-${o.key}`} role={archs ? 'tabpanel' : undefined} aria-labelledby={archs ? `arch-${o.key}` : undefined}>
+                                    {part.options.map((o, i) => (
+                                        <div class="option" data-option={o.key} id={`option-${o.key}`} role={archs ? 'tabpanel' : undefined} aria-labelledby={archs ? `arch-${o.key}` : undefined} data-tab-off={archs && i > 0 ? '' : undefined}>
+                                            {archs && <h4 class="nojs">{o.label}</h4>}
                                             {o.button && (
                                                 <Fragment>
                                                     <a class="button primary" href={o.button.href}>{o.button.text}</a>
@@ -272,7 +280,10 @@ const ELEMENTS = [
                                                             </button>
                                                         </div>
                                                         {o.commands.map((c, n) => (
-                                                            <pre role="tabpanel" id={`cmd-${o.key}-${c.format}`} aria-labelledby={`tab-${o.key}-${c.format}`} tabindex="0"><code>{c.command}</code></pre>
+                                                            <Fragment>
+                                                                <p class="nojs code-label">For {c.distro}</p>
+                                                                <pre role="tabpanel" id={`cmd-${o.key}-${c.format}`} aria-labelledby={`tab-${o.key}-${c.format}`} tabindex="0" data-tab-off={n > 0 ? '' : undefined}><code>{c.command}</code></pre>
+                                                            </Fragment>
                                                         ))}
                                                     </div>
                                                     <p class="say">Or download a file:</p>
@@ -506,6 +517,8 @@ const ELEMENTS = [
     .part-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; min-height: 44px; margin: 0 0 12px; }
     .part h3 { margin: 0; font-size: 24px; }
     .mine { font-size: 13px; font-weight: 700; color: var(--link); }
+    /* A release with one Linux processor names it where the switch would be. */
+    .arch { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--muted); }
     .part .info { margin: 0 0 16px; font-size: 15px; color: var(--muted); }
     .part > .info:last-child, .option > .info:last-child { margin-bottom: 0; }
     .option { width: 100%; min-width: 0; }
@@ -540,6 +553,18 @@ const ELEMENTS = [
     .code pre { margin: 0; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }
     .code pre:focus-visible { outline: 2px solid var(--air); outline-offset: -2px; }
     .code pre code { color: inherit; }
+    /* Without JavaScript the tabs and Copy would do nothing, so they aren't drawn: every panel shows, each under its own
+       label, the processor's above its commands and files and the distribution's above its command. With it (the class
+       js, set in the head before the first paint), the labels go, and the panels that don't start selected are hidden
+       until the script has started the tabs (tabs-on). */
+    .nojs { margin: 0; }
+    h4.nojs { margin: 0 0 12px; font-size: 18px; }
+    .code-label { padding: 12px 16px 0; font-size: 14px; font-weight: 700; color: #b8c6d6; }
+    .code-label + pre { padding-top: 4px; }
+    .code pre + .code-label { border-top: 1px solid rgba(255, 255, 255, 0.16); }
+    :global(html:not(.js)) .archs, :global(html:not(.js)) .code-bar { display: none; }
+    :global(html:not(.js)) .option + .option { margin-top: 32px; }
+    :global(html.js) .nojs, :global(html.js:not(.tabs-on)) [data-tab-off] { display: none; }
     /* Said out loud, not shown: Copy's own name says it too. */
     .copied { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .release { margin: 0 0 24px; font-size: 15px; color: var(--muted); }
