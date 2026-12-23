@@ -172,11 +172,13 @@ const DISTRO = { rpm: 'Fedora, RHEL', deb: 'Debian, Ubuntu' };
 
 /**
  * The command that installs a Linux package from the release: dnf installs straight from the URL; apt needs the file
- * local first, so curl saves it under its own name. Undefined for a format with no package manager (the AppImage).
+ * local first, so curl saves it under its own name (the name in the URL, not the one GitHub redirects to). With -f, an
+ * error from the server stops the command, rather than saving its page as the .deb for apt to fail on. Undefined for a
+ * format with no package manager (the AppImage).
  */
 export function linuxCommand(d) {
     if (d.format === 'rpm') return `sudo dnf install ${d.url}`;
-    if (d.format === 'deb') return `curl -LO ${d.url} && sudo apt install ./${d.url.split('/').pop()}`;
+    if (d.format === 'deb') return `curl -fLO ${d.url} && sudo apt install ./${d.url.split('/').pop()}`;
     return undefined;
 }
 
@@ -225,4 +227,41 @@ function packagesLine(list) {
         else parts.push(part);
         return parts;
     }, []);
+}
+
+/**
+ * Where an arrow, Home or End key moves in a tab list of `count` tabs, from the tab at `at`, wrapping at either end; or
+ * undefined for any other key, which the tab list leaves alone.
+ */
+export function tabStep(key, at, count) {
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: count - 1 }[key];
+    return to === undefined ? undefined : (to + count) % count;
+}
+
+/**
+ * Copies `text`, and says whether it did. The clipboard first; outside a secure context, or with its permission denied,
+ * the older copy from a hidden text area, after which the focus goes back where it was (Copy), not to the page's start.
+ * `clipboard` is navigator.clipboard, which may be undefined; `doc` is the document.
+ */
+export async function copyText(text, { clipboard, doc }) {
+    try {
+        await clipboard.writeText(text);
+        return true;
+    } catch {
+        const was = doc.activeElement;
+        const area = doc.createElement('textarea');
+        area.value = text;
+        area.readOnly = true;
+        area.style.cssText = 'position: fixed; top: 0; opacity: 0;';
+        doc.body.append(area);
+        area.select();
+        try {
+            return doc.execCommand('copy');
+        } catch {
+            return false;
+        } finally {
+            area.remove();
+            was?.focus?.({ preventScroll: true });
+        }
+    }
 }

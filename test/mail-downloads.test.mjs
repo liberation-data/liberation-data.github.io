@@ -1,6 +1,6 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { downloadButton, downloadsOf, linuxCommand, optionKey, optionsOf, pickDownload, picksJson, platformsLine, sumsOf } from '../src/lib/mail-downloads.mjs';
+import { copyText, downloadButton, downloadsOf, linuxCommand, optionKey, optionsOf, pickDownload, picksJson, platformsLine, sumsOf, tabStep } from '../src/lib/mail-downloads.mjs';
 
 // The /mail/ page's downloads: which of a release's assets are offered, the one picked for a visitor, and the build's
 // fallback when GitHub can't be read. The assets are Liberation Mail 0.1.1's, names and sizes, which still carries an
@@ -223,7 +223,7 @@ const fallback = 'https://github.com/liberation-data/mail/releases/tag/v0.1.1';
 test('Linux installs with one command per package, from the release\'s own address', () => {
     const [rpm, deb, appImage] = REAL_DOWNLOADS.filter((d) => d.system === 'linux' && d.arch === 'x86_64');
     assert.equal(linuxCommand(rpm), `sudo dnf install ${REAL}/liberation-mail-linux-x86_64.rpm`);
-    assert.equal(linuxCommand(deb), `curl -LO ${REAL}/liberation-mail-linux-amd64.deb && sudo apt install ./liberation-mail-linux-amd64.deb`);
+    assert.equal(linuxCommand(deb), `curl -fLO ${REAL}/liberation-mail-linux-amd64.deb && sudo apt install ./liberation-mail-linux-amd64.deb`);
     assert.equal(linuxCommand(appImage), undefined);
 });
 
@@ -237,7 +237,7 @@ test('the Download section has a button for Mac and Windows, and commands with t
     assert.equal(linux.button, undefined);
     assert.deepEqual(linux.commands, [
         { format: 'rpm', distro: 'Fedora, RHEL', command: `sudo dnf install ${REAL}/liberation-mail-linux-x86_64.rpm` },
-        { format: 'deb', distro: 'Debian, Ubuntu', command: `curl -LO ${REAL}/liberation-mail-linux-amd64.deb && sudo apt install ./liberation-mail-linux-amd64.deb` }
+        { format: 'deb', distro: 'Debian, Ubuntu', command: `curl -fLO ${REAL}/liberation-mail-linux-amd64.deb && sudo apt install ./liberation-mail-linux-amd64.deb` }
     ]);
     assert.deepEqual(linux.packages, [
         'Or download the ', { href: `${REAL}/liberation-mail-linux-x86_64.rpm`, text: '.rpm' },
@@ -247,7 +247,7 @@ test('the Download section has a button for Mac and Windows, and commands with t
     ]);
     assert.deepEqual(arm.commands.map((c) => c.command), [
         `sudo dnf install ${REAL}/liberation-mail-linux-aarch64.rpm`,
-        `curl -LO ${REAL}/liberation-mail-linux-arm64.deb && sudo apt install ./liberation-mail-linux-arm64.deb`
+        `curl -fLO ${REAL}/liberation-mail-linux-arm64.deb && sudo apt install ./liberation-mail-linux-arm64.deb`
     ]);
 });
 
@@ -276,4 +276,67 @@ test('a release with no Linux package has no command: its AppImage is the button
     assert.deepEqual(optionsOf(noLinux, { version: '0.1.1', fallback }).map((o) => o.key), ['mac-arm64', 'win-x86_64']);
     assert.equal(optionKey(pickDownload(noLinux, { userAgent: UA.fedora, platform: 'Linux x86_64' })), null);
     assert.deepEqual(optionsOf([], { fallback }), []);
+});
+
+test('a deb\'s command stops when the download fails, and saves the file under the name apt is given', () => {
+    const deb = REAL_DOWNLOADS.find((d) => d.format === 'deb');
+    // curl -O names the file from the URL it was given, not the address GitHub redirects to; without -f, a 404's page
+    // would be saved as the .deb and the && would go on to apt.
+    const [curl, apt] = linuxCommand(deb).split(' && ');
+    assert.match(curl, /^curl -fLO /);
+    assert.equal(apt, `sudo apt install ./${new URL(deb.url).pathname.split('/').pop()}`);
+});
+
+test('the arrows, Home and End move along the tabs, wrapping at either end, and other keys are left alone', () => {
+    assert.equal(tabStep('ArrowRight', 0, 2), 1);
+    assert.equal(tabStep('ArrowRight', 1, 2), 0);
+    assert.equal(tabStep('ArrowLeft', 0, 2), 1);
+    assert.equal(tabStep('Home', 1, 3), 0);
+    assert.equal(tabStep('End', 0, 3), 2);
+    assert.equal(tabStep('ArrowRight', 0, 1), 0);
+    assert.equal(tabStep('Tab', 0, 2), undefined);
+    assert.equal(tabStep('Enter', 0, 2), undefined);
+});
+
+// A document just big enough for copyText's fallback: one focused button, and a text area it adds and takes away.
+const fakeDocument = ({ copies }) => {
+    const doc = { copied: undefined, body: { children: [], append: (el) => doc.body.children.push(el) } };
+    const copy = { focus: () => { doc.activeElement = copy; } };
+    doc.copy = copy;
+    doc.activeElement = copy;
+    doc.createElement = () => {
+        const area = { style: {}, select: () => { doc.activeElement = area; }, remove: () => { doc.body.children = doc.body.children.filter((c) => c !== area); } };
+        return area;
+    };
+    doc.execCommand = (command) => {
+        if (copies === 'throws') throw new Error('not allowed');
+        if (copies) doc.copied = doc.activeElement.value;
+        return copies && command === 'copy';
+    };
+    return doc;
+};
+
+test('Copy uses the clipboard when it may, and the older copy when it may not, with the focus back on Copy', async () => {
+    const written = [];
+    const allowed = fakeDocument({ copies: true });
+    assert.equal(await copyText('sudo dnf install x', { clipboard: { writeText: async (t) => { written.push(t); } }, doc: allowed }), true);
+    assert.deepEqual(written, ['sudo dnf install x']);
+    assert.equal(allowed.copied, undefined);
+
+    // Permission denied, then no clipboard at all (outside a secure context): the hidden text area copies.
+    for (const clipboard of [{ writeText: async () => { throw new Error('NotAllowedError'); } }, undefined]) {
+        const doc = fakeDocument({ copies: true });
+        assert.equal(await copyText('sudo dnf install x', { clipboard, doc }), true);
+        assert.equal(doc.copied, 'sudo dnf install x');
+        assert.deepEqual(doc.body.children, []);
+        assert.equal(doc.activeElement, doc.copy);
+    }
+
+    // Neither copies: false, so the page says to select the command, and the focus is still on Copy.
+    for (const copies of [false, 'throws']) {
+        const doc = fakeDocument({ copies });
+        assert.equal(await copyText('x', { clipboard: undefined, doc }), false);
+        assert.deepEqual(doc.body.children, []);
+        assert.equal(doc.activeElement, doc.copy);
+    }
 });

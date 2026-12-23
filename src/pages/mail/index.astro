@@ -6,16 +6,15 @@
 // shows the visitor's. On a Mac or Windows that is its Download button; on Linux, the command that installs the package
 // for the visitor's distribution, with the packages as downloads under it. Every installer sits under Other downloads,
 // each with its checksum. Without JavaScript, or when the browser doesn't say its system, the section's button leads to
-// the release's page; a build that can't read the release links the releases page and leaves Other downloads out.
-// Keep it a product page: the roadmap
-// lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in the release, or planned in its
-// repository's issues and marked as later: in 0.1.1 the local models aren't used yet (the app's About says so), so the
-// intelligent features, the Fornax4j card and voice (Mauna) all say they come in a later release. Gmail sign-in works,
-// with Google's unverified-app warning until its review of the app completes; the Download section says how to get past it, without
-// quoting the warning's words for the app, which Google's review may change. Screenshots come only from the prototype's
-// made-up mail (src/assets/mail), never a real mailbox, drawn as the Linux desktop app's window (Mail's
-// scripts/site-shots.mjs); captions say what each shows. The hero's picture sits beside them. The app's name and source
-// link come from src/lib/mail.ts.
+// the release's page; a build that can't read the release links the releases page and leaves Other downloads out. Keep
+// it a product page: the roadmap lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in
+// the release, or planned in its repository's issues and marked as later: in 0.1.1 the local models aren't used yet
+// (the app's About says so), so the intelligent features, the Fornax4j card and voice (Mauna) all say they come in a
+// later release. Gmail sign-in works, with Google's unverified-app warning until its review of the app completes; the
+// Download section says how to get past it, without quoting the warning's words for the app, which Google's review may
+// change. Screenshots come only from the prototype's made-up mail (src/assets/mail), never a real mailbox, drawn as the
+// Linux desktop app's window (Mail's scripts/site-shots.mjs); captions say what each shows. The hero's picture sits
+// beside them. The app's name and source link come from src/lib/mail.ts.
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { MAIL_NAME, MAIL_RELEASES, MAIL_SOURCE, mailRelease } from '../../lib/mail';
@@ -307,7 +306,7 @@ const ELEMENTS = [
 <script>
     // The Download section: the visitor's option, when the browser says which system it is, on Linux starting on the
     // command for their distribution. Otherwise, and without JavaScript, the button to the release's page stays.
-    import { optionKey, pickDownload } from '../../lib/mail-downloads.mjs';
+    import { copyText, optionKey, pickDownload, tabStep } from '../../lib/mail-downloads.mjs';
 
     const data = document.getElementById('mail-picks');
     const options = [...document.querySelectorAll<HTMLElement>('[data-option]')];
@@ -333,10 +332,10 @@ const ELEMENTS = [
         });
         list.addEventListener('keydown', (event) => {
             const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
-            const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[event.key];
-            if (at < 0 || to === undefined) return;
+            const to = at < 0 ? undefined : tabStep(event.key, at, tabs.length);
+            if (to === undefined) return;
             event.preventDefault();
-            const tab = tabs[(to + tabs.length) % tabs.length];
+            const tab = tabs[to];
             choose(tab);
             tab.focus();
         });
@@ -344,32 +343,11 @@ const ELEMENTS = [
 
     // Copy copies the command shown, and says so for a moment, out loud too.
     const copied = document.querySelector<HTMLElement>('[data-copied]');
-    const copy = async (text: string) => {
-        try {
-            await navigator.clipboard.writeText(text);
-            return true;
-        } catch {
-            // Outside a secure context, or with the permission denied, the older command still copies.
-            const area = document.createElement('textarea');
-            area.value = text;
-            area.readOnly = true;
-            area.style.cssText = 'position: fixed; top: 0; opacity: 0;';
-            document.body.append(area);
-            area.select();
-            try {
-                return document.execCommand('copy');
-            } catch {
-                return false;
-            } finally {
-                area.remove();
-            }
-        }
-    };
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
         let timer: number | undefined;
         button.addEventListener('click', async () => {
             const shown = button.closest('[data-code]')!.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])');
-            const ok = await copy(shown?.textContent ?? '');
+            const ok = await copyText(shown?.textContent ?? '', { clipboard: navigator.clipboard, doc: document });
             button.textContent = ok ? 'Copied' : 'Copy';
             if (copied) copied.textContent = ok ? 'Copied the install command.' : 'Couldn’t copy. Select the command and copy it.';
             clearTimeout(timer);
@@ -511,6 +489,9 @@ const ELEMENTS = [
     [role='tab'][aria-selected='true'] { color: #fff; }
     [role='tab'][aria-selected='true']::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--air); }
     .copy { min-height: 36px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 8px; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .copy { position: relative; }
+    /* 44 px tall to the touch, the code bar's height, though it shows 36. */
+    .copy::before { content: ''; position: absolute; inset: -4px 0; }
     .copy:hover { background: rgba(255, 255, 255, 0.1); }
     [role='tab']:focus-visible, .copy:focus-visible { outline: 2px solid var(--air); outline-offset: -2px; border-radius: 8px; }
     .code pre { margin: 0; padding: 16px; overflow-x: auto; white-space: pre; font-size: 14px; line-height: 1.5; }
