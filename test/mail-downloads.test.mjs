@@ -60,10 +60,9 @@ test('Windows gets the x64 build, on arm too', () => {
     assert.equal(pickDownload(DOWNLOADS, { userAgent: UA.windows, platform: 'Win32', architecture: 'arm' }).main.name, 'liberation-mail-win-x64.exe');
 });
 
-test('Linux gets the format its distribution uses, with the others for the same processor', () => {
+test('Linux gets the format its distribution uses', () => {
     const fedora = pickDownload(DOWNLOADS, { userAgent: UA.fedora, platform: 'Linux x86_64' });
     assert.equal(fedora.main.name, 'liberation-mail-linux-x86_64.rpm');
-    assert.deepEqual(names(fedora.also), ['liberation-mail-linux-amd64.deb', 'liberation-mail-linux-x86_64.AppImage']);
     assert.equal(pickDownload(DOWNLOADS, { userAgent: UA.ubuntu, platform: 'Linux x86_64' }).main.name, 'liberation-mail-linux-amd64.deb');
     assert.equal(pickDownload(DOWNLOADS, { userAgent: UA.linux, platform: 'Linux x86_64' }).main.name, 'liberation-mail-linux-x86_64.AppImage');
 });
@@ -71,7 +70,6 @@ test('Linux gets the format its distribution uses, with the others for the same 
 test('Linux on arm gets arm64, from the agent or from Chromium\'s architecture', () => {
     const arm = pickDownload(DOWNLOADS, { userAgent: UA.fedoraArm, platform: 'Linux aarch64' });
     assert.equal(arm.main.name, 'liberation-mail-linux-aarch64.rpm');
-    assert.deepEqual(names(arm.also), ['liberation-mail-linux-arm64.deb', 'liberation-mail-linux-arm64.AppImage']);
     assert.equal(pickDownload(DOWNLOADS, { userAgent: UA.linux, platform: 'Linux x86_64', architecture: 'arm' }).main.name, 'liberation-mail-linux-arm64.AppImage');
     // No arm64 build out: no pick, rather than one that won't run.
     const x86Only = DOWNLOADS.filter((d) => d.arch !== 'arm64');

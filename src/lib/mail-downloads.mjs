@@ -117,8 +117,8 @@ export function downloadButton(main, { version, fallback }) {
 }
 
 /**
- * The installer to offer first, from what the browser says about its system, and on Linux the other formats for the same
- * processor; or null when it can't tell (a phone or tablet, say), and the page offers them all alike.
+ * The installer to offer first, from what the browser says about its system; or null when it can't tell (a phone or
+ * tablet, say), and the page offers them all alike.
  *
  * `said` is what the browser gives: `userAgent`, `platform` (navigator.platform and userAgentData's, which may name the
  * processor), `architecture` (userAgentData's high-entropy value, "arm" or "x86", where Chromium gives it) and
@@ -145,13 +145,13 @@ export function pickDownload(downloads, said = {}) {
     // Windows on arm runs the x64 build; Linux on arm doesn't, so it gets no pick if there's no arm64 build.
     const ofArch = ofSystem.filter((d) => d.arch === wanted && (system !== 'linux' || arm === (wanted === 'arm64')));
     if (ofArch.length === 0) return null;
-    if (system !== 'linux') return { main: ofArch[0], also: [] };
+    if (system !== 'linux') return { main: ofArch[0] };
 
     const format = /Fedora|Red Hat|RHEL|CentOS|Rocky|Alma/i.test(userAgent)
         ? 'rpm'
         : /Ubuntu|Debian|Mint|CrOS/i.test(userAgent) ? 'deb' : 'AppImage';
     const main = ofArch.find((d) => d.format === format) ?? ofArch.find((d) => d.format === 'AppImage') ?? ofArch[0];
-    return { main, also: ofArch.filter((d) => d !== main) };
+    return { main };
 }
 
 // The Download section's options, one for each system and processor the release has installers for. On a Mac or
