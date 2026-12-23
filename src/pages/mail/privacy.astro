@@ -59,7 +59,8 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
             <h2>Updates</h2>
             <p>
                 Once a day, {MAIL_NAME} asks GitHub for its latest version. On macOS and Windows it downloads a new version from
-                GitHub. The check sends nothing about you or your mail. To turn it off, turn off Check for new versions every
+                GitHub, and installs it only when you choose Restart to update. On Linux nothing is downloaded or installed:{' '}
+                {MAIL_NAME} tells you how to update. The check sends nothing about you or your mail. To turn it off, turn off Check for new versions every
                 day, in Settings › Updates.
             </p>
 
@@ -97,9 +98,9 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 <li>never used to train AI models.</li>
             </ul>
             <p>
-                This version of {MAIL_NAME} sends your mail to no AI model. Its AI features, when they come, are off until you
-                turn them on. They run on your computer, through Fornax4j, a separate model server on the same computer, unless
-                you choose a cloud model, and they never train models.
+                This version of {MAIL_NAME} sends your mail to no AI model. Its AI features come later, and are off until you turn
+                them on. They run on models on your computer, through Fornax4j, and use a cloud model only if you choose one. They
+                never train models.
             </p>
 
             <h2>What {MAIL_NAME} reads and changes in Gmail</h2>
