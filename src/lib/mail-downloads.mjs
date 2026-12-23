@@ -19,12 +19,12 @@ const SYSTEM_ORDER = ['mac', 'win', 'linux'];
 const FORMAT_ORDER = ['dmg', 'exe', 'rpm', 'deb', 'AppImage'];
 const ARCH_ORDER = ['x86_64', 'arm64'];
 
-/** How a format is shown, and who it is for on Linux, where there is a choice. */
+/** How a format is shown, and who it is for on Linux, where there is a choice: the command tabs and Other downloads both say. */
 export const FORMAT = {
     dmg: { label: '.dmg' },
     exe: { label: '.exe' },
-    rpm: { label: '.rpm', for: 'Fedora' },
-    deb: { label: '.deb', for: 'Ubuntu, Debian' },
+    rpm: { label: '.rpm', for: 'Fedora, RHEL' },
+    deb: { label: '.deb', for: 'Debian, Ubuntu' },
     AppImage: { label: 'AppImage', for: 'any distribution' }
 };
 
@@ -106,21 +106,14 @@ export const picksJson = (release) =>
     }).replace(/</g, '\\u003c');
 
 /**
- * The Download button for a pick: where it goes, what it says, and the line under it (text, and links to the other
- * formats as `{ href, text }`). With no pick, it is the button to `fallback`, the release's page, and no line.
+ * The Download button for an installer: where it goes, what it says, and the line under it ("Version 0.1.1 · Apple
+ * silicon · .dmg · 198 MB"). With none, it is the button to `fallback`, the release's page, and no line. On Linux the
+ * other formats are under the commands (optionsOf), so a button names only its own.
  */
-export function downloadButton(pick, { version, fallback }) {
-    if (!pick) return { href: fallback, text: 'Download from the release page', line: null };
-    const { main, also } = pick;
+export function downloadButton(main, { version, fallback }) {
+    if (!main) return { href: fallback, text: 'Download from the release page', line: null };
     const facts = [version && `Version ${version}`, archLabel(main.system, main.arch), FORMAT[main.format].label, main.size].filter(Boolean);
-    // Text and links in turn: the other formats' links, each with who it's for.
-    const line = [facts.join(' · ')];
-    also.forEach((d, i) => {
-        line[line.length - 1] += i === 0 ? '. Or get the ' : i === also.length - 1 ? ' or the ' : ', the ';
-        line.push({ href: d.url, text: FORMAT[d.format].label }, ` (${FORMAT[d.format].for})`);
-    });
-    if (also.length > 0) line[line.length - 1] += '.';
-    return { href: main.url, text: `Download for ${systemLabel(main.system)}`, line };
+    return { href: main.url, text: `Download for ${systemLabel(main.system)}`, line: facts.join(' · ') };
 }
 
 /**
@@ -167,9 +160,6 @@ export function pickDownload(downloads, said = {}) {
 // AppImage is the button. The page renders every option hidden; its script shows the visitor's (optionKey), and with
 // none, or without JavaScript, the section's button to the release page stays.
 
-/** Who a package's command is for, by format. */
-const DISTRO = { rpm: 'Fedora, RHEL', deb: 'Debian, Ubuntu' };
-
 /**
  * The command that installs a Linux package from the release: dnf installs straight from the URL; apt needs the file
  * local first, so curl saves it under its own name (the name in the URL, not the one GitHub redirects to). With -f, an
@@ -199,11 +189,14 @@ export function optionsOf(downloads, { version, fallback }) {
         const ofKey = downloads.filter((d) => keyOf(d) === key);
         const { system, arch } = ofKey[0];
         const commands = system === 'linux'
-            ? ofKey.flatMap((d) => (linuxCommand(d) ? [{ format: d.format, distro: DISTRO[d.format], command: linuxCommand(d) }] : []))
+            ? ofKey.flatMap((d) => {
+                const command = linuxCommand(d);
+                return command ? [{ format: d.format, distro: FORMAT[d.format].for, command }] : [];
+            })
             : [];
         if (commands.length === 0) {
             const main = ofKey.find((d) => d.format === 'AppImage') ?? ofKey[0];
-            return { key, system, arch, commands, button: downloadButton({ main, also: [] }, { version, fallback }) };
+            return { key, system, arch, commands, button: downloadButton(main, { version, fallback }) };
         }
         return { key, system, arch, commands, packages: packagesLine(ofKey) };
     });

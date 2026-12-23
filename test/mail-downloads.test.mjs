@@ -1,6 +1,6 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyText, downloadButton, downloadsOf, linuxCommand, optionKey, optionsOf, pickDownload, picksJson, platformsLine, sumsOf, tabStep } from '../src/lib/mail-downloads.mjs';
+import { FORMAT, copyText, downloadButton, downloadsOf, linuxCommand, optionKey, optionsOf, pickDownload, picksJson, platformsLine, sumsOf, tabStep } from '../src/lib/mail-downloads.mjs';
 
 // The /mail/ page's downloads: which of a release's assets are offered, the one picked for a visitor, and the build's
 // fallback when GitHub can't be read. The assets are Liberation Mail 0.1.1's, names and sizes, which still carries an
@@ -160,22 +160,17 @@ test('the picks the page embeds cannot end their script, whatever the release is
 
 test('the Download button names the pick, and goes back to the release page when a later answer has none', () => {
     const fallback = 'https://example.test/releases/tag/v0.1.1';
-    const fedora = downloadButton(pickDownload(DOWNLOADS, { userAgent: UA.fedora, platform: 'Linux x86_64' }), { version: '0.1.1', fallback });
-    assert.equal(fedora.href, 'https://example.test/liberation-mail-linux-x86_64.rpm');
-    assert.equal(fedora.text, 'Download for Linux');
-    assert.deepEqual(fedora.line, [
-        'Version 0.1.1 · x86_64 · .rpm · 170 MB. Or get the ',
-        { href: 'https://example.test/liberation-mail-linux-amd64.deb', text: '.deb' }, ' (Ubuntu, Debian) or the ',
-        { href: 'https://example.test/liberation-mail-linux-x86_64.AppImage', text: 'AppImage' }, ' (any distribution).'
-    ]);
-    assert.deepEqual(downloadButton(pickDownload(DOWNLOADS, { userAgent: UA.mac, platform: 'MacIntel' }), { version: '0.1.1', fallback }).line,
-        ['Version 0.1.1 · Apple silicon · .dmg · 198 MB']);
+    const fedora = downloadButton(pickDownload(DOWNLOADS, { userAgent: UA.fedora, platform: 'Linux x86_64' }).main, { version: '0.1.1', fallback });
+    assert.deepEqual(fedora, { href: 'https://example.test/liberation-mail-linux-x86_64.rpm', text: 'Download for Linux', line: 'Version 0.1.1 · x86_64 · .rpm · 170 MB' });
+    assert.equal(downloadButton(pickDownload(DOWNLOADS, { userAgent: UA.mac, platform: 'MacIntel' }).main, { version: '0.1.1', fallback }).line,
+        'Version 0.1.1 · Apple silicon · .dmg · 198 MB');
     // Chromium on arm Linux says x86_64 at first; asked, it says arm, and with no arm64 build out the button must not keep
     // the x86_64 one.
     const x86Only = DOWNLOADS.filter((d) => d.arch !== 'arm64');
     const said = { userAgent: UA.linux, platform: 'Linux x86_64' };
-    assert.equal(downloadButton(pickDownload(x86Only, said), { fallback }).text, 'Download for Linux');
-    assert.deepEqual(downloadButton(pickDownload(x86Only, { ...said, architecture: 'arm' }), { fallback }), { href: fallback, text: 'Download from the release page', line: null });
+    assert.equal(downloadButton(pickDownload(x86Only, said).main, { fallback }).text, 'Download for Linux');
+    assert.equal(pickDownload(x86Only, { ...said, architecture: 'arm' }), null);
+    assert.deepEqual(downloadButton(null, { fallback }), { href: fallback, text: 'Download from the release page', line: null });
 });
 
 test('a build that can\'t read the release says why in its log', async () => {
@@ -231,7 +226,7 @@ test('the Download section has a button for Mac and Windows, and commands with t
     const options = optionsOf(REAL_DOWNLOADS, { version: '0.1.1', fallback });
     assert.deepEqual(options.map((o) => o.key), ['mac-arm64', 'win-x86_64', 'linux-x86_64', 'linux-arm64']);
     const [mac, win, linux, arm] = options;
-    assert.deepEqual(mac.button, { href: `${REAL}/liberation-mail-mac-arm64.dmg`, text: 'Download for Mac', line: ['Version 0.1.1 · Apple silicon · .dmg · 198 MB'] });
+    assert.deepEqual(mac.button, { href: `${REAL}/liberation-mail-mac-arm64.dmg`, text: 'Download for Mac', line: 'Version 0.1.1 · Apple silicon · .dmg · 198 MB' });
     assert.equal(win.button.text, 'Download for Windows');
     assert.deepEqual(mac.commands, []);
     assert.equal(linux.button, undefined);
@@ -245,6 +240,8 @@ test('the Download section has a button for Mac and Windows, and commands with t
         ' (183 MB) or the ', { href: `${REAL}/liberation-mail-linux-x86_64.AppImage`, text: 'AppImage' },
         ' (213 MB, for any distribution).'
     ]);
+    // The tabs name the distributions as Other downloads does.
+    assert.deepEqual(linux.commands.map((c) => c.distro), [FORMAT.rpm.for, FORMAT.deb.for]);
     assert.deepEqual(arm.commands.map((c) => c.command), [
         `sudo dnf install ${REAL}/liberation-mail-linux-aarch64.rpm`,
         `curl -fLO ${REAL}/liberation-mail-linux-arm64.deb && sudo apt install ./liberation-mail-linux-arm64.deb`
@@ -270,7 +267,7 @@ test('a release with no Linux package has no command: its AppImage is the button
     assert.deepEqual(linux.commands, []);
     assert.equal(linux.packages, undefined);
     assert.deepEqual(linux.button, {
-        href: `${REAL}/liberation-mail-linux-x86_64.AppImage`, text: 'Download for Linux', line: ['Version 0.1.1 · x86_64 · AppImage · 213 MB']
+        href: `${REAL}/liberation-mail-linux-x86_64.AppImage`, text: 'Download for Linux', line: 'Version 0.1.1 · x86_64 · AppImage · 213 MB'
     });
     const noLinux = REAL_DOWNLOADS.filter((d) => d.system !== 'linux');
     assert.deepEqual(optionsOf(noLinux, { version: '0.1.1', fallback }).map((o) => o.key), ['mac-arm64', 'win-x86_64']);
