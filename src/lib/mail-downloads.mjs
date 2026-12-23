@@ -1,0 +1,106 @@
+// Liberation Mail's installers, read from its latest release's asset names, and the one to offer a visitor first. The
+// build reads the release (src/lib/mail.ts); the /mail/ page's script picks from the list the build gave it, so the
+// visitor's browser never calls GitHub. Plain JavaScript, so the page's script and the tests (test/mail-downloads.test.mjs)
+// use it as the build does.
+//
+// Asset names come from Mail's release workflow and electron/updates.cjs: liberation-mail-<system>-<arch>.<format>, each
+// with a <name>.sha256 beside it, and one SHA256SUMS for the lot. They are picked up by name, so a new platform appears
+// here as its asset does. A Mac is Apple silicon: an Intel Mac build in a release is never offered.
+
+const NAME = /^liberation-mail-(mac|win|linux)-([A-Za-z0-9_]+)\.(dmg|exe|rpm|deb|AppImage)$/;
+
+// The release names one processor several ways (x64 and amd64 and x86_64; arm64 and aarch64).
+const ARCH = { x64: 'x86_64', x86_64: 'x86_64', amd64: 'x86_64', arm64: 'arm64', aarch64: 'arm64' };
+
+const SYSTEM = { mac: 'Mac', win: 'Windows', linux: 'Linux' };
+const SYSTEM_ORDER = ['mac', 'win', 'linux'];
+const FORMAT_ORDER = ['dmg', 'exe', 'rpm', 'deb', 'AppImage'];
+const ARCH_ORDER = ['x86_64', 'arm64'];
+
+/** How a format is shown, and who it is for on Linux, where there is a choice. */
+export const FORMAT = {
+    dmg: { label: '.dmg' },
+    exe: { label: '.exe' },
+    rpm: { label: '.rpm', for: 'Fedora' },
+    deb: { label: '.deb', for: 'Ubuntu, Debian' },
+    AppImage: { label: 'AppImage', for: 'any distribution' }
+};
+
+/** A processor as its system names it: Apple silicon on a Mac, x64 on Windows. */
+export const archLabel = (system, arch) =>
+    system === 'mac' ? 'Apple silicon' : system === 'win' && arch === 'x86_64' ? 'x64' : arch;
+
+export const systemLabel = (system) => SYSTEM[system];
+
+/** A size the way a download link shows it: whole megabytes. */
+const megabytes = (bytes) => `${Math.round(bytes / 1_000_000)} MB`;
+
+/**
+ * The installers among a release's assets (GitHub's `assets`: name, size, browser_download_url), each with its checksum
+ * file's link when the release has one, in the order the page lists them: Mac, Windows, Linux; x86_64 before arm64.
+ */
+export function downloadsOf(assets) {
+    const list = Array.isArray(assets) ? assets.filter((a) => typeof a?.name === 'string' && typeof a.browser_download_url === 'string') : [];
+    const url = (name) => list.find((a) => a.name === name)?.browser_download_url;
+    const downloads = [];
+    for (const asset of list) {
+        const match = NAME.exec(asset.name);
+        const arch = match && ARCH[match[2]];
+        if (!arch) continue;
+        const [, system, , format] = match;
+        if (system === 'mac' && arch !== 'arm64') continue;
+        downloads.push({
+            system,
+            arch,
+            format,
+            name: asset.name,
+            url: asset.browser_download_url,
+            size: typeof asset.size === 'number' ? megabytes(asset.size) : undefined,
+            sum: url(`${asset.name}.sha256`)
+        });
+    }
+    const rank = (d) => [SYSTEM_ORDER.indexOf(d.system), ARCH_ORDER.indexOf(d.arch), FORMAT_ORDER.indexOf(d.format)];
+    return downloads.sort((a, b) => {
+        const [x, y] = [rank(a), rank(b)];
+        return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+    });
+}
+
+/** The SHA256SUMS file's link, when the release has one. */
+export const sumsOf = (assets) =>
+    (Array.isArray(assets) ? assets : []).find((a) => a?.name === 'SHA256SUMS' && typeof a.browser_download_url === 'string')?.browser_download_url;
+
+/**
+ * The installer to offer first, from what the browser says about its system, and on Linux the other formats for the same
+ * processor; or null when it can't tell (a phone or tablet, say), and the page offers them all alike.
+ *
+ * `said` is what the browser gives: `userAgent`, `platform` (navigator.platform and userAgentData's, which may name the
+ * processor), `architecture` (userAgentData's high-entropy value, "arm" or "x86", where Chromium gives it) and
+ * `touchPoints` (navigator.maxTouchPoints: an iPad says it is a Mac, and a touch screen with a Mac's name is one).
+ * A Mac gets Apple silicon. Windows on arm gets the x64 build, which it runs, unless an arm64 one is out. Linux gets the
+ * .rpm when the browser names Fedora or a relative, the .deb for Ubuntu, Debian or ChromeOS, else the AppImage.
+ */
+export function pickDownload(downloads, said = {}) {
+    const { userAgent = '', platform = '', architecture = '', touchPoints = 0 } = said;
+    const all = `${platform} ${userAgent}`;
+    if (/iPhone|iPad|iPod|Android/i.test(userAgent)) return null;
+    let system;
+    if (/Mac/i.test(all)) system = touchPoints > 1 ? undefined : 'mac';
+    else if (/Win/i.test(all)) system = 'win';
+    else if (/Linux|X11|CrOS/i.test(all)) system = 'linux';
+    if (!system) return null;
+
+    const arm = architecture ? /arm/i.test(architecture) : /aarch64|arm64|armv8/i.test(all);
+    const ofSystem = downloads.filter((d) => d.system === system);
+    const wanted = system === 'mac' ? 'arm64' : arm && ofSystem.some((d) => d.arch === 'arm64') ? 'arm64' : 'x86_64';
+    // Windows on arm runs the x64 build; Linux on arm doesn't, so it gets no pick if there's no arm64 build.
+    const ofArch = ofSystem.filter((d) => d.arch === wanted && (system !== 'linux' || arm === (wanted === 'arm64')));
+    if (ofArch.length === 0) return null;
+    if (system !== 'linux') return { main: ofArch[0], also: [] };
+
+    const format = /Fedora|Red Hat|RHEL|CentOS|Rocky|Alma/i.test(userAgent)
+        ? 'rpm'
+        : /Ubuntu|Debian|Mint|CrOS/i.test(userAgent) ? 'deb' : 'AppImage';
+    const main = ofArch.find((d) => d.format === format) ?? ofArch.find((d) => d.format === 'AppImage') ?? ofArch[0];
+    return { main, also: ofArch.filter((d) => d !== main) };
+}
