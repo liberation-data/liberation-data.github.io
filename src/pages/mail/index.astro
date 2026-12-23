@@ -1,17 +1,22 @@
 ---
 // Liberation Mail's product page: a desktop mail client built on Liberation Data's four elements, with local storage
-// through Drivine and local models through Fornax4j. 0.1.1 is an early pre-release: the hero offers its download
-// (MAIL_RELEASE) and says it's early. Keep it a product page: the roadmap lives in the app's repository (MAIL_SOURCE),
-// not here. Every feature named here is in the release, or planned in its repository's issues and marked as later: in
-// 0.1.1 the local models aren't used yet (the app's About says so), so the intelligent features, the Fornax4j card and
-// voice (Mauna) all say they come in a later release. Gmail sign-in works, with Google's
-// unverified-app warning until its review of the app completes. Screenshots come only from the
-// prototype's made-up mail (src/assets/mail), never a real mailbox, drawn as the Linux desktop app's window (Mail's
-// scripts/site-shots.mjs); captions say what each shows. The hero's picture sits
-// beside them. The app's name and source link come from src/lib/mail.ts.
+// through Drivine and local models through Fornax4j. The latest release is an early one: the hero offers its download
+// and says it's early. The build reads the release (mailRelease in src/lib/mail.ts); the script at the end picks the
+// visitor's installer for the Download button, and every installer sits under Other downloads, each with its checksum.
+// Without JavaScript, or when the browser doesn't say its system, the button leads to the release's page; a build that
+// can't read the release links the releases page and leaves Other downloads out. Keep it a product page: the roadmap
+// lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in the release, or planned in its
+// repository's issues and marked as later: in 0.1.1 the local models aren't used yet (the app's About says so), so the
+// intelligent features, the Fornax4j card and voice (Mauna) all say they come in a later release. Gmail sign-in works,
+// with Google's unverified-app warning until its review of the app completes; the hero says how to get past it, without
+// quoting the warning's words for the app, which Google's review may change. Screenshots come only from the prototype's
+// made-up mail (src/assets/mail), never a real mailbox, drawn as the Linux desktop app's window (Mail's
+// scripts/site-shots.mjs); captions say what each shows. The hero's picture sits beside them. The app's name and source
+// link come from src/lib/mail.ts.
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import { MAIL_NAME, MAIL_RELEASE, MAIL_SOURCE } from '../../lib/mail';
+import { MAIL_NAME, MAIL_RELEASES, MAIL_SOURCE, mailRelease } from '../../lib/mail';
+import { FORMAT, archLabel, picksJson, platformsLine, systemLabel } from '../../lib/mail-downloads.mjs';
 import { ICONS } from '../../lib/elements';
 import inbox from '../../assets/mail/inbox-reader.png';
 import answer from '../../assets/mail/answer.png';
@@ -62,6 +67,16 @@ const EVERYDAY = [
     { name: 'Quiet', text: 'Newsletters and notifications go to Quiet, out of your Inbox but a click away. It uses Gmail’s own sorting, so it works with Gmail accounts.' }
 ];
 
+// The latest release's installers, read at build time; undefined when the build couldn't read them.
+const mail = await mailRelease();
+const downloads = mail?.downloads ?? [];
+const label = (d: (typeof downloads)[number]): string => {
+    const format = FORMAT[d.format];
+    return `${systemLabel(d.system)} (${archLabel(d.system, d.arch)}), ${format.label}${format.for ? ` for ${format.for}` : ''}`;
+};
+// What the script picks from: the installers, without their checksums, escaped so the JSON can't end its script.
+const PICKS = picksJson(mail);
+
 // The four elements, as the home page's project cards draw them. The local models (Fornax4j) and voice (Mauna) come in a
 // later release, and their cards say so.
 const ELEMENTS = [
@@ -84,12 +99,39 @@ const ELEMENTS = [
                     summaries and AI-assisted writing follow in later releases, on models that run there too.
                 </p>
                 <div class="actions">
-                    <a class="button primary" href={MAIL_RELEASE}>Download</a>
+                    <a class="button primary" href={mail?.url ?? MAIL_RELEASES} data-download>Download</a>
                     <a class="button ghost" href={MAIL_SOURCE}>Source on GitHub</a>
                 </div>
+                <p class="picked" data-picked hidden></p>
+                <script type="application/json" id="mail-picks" set:html={PICKS} />
+                {mail && (
+                    <details class="other">
+                        <summary>Other downloads</summary>
+                        <ul>
+                            {downloads.map((d) => (
+                                <li>
+                                    <a href={d.url}>{label(d)}</a>
+                                    <span class="meta">
+                                        {d.size && <span class="size">{d.size}</span>}
+                                        {d.sum && <a class="sum" href={d.sum} aria-label={`SHA-256 checksum of ${label(d)}`}>SHA-256</a>}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p class="sums">
+                            {mail.sums && <Fragment><a href={mail.sums}>All checksums</a> (SHA256SUMS) · </Fragment>}
+                            <a href={mail.url}>Release notes for {mail.version}</a>
+                        </p>
+                    </details>
+                )}
                 <p class="status">
-                    Version 0.1.1 is an early release, for trying out. For Linux (x64, arm64), Mac (Apple silicon, Intel) and
-                    Windows (x64). The Windows build isn’t signed yet, so Windows warns the first time you run it.
+                    {mail ? `Version ${mail.version} is an early release, for trying out.` : 'The latest version is an early release, for trying out.'}{' '}
+                    {platformsLine(downloads)}
+                </p>
+                <p class="status">
+                    Signing in with Gmail shows a warning for now, because Google hasn’t finished checking {MAIL_NAME}. To go
+                    on, choose Advanced, then the “Go to … (unsafe)” link. Either way, {MAIL_NAME} keeps your mail on your own
+                    computer. Zoho, iCloud and other IMAP accounts don’t see this warning.
                 </p>
                 <ul class="facts">
                     <li>Gmail, Zoho, iCloud or any IMAP server</li>
@@ -211,6 +253,49 @@ const ELEMENTS = [
     </main>
 </Base>
 
+<script>
+    // The Download button: the installer for the visitor's system, when the browser says which, with its version and size
+    // beside it, and on Linux the other formats. Otherwise, and without JavaScript, it stays the release's page.
+    import { downloadButton, pickDownload } from '../../lib/mail-downloads.mjs';
+
+    const data = document.getElementById('mail-picks');
+    const button = document.querySelector<HTMLAnchorElement>('[data-download]');
+    const picked = document.querySelector<HTMLElement>('[data-picked]');
+    const nav = navigator as Navigator & {
+        userAgentData?: { platform?: string; getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string }> };
+    };
+
+    if (data && button && picked) {
+        const { version, downloads } = JSON.parse(data.textContent ?? '{}');
+        const fallback = button.href;
+        const said = {
+            userAgent: navigator.userAgent,
+            // Both: userAgentData's says only "Linux"; navigator.platform may also name the processor.
+            platform: `${nav.userAgentData?.platform ?? ''} ${navigator.platform}`,
+            touchPoints: navigator.maxTouchPoints
+        };
+        const show = (more = {}) => {
+            const { href, text, line } = downloadButton(pickDownload(downloads, { ...said, ...more }), { version, fallback });
+            button.href = href;
+            button.textContent = text;
+            picked.replaceChildren(...(line ?? []).map((part) => {
+                if (typeof part === 'string') return part;
+                const link = document.createElement('a');
+                link.href = part.href;
+                link.textContent = part.text;
+                return link;
+            }));
+            picked.hidden = !line;
+        };
+        show();
+        // Chromium names the processor only when asked: an arm Linux machine says "x86_64" otherwise. Its answer replaces
+        // the first pick, or puts the button back when it has none.
+        nav.userAgentData?.getHighEntropyValues?.(['architecture'])
+            .then(({ architecture }) => { if (architecture) show({ architecture }); })
+            .catch(() => {});
+    }
+</script>
+
 <style>
     /* The hero: an eagle over Australian ranges at sunrise, the text on its left, on a shade like the home page's so it
        reads over the bright sky. */
@@ -232,11 +317,32 @@ const ELEMENTS = [
     .button.ghost { color: #fff; border: 1px solid rgba(255, 255, 255, 0.55); }
     .button.ghost:hover, .button.ghost:focus-visible { background: rgba(255, 255, 255, 0.1); color: #fff; }
     .button:focus-visible { outline: 2px solid var(--air); outline-offset: 2px; }
+    /* The installer the script picked, then the rest folded under Other downloads, on a shade of their own so the list
+       reads over the sky. */
+    /* At most 28em, so on a wide screen the line ends before the shade thins towards the eagle's wingtip: past that, its
+       links fall under 4.5:1 (measured 3.8:1 at the column's end at 1440 px). */
+    .hero .picked { max-width: 28em; margin: -8px 0 16px; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
+    /* The script makes the picked line's links, so they carry no scope of their own: :global. */
+    .hero .picked :global(a), .other a { color: var(--air); }
+    .hero .picked :global(a:hover), .hero .picked :global(a:focus-visible), .other a:hover, .other a:focus-visible { color: #fff; }
+    .other { margin: 0 0 24px; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
+    .other summary { cursor: pointer; width: fit-content; font-weight: 500; color: #fff; }
+    .other summary:focus-visible { outline: 2px solid var(--air); outline-offset: 2px; border-radius: 4px; }
+    .other[open] summary { margin-bottom: 12px; }
+    .other ul, .other .sums { background: rgba(8, 14, 25, 0.6); }
+    .other ul { margin: 0; padding: 16px 16px 8px; list-style: none; display: grid; gap: 8px; border-radius: 12px 12px 0 0; }
+    .other li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .other .meta { display: inline-flex; gap: 12px; white-space: nowrap; }
+    .other .size { color: rgba(255, 255, 255, 0.7); }
+    .other .sum { font-size: 14px; }
+    .other .sums { margin: 0; padding: 8px 16px 16px; border-radius: 0 0 12px 12px; }
     /* The release's status and platforms: plain text under the buttons, quieter than the lead. */
     .hero .status { margin: 0 0 24px; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
     .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
     .facts a { color: var(--air); }
     .facts a:hover, .facts a:focus-visible { color: #fff; }
+    /* The hero's links get the summary's ring: the browser's own is a dark blue that doesn't show on the shaded photo. */
+    .hero-text a:not(.button):focus-visible { outline: 2px solid var(--air); outline-offset: 2px; border-radius: 2px; }
     .intro { padding: 72px 32px; }
     @media (max-width: 960px) {
         .hero::after { background: linear-gradient(180deg, rgba(8, 14, 25, 0.78), rgba(8, 14, 25, 0.62)); }
@@ -247,6 +353,12 @@ const ELEMENTS = [
         .hero-text { padding: 112px 0 64px; }
         .hero .lead { font-size: 18px; }
         .intro { padding: 48px 16px; }
+        /* On a phone, the downloads' links and their disclosure are 44 px tall to the touch. */
+        .other summary { line-height: 44px; } /* a summary keeps its disclosure triangle only as a list item */
+        .other li a, .other .sums a { display: inline-flex; align-items: center; min-height: 44px; }
+        .other ul { gap: 0; padding-top: 8px; }
+        .other li, .other .meta { align-items: center; gap: 0 12px; }
+        .other[open] summary { margin-bottom: 4px; }
     }
 
     .shot { margin: 0; }

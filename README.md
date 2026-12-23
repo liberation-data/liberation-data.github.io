@@ -1,12 +1,16 @@
 # liberation-data.com
 
 The Liberation Data site: an [Astro](https://astro.build) site, built by `.github/workflows/website.yml` on every push
-to `master` and published to the `gh-pages` branch, which GitHub Pages serves at liberation-data.com.
+to `master`, and daily for what it reads from GitHub, and published to the `gh-pages` branch, which GitHub Pages serves at
+liberation-data.com.
 
 - `src/pages/index.astro`: the home page, styles included. The hero's graph is drawn by the script at its end.
 - `src/pages/mail/`: Liberation Mail's project page (`/mail/`) and its privacy policy (`/mail/privacy/`), which Google's sign-in
-  asks for. The app's name, its source link and its download (release) link are in `src/lib/mail.ts`; the screenshots,
-  from the prototype's made-up mail, and the hero's picture are in `src/assets/mail/`.
+  asks for. The app's name and its source link are in `src/lib/mail.ts`, which also reads Mail's latest release at build
+  time for the page's downloads, with `GITHUB_TOKEN` if it's set (the anonymous API allows 60 calls an hour).
+  `src/lib/mail-downloads.mjs` names the installers and picks the visitor's in the browser. A build that can't read the
+  release links the releases page instead, and its log says why. The screenshots, from the prototype's made-up mail, and
+  the hero's picture are in `src/assets/mail/`.
 - `src/layouts/Base.astro`: the top bar and the footer.
 - `shared/elements-footer/`: the footer's elements strip, Liberation Data's projects as the four elements of Embabel
   Worlds. It is the source of the strip on every Liberation Data site: fornax4j.org, drivine.org,
@@ -108,6 +112,6 @@ also in that folder, numbered, for any that the paste leaves out.
 
 ## Tests
 
-`npm test` covers the video block, `npm run posters`, the Medium copy and the Markdown sibling.
+`npm test` covers the video block, `npm run posters`, the Medium copy, the Markdown sibling and the Mail page's downloads.
 
 The tests get a temp folder of their own for each run. A test that leaves anything in it fails the run, which names what was left. So a test removes what it makes in `after()` or a `finally`.
