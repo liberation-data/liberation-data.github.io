@@ -10,9 +10,9 @@ liberation-data.com.
   time for the page's downloads, with `GITHUB_TOKEN` if it's set (the anonymous API allows 60 calls an hour).
   `src/lib/mail-downloads.mjs` names the installers, builds the Linux install commands from their addresses, and in the
   browser marks the visitor's part of the Download section (Linux, Mac and Windows are always all shown), switches its
-  processor and distribution tabs, and copies a command. A build that can't read the
-  release links the releases page instead, and its log says why. The screenshots, from the prototype's made-up mail, and
-  the hero's picture are in `src/assets/mail/`.
+  processor and distribution tabs, and copies a command. A build that can't read the release links the releases page
+  instead, and its log says why. The screenshots, from the prototype's made-up mail, and the hero's picture are in
+  `src/assets/mail/`.
 - `src/layouts/Base.astro`: the top bar and the footer.
 - `shared/elements-footer/`: the footer's elements strip, Liberation Data's projects as the four elements of Embabel
   Worlds. It is the source of the strip on every Liberation Data site: fornax4j.org, drivine.org,

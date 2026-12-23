@@ -5,9 +5,9 @@
 //
 // Asset names come from Mail's release workflow and electron/updates.cjs: liberation-mail-<system>-<arch>.<format>, each
 // with a <name>.sha256 beside it, and one SHA256SUMS for the lot, which the page links once, at the section's end.
-// They are picked up by name, so a new platform appears here as its asset does. A Mac is Apple silicon: an Intel Mac build in a release is never offered, and nor are the Mac
-// .zip files, which are the app's own updater's. An asset GitHub hasn't finished uploading is left out, as the app's
-// updater leaves it out, and so is an empty one.
+// They are picked up by name, so a new platform appears here as its asset does. A Mac is Apple silicon: an Intel Mac
+// build in a release is never offered, and nor are the Mac .zip files, which are the app's own updater's. An asset
+// GitHub hasn't finished uploading is left out, as the app's updater leaves it out, and so is an empty one.
 
 const NAME = /^liberation-mail-(mac|win|linux)-([A-Za-z0-9_]+)\.(dmg|exe|rpm|deb|AppImage)$/;
 
