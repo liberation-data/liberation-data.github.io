@@ -16,7 +16,7 @@
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { MAIL_NAME, MAIL_RELEASES, MAIL_SOURCE, mailRelease } from '../../lib/mail';
-import { FORMAT, archLabel, picksJson, systemLabel } from '../../lib/mail-downloads.mjs';
+import { FORMAT, archLabel, picksJson, platformsLine, systemLabel } from '../../lib/mail-downloads.mjs';
 import { ICONS } from '../../lib/elements';
 import inbox from '../../assets/mail/inbox-reader.png';
 import answer from '../../assets/mail/answer.png';
@@ -74,13 +74,6 @@ const label = (d: (typeof downloads)[number]): string => {
     const format = FORMAT[d.format];
     return `${systemLabel(d.system)} (${archLabel(d.system, d.arch)}), ${format.label}${format.for ? ` for ${format.for}` : ''}`;
 };
-// "Mac (Apple silicon), Windows (x64) and Linux (x86_64, arm64)", from the installers the release has.
-const systems = [...new Set(downloads.map((d) => d.system))].map((system) =>
-    `${systemLabel(system)} (${[...new Set(downloads.filter((d) => d.system === system).map((d) => archLabel(system, d.arch)))].join(', ')})`
-);
-const platforms = systems.length > 0
-    ? systems.length === 1 ? systems[0] : `${systems.slice(0, -1).join(', ')} and ${systems.at(-1)}`
-    : 'Mac (Apple silicon), Windows (x64) and Linux (x86_64, arm64)';
 // What the script picks from: the installers, without their checksums, escaped so the JSON can't end its script.
 const PICKS = picksJson(mail);
 
@@ -133,7 +126,7 @@ const ELEMENTS = [
                 )}
                 <p class="status">
                     {mail ? `Version ${mail.version} is an early release, for trying out.` : 'The latest version is an early release, for trying out.'}{' '}
-                    For {platforms}. The Windows build isn’t signed yet, so Windows warns the first time you run it.
+                    {platformsLine(downloads)}
                 </p>
                 <p class="status">
                     Signing in with Gmail shows a warning for now, because Google hasn’t finished checking {MAIL_NAME}. To go

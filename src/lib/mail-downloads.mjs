@@ -7,7 +7,7 @@
 // with a <name>.sha256 beside it, and one SHA256SUMS for the lot. They are picked up by name, so a new platform appears
 // here as its asset does. A Mac is Apple silicon: an Intel Mac build in a release is never offered, and nor are the Mac
 // .zip files, which are the app's own updater's. An asset GitHub hasn't finished uploading is left out, as the app's
-// updater leaves it out.
+// updater leaves it out, and so is an empty one.
 
 const NAME = /^liberation-mail-(mac|win|linux)-([A-Za-z0-9_]+)\.(dmg|exe|rpm|deb|AppImage)$/;
 
@@ -34,8 +34,8 @@ export const archLabel = (system, arch) =>
 
 export const systemLabel = (system) => SYSTEM[system];
 
-/** A size the way a download link shows it: whole megabytes. */
-const megabytes = (bytes) => `${Math.round(bytes / 1_000_000)} MB`;
+/** A size the way a download link shows it: whole megabytes, and never 0 MB. */
+const megabytes = (bytes) => `${Math.max(1, Math.round(bytes / 1_000_000))} MB`;
 
 /**
  * The installers among a release's assets (GitHub's `assets`: name, size, browser_download_url), each with its checksum
@@ -51,6 +51,8 @@ export function downloadsOf(assets) {
         if (!arch) continue;
         const [, system, , format] = match;
         if (system === 'mac' && arch !== 'arm64') continue;
+        // An empty file is no installer: an upload that went wrong.
+        if (asset.size === 0) continue;
         downloads.push({
             system,
             arch,
@@ -66,6 +68,21 @@ export function downloadsOf(assets) {
         const [x, y] = [rank(a), rank(b)];
         return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
     });
+}
+
+/**
+ * The page's line on platforms, from the installers the release has: "For Mac (Apple silicon), Windows (x64) and Linux
+ * (x86_64, arm64).", in the downloads' order, and the unsigned Windows build's warning only when there is a Windows build.
+ * With no installers (a build that couldn't read the release), all three, as Mail is built for them.
+ */
+export function platformsLine(downloads) {
+    const list = downloads.length > 0 ? downloads : [{ system: 'mac', arch: 'arm64' }, { system: 'win', arch: 'x86_64' }, { system: 'linux', arch: 'x86_64' }, { system: 'linux', arch: 'arm64' }];
+    const systems = [...new Set(list.map((d) => d.system))];
+    const named = systems.map((system) =>
+        `${systemLabel(system)} (${[...new Set(list.filter((d) => d.system === system).map((d) => archLabel(system, d.arch)))].join(', ')})`
+    );
+    const line = `For ${named.length === 1 ? named[0] : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`}.`;
+    return systems.includes('win') ? `${line} The Windows build isn’t signed yet, so Windows warns the first time you run it.` : line;
 }
 
 /** The SHA256SUMS file's link, when the release has one. */

@@ -1,16 +1,20 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { downloadButton, downloadsOf, pickDownload, picksJson, sumsOf } from '../src/lib/mail-downloads.mjs';
+import { downloadButton, downloadsOf, pickDownload, picksJson, platformsLine, sumsOf } from '../src/lib/mail-downloads.mjs';
 
 // The /mail/ page's downloads: which of a release's assets are offered, the one picked for a visitor, and the build's
-// fallback when GitHub can't be read. The assets are Liberation Mail 0.1.1's, which still carries an Intel Mac build.
-const NAMES = [
-    'liberation-mail-linux-aarch64.rpm', 'liberation-mail-linux-amd64.deb', 'liberation-mail-linux-arm64.AppImage',
-    'liberation-mail-linux-arm64.deb', 'liberation-mail-linux-x86_64.AppImage', 'liberation-mail-linux-x86_64.rpm',
-    'liberation-mail-mac-arm64.dmg', 'liberation-mail-mac-arm64.zip', 'liberation-mail-mac-x64.dmg', 'liberation-mail-mac-x64.zip',
-    'liberation-mail-win-x64.exe'
-];
-const asset = (name) => ({ name, size: 198_000_000, browser_download_url: `https://example.test/${name}` });
+// fallback when GitHub can't be read. The assets are Liberation Mail 0.1.1's, names and sizes, which still carries an
+// Intel Mac build.
+const SIZES = {
+    'liberation-mail-linux-aarch64.rpm': 163_624_097, 'liberation-mail-linux-amd64.deb': 183_042_740,
+    'liberation-mail-linux-arm64.AppImage': 212_868_323, 'liberation-mail-linux-arm64.deb': 176_689_492,
+    'liberation-mail-linux-x86_64.AppImage': 212_763_589, 'liberation-mail-linux-x86_64.rpm': 169_962_157,
+    'liberation-mail-mac-arm64.dmg': 197_909_370, 'liberation-mail-mac-arm64.zip': 191_423_155,
+    'liberation-mail-mac-x64.dmg': 205_126_942, 'liberation-mail-mac-x64.zip': 198_699_110,
+    'liberation-mail-win-x64.exe': 199_138_519
+};
+const NAMES = Object.keys(SIZES);
+const asset = (name) => ({ name, size: SIZES[name] ?? 100, browser_download_url: `https://example.test/${name}` });
 const ASSETS = [...NAMES.flatMap((name) => [asset(name), asset(`${name}.sha256`)]), asset('SHA256SUMS')];
 const DOWNLOADS = downloadsOf(ASSETS);
 const names = (list) => list.map((d) => d.name);
@@ -35,7 +39,7 @@ test('every installer is offered, Mac on Apple silicon only, each with its check
     ]);
     assert.ok(DOWNLOADS.every((d) => !(d.system === 'mac' && d.arch !== 'arm64')));
     for (const d of DOWNLOADS) assert.equal(d.sum, `https://example.test/${d.name}.sha256`);
-    assert.equal(DOWNLOADS[0].size, '198 MB');
+    assert.deepEqual(DOWNLOADS.map((d) => d.size), ['198 MB', '199 MB', '170 MB', '183 MB', '213 MB', '164 MB', '177 MB', '213 MB']);
     assert.equal(sumsOf(ASSETS), 'https://example.test/SHA256SUMS');
 });
 
@@ -160,7 +164,7 @@ test('the Download button names the pick, and goes back to the release page when
     assert.equal(fedora.href, 'https://example.test/liberation-mail-linux-x86_64.rpm');
     assert.equal(fedora.text, 'Download for Linux');
     assert.deepEqual(fedora.line, [
-        'Version 0.1.1 · x86_64 · .rpm · 198 MB. Or get the ',
+        'Version 0.1.1 · x86_64 · .rpm · 170 MB. Or get the ',
         { href: 'https://example.test/liberation-mail-linux-amd64.deb', text: '.deb' }, ' (Ubuntu, Debian) or the ',
         { href: 'https://example.test/liberation-mail-linux-x86_64.AppImage', text: 'AppImage' }, ' (any distribution).'
     ]);
@@ -187,4 +191,25 @@ test('a build that can\'t read the release says why in its log', async () => {
     assert.equal(said.length, 2);
     assert.match(said[0], /403/);
     assert.match(said[1], /fetch failed/);
+});
+
+test('an empty asset is no installer, and a size is in whole megabytes', () => {
+    const list = downloadsOf([
+        { ...asset('liberation-mail-mac-arm64.dmg'), size: 0 },
+        { ...asset('liberation-mail-win-x64.exe'), size: 499_999 },
+        { ...asset('liberation-mail-linux-x86_64.rpm'), size: undefined }
+    ]);
+    assert.deepEqual(names(list), ['liberation-mail-win-x64.exe', 'liberation-mail-linux-x86_64.rpm']);
+    assert.deepEqual(list.map((d) => d.size), ['1 MB', undefined]);
+});
+
+test('the platforms line names the systems the release has installers for, and warns of Windows only with a Windows build', () => {
+    const all = 'For Mac (Apple silicon), Windows (x64) and Linux (x86_64, arm64). The Windows build isn’t signed yet, so Windows warns the first time you run it.';
+    assert.equal(platformsLine(DOWNLOADS), all);
+    // A build that couldn't read the release names all three, as Mail is built for them.
+    assert.equal(platformsLine([]), all);
+    assert.equal(platformsLine(DOWNLOADS.filter((d) => d.system !== 'win')), 'For Mac (Apple silicon) and Linux (x86_64, arm64).');
+    assert.equal(platformsLine(DOWNLOADS.filter((d) => d.system === 'linux' && d.arch === 'arm64')), 'For Linux (arm64).');
+    assert.equal(platformsLine(DOWNLOADS.filter((d) => d.system === 'win')),
+        'For Windows (x64). The Windows build isn’t signed yet, so Windows warns the first time you run it.');
 });
