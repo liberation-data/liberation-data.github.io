@@ -7,13 +7,12 @@ export const MAIL_NAME = 'Liberation Mail';
 // Where the app's source lives, linked from the /mail/ page and the home page.
 export const MAIL_SOURCE = 'https://github.com/liberation-data/mail';
 
-// The latest release's page on GitHub: the /mail/ page's Download button when the build couldn't read the release. (When
-// it could, the button leads to that release's own page until the page's script picks an installer.)
+// The latest release's page on GitHub: the /mail/ page's Download button when the build couldn't read the release.
 export const MAIL_RELEASES = `${MAIL_SOURCE}/releases/latest`;
 
 const MAIL_REPO = 'liberation-data/mail';
 
-/** One installer in the release: its system, processor and format, where GitHub serves it, its size and checksum file. */
+/** One installer in the release: its system, processor and format, where GitHub serves it, and its size. */
 export interface MailDownload {
     system: 'mac' | 'win' | 'linux';
     arch: 'x86_64' | 'arm64';
@@ -21,7 +20,6 @@ export interface MailDownload {
     name: string;
     url: string;
     size?: string;
-    sum?: string;
 }
 
 /** Mail's latest release: its version, its page, its installers and the file of all their checksums. */

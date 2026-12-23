@@ -1,10 +1,10 @@
-// Liberation Mail's installers, read from its latest release's asset names, and the one to offer a visitor first. The
-// build reads the release (src/lib/mail.ts); the /mail/ page's script picks from the list the build gave it, so the
-// visitor's browser never calls GitHub. Plain JavaScript, so the page's script and the tests (test/mail-downloads.test.mjs)
+// Liberation Mail's installers, read from its latest release's asset names, and the one that suits a visitor. The
+// build reads the release (src/lib/mail.ts) and the /mail/ page shows every installer; the page's script picks from the
+// list the build gave it, only to mark the visitor's own, so the visitor's browser never calls GitHub. Plain JavaScript, so the page's script and the tests (test/mail-downloads.test.mjs)
 // use it as the build does.
 //
 // Asset names come from Mail's release workflow and electron/updates.cjs: liberation-mail-<system>-<arch>.<format>, each
-// with a <name>.sha256 beside it, and one SHA256SUMS for the lot. They are picked up by name, so a new platform appears
+// with a <name>.sha256 beside it, and one SHA256SUMS for the lot, which the page links once, at the section's end. They are picked up by name, so a new platform appears
 // here as its asset does. A Mac is Apple silicon: an Intel Mac build in a release is never offered, and nor are the Mac
 // .zip files, which are the app's own updater's. An asset GitHub hasn't finished uploading is left out, as the app's
 // updater leaves it out, and so is an empty one.
@@ -15,11 +15,12 @@ const NAME = /^liberation-mail-(mac|win|linux)-([A-Za-z0-9_]+)\.(dmg|exe|rpm|deb
 const ARCH = { x64: 'x86_64', x86_64: 'x86_64', amd64: 'x86_64', arm64: 'arm64', aarch64: 'arm64' };
 
 const SYSTEM = { mac: 'Mac', win: 'Windows', linux: 'Linux' };
-const SYSTEM_ORDER = ['mac', 'win', 'linux'];
+// Linux first: Mail is Linux first, though the page shows all three alike.
+const SYSTEM_ORDER = ['linux', 'mac', 'win'];
 const FORMAT_ORDER = ['dmg', 'exe', 'rpm', 'deb', 'AppImage'];
 const ARCH_ORDER = ['x86_64', 'arm64'];
 
-/** How a format is shown, and who it is for on Linux, where there is a choice: the command tabs and Other downloads both say. */
+/** How a format is shown, and who it is for on Linux, where there is a choice: the command tabs and the file list both say. */
 export const FORMAT = {
     dmg: { label: '.dmg' },
     exe: { label: '.exe' },
@@ -38,12 +39,11 @@ export const systemLabel = (system) => SYSTEM[system];
 const megabytes = (bytes) => `${Math.max(1, Math.round(bytes / 1_000_000))} MB`;
 
 /**
- * The installers among a release's assets (GitHub's `assets`: name, size, browser_download_url), each with its checksum
- * file's link when the release has one, in the order the page lists them: Mac, Windows, Linux; x86_64 before arm64.
+ * The installers among a release's assets (GitHub's `assets`: name, size, browser_download_url), in the order the page
+ * lists them: Linux, Mac, Windows; x86_64 before arm64.
  */
 export function downloadsOf(assets) {
     const list = uploaded(assets);
-    const url = (name) => list.find((a) => a.name === name)?.browser_download_url;
     const downloads = [];
     for (const asset of list) {
         const match = NAME.exec(asset.name);
@@ -59,8 +59,7 @@ export function downloadsOf(assets) {
             format,
             name: asset.name,
             url: asset.browser_download_url,
-            size: typeof asset.size === 'number' ? megabytes(asset.size) : undefined,
-            sum: url(`${asset.name}.sha256`)
+            size: typeof asset.size === 'number' ? megabytes(asset.size) : undefined
         });
     }
     const rank = (d) => [SYSTEM_ORDER.indexOf(d.system), ARCH_ORDER.indexOf(d.arch), FORMAT_ORDER.indexOf(d.format)];
@@ -71,19 +70,21 @@ export function downloadsOf(assets) {
 }
 
 /**
- * The page's line on platforms, from the installers the release has: "For Mac (Apple silicon), Windows (x64) and Linux
- * (x86_64, arm64).", in the downloads' order, and the unsigned Windows build's warning only when there is a Windows build.
- * With no installers (a build that couldn't read the release), all three, as Mail is built for them.
+ * The page's line on platforms, from the installers the release has: "For Linux (x86_64, arm64), Mac (Apple silicon)
+ * and Windows (x64).", in the downloads' order. With no installers (a build that couldn't read the release), all three,
+ * as Mail is built for them. The unsigned Windows build's warning is the Windows part's (WINDOWS_NOTE).
  */
 export function platformsLine(downloads) {
-    const list = downloads.length > 0 ? downloads : [{ system: 'mac', arch: 'arm64' }, { system: 'win', arch: 'x86_64' }, { system: 'linux', arch: 'x86_64' }, { system: 'linux', arch: 'arm64' }];
+    const list = downloads.length > 0 ? downloads : [{ system: 'linux', arch: 'x86_64' }, { system: 'linux', arch: 'arm64' }, { system: 'mac', arch: 'arm64' }, { system: 'win', arch: 'x86_64' }];
     const systems = [...new Set(list.map((d) => d.system))];
     const named = systems.map((system) =>
         `${systemLabel(system)} (${[...new Set(list.filter((d) => d.system === system).map((d) => archLabel(system, d.arch)))].join(', ')})`
     );
-    const line = `For ${named.length === 1 ? named[0] : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`}.`;
-    return systems.includes('win') ? `${line} The Windows build isn’t signed yet, so Windows warns the first time you run it.` : line;
+    return `For ${named.length === 1 ? named[0] : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`}.`;
 }
+
+/** Under the Windows Download button. */
+export const WINDOWS_NOTE = 'The Windows build isn’t signed yet, so Windows warns the first time you run it.';
 
 /** The SHA256SUMS file's link, when the release has one. */
 export const sumsOf = (assets) => uploaded(assets).find((a) => a.name === 'SHA256SUMS')?.browser_download_url;
@@ -96,7 +97,7 @@ const uploaded = (assets) =>
 
 /**
  * What the page's script picks from, as the JSON in its `<script type="application/json">`: the version and the
- * installers, without their names and checksums. Every `<` is escaped, so nothing in it (a tag with `</script>` in it,
+ * installers, without their names. Every `<` is escaped, so nothing in it (a tag with `</script>` in it,
  * say) can end the script it sits in.
  */
 export const picksJson = (release) =>
@@ -107,8 +108,7 @@ export const picksJson = (release) =>
 
 /**
  * The Download button for an installer: where it goes, what it says, and the line under it ("Version 0.1.1 · Apple
- * silicon · .dmg · 198 MB"). With none, it is the button to `fallback`, the release's page, and no line. On Linux the
- * other formats are under the commands (optionsOf), so a button names only its own.
+ * silicon · .dmg · 198 MB"). With none, it is the button to `fallback`, the release's page, and no line.
  */
 export function downloadButton(main, { version, fallback }) {
     if (!main) return { href: fallback, text: 'Download from the release page', line: null };
@@ -117,8 +117,8 @@ export function downloadButton(main, { version, fallback }) {
 }
 
 /**
- * The installer to offer first, from what the browser says about its system; or null when it can't tell (a phone or
- * tablet, say), and the page offers them all alike.
+ * The installer that suits the visitor, from what the browser says about its system; or null when it can't tell (a
+ * phone or tablet, say). The page shows every installer either way: the pick only marks the visitor's own (markOf).
  *
  * `said` is what the browser gives: `userAgent`, `platform` (navigator.platform and userAgentData's, which may name the
  * processor), `architecture` (userAgentData's high-entropy value, "arm" or "x86", where Chromium gives it) and
@@ -154,11 +154,13 @@ export function pickDownload(downloads, said = {}) {
     return { main };
 }
 
-// The Download section's options, one for each system and processor the release has installers for. On a Mac or
-// Windows the option is its Download button. On Linux it is a command to paste into a terminal, one for each package
-// format, with the packages themselves as downloads under it; a release with no .rpm or .deb has no command, and its
-// AppImage is the button. The page renders every option hidden; its script shows the visitor's (optionKey), and with
-// none, or without JavaScript, the section's button to the release page stays.
+// The Download section: a part for each system, Linux, Mac and Windows, always all three and in that order, and in each
+// an option for each processor the release has installers for. On a Mac or Windows the option is its Download button.
+// On Linux it is a command to paste into a terminal, one for each package format, with the packages themselves as files
+// under it; a release with no .rpm or .deb has no command, and its AppImage is the button. Linux's processors are a
+// switch (x86_64 | arm64) inside its part. The page shows all three parts, with or without JavaScript; its script only
+// marks the visitor's part (markPage), and on Linux starts the switch on their processor (linuxStart) and the commands
+// on their distribution.
 
 /**
  * The command that installs a Linux package from the release: dnf installs straight from the URL; apt needs the file
@@ -175,13 +177,44 @@ export function linuxCommand(d) {
 /** An option's key: its system and processor. */
 const keyOf = (d) => `${d.system}-${d.arch}`;
 
-/** The option to show for a pick (pickDownload's), and on Linux the format whose command it starts on; null for none. */
-export const optionKey = (pick) => (pick ? { key: keyOf(pick.main), format: pick.main.format } : null);
+/**
+ * What to mark for a pick (pickDownload's): the visitor's part (`system`), their option (`key`, its system and
+ * processor), and the format whose command the Linux commands start on; null for none, and nothing is marked.
+ */
+export const markOf = (pick) => (pick ? { system: pick.main.system, key: keyOf(pick.main), format: pick.main.format } : null);
+
+/**
+ * Marks the visitor's part in `doc` (the page, or anything with querySelectorAll): each `[data-part]` gets the class
+ * is-mine when it is theirs, and its "This computer" label (`[data-mine]`) shows only then. Every other mark is cleared
+ * first, so a later pick moves it, and null clears it. Only the mark changes: no part is hidden, shown or moved.
+ */
+export function markPage(doc, mark) {
+    for (const el of doc.querySelectorAll('[data-part]')) {
+        const is = el.dataset.part === mark?.system;
+        el.classList.toggle('is-mine', is);
+        const label = el.querySelector('[data-mine]');
+        if (label) label.hidden = !is;
+    }
+}
+
+/**
+ * The Linux processor the switch starts on, of the option `keys` it has: the visitor's when the pick is a Linux one the
+ * release has, else x86_64, else the first.
+ */
+export const linuxStart = (mark, keys) =>
+    keys.includes(mark?.key) ? mark.key : keys.includes('linux-x86_64') ? 'linux-x86_64' : keys[0];
+
+/** Copy's glyph, and the check it turns into for a moment once it has copied: stroke paths on a 24 px grid. */
+export const COPY_ICON = 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1';
+export const COPIED_ICON = 'M5 12.5l4.5 4.5L19 7.5';
+
+/** A file as the page lists it: its link and format, who it is for, and its size. */
+const fileOf = (d) => ({ href: d.url, format: FORMAT[d.format].label, for: FORMAT[d.format].for, size: d.size });
 
 /**
  * Every option, in the downloads' order: its key, its system and processor; on Linux its `commands` ({ format, distro,
- * command }) and `packages`, the line of downloads under them; and the Download `button` (downloadButton's) where
- * there is no command.
+ * command }); the Download `button` (downloadButton's) where there is no command; and on Linux its `files`, the packages
+ * under the commands.
  */
 export function optionsOf(downloads, { version, fallback }) {
     const keys = [...new Set(downloads.map(keyOf))];
@@ -196,30 +229,20 @@ export function optionsOf(downloads, { version, fallback }) {
             : [];
         if (commands.length === 0) {
             const main = ofKey.find((d) => d.format === 'AppImage') ?? ofKey[0];
-            return { key, system, arch, commands, button: downloadButton(main, { version, fallback }) };
+            return { key, system, arch, label: archLabel(system, arch), commands, button: downloadButton(main, { version, fallback }), files: [] };
         }
-        return { key, system, arch, commands, packages: packagesLine(ofKey) };
+        return { key, system, arch, label: archLabel(system, arch), commands, files: ofKey.map(fileOf) };
     });
 }
 
 /**
- * The line of downloads under the Linux commands, as text and links (`{ href, text }`): "Or download the .rpm
- * (170 MB), the .deb (183 MB) or the AppImage (213 MB, for any distribution)."
+ * The section's three parts, Linux, Mac and Windows, always all three and in that order: each its `system`, its `name`
+ * and its `options` (optionsOf's). A system the release has no installer for has no options, and the page links the
+ * release's page there instead.
  */
-function packagesLine(list) {
-    const line = ['Or download the '];
-    list.forEach((d, i) => {
-        if (i > 0) line.push(i === list.length - 1 ? ' or the ' : ', the ');
-        const facts = [d.size, d.format === 'AppImage' && `for ${FORMAT.AppImage.for}`].filter(Boolean);
-        line.push({ href: d.url, text: FORMAT[d.format].label }, facts.length > 0 ? ` (${facts.join(', ')})` : '');
-    });
-    line.push('.');
-    // Joined, so the text between two links is one string.
-    return line.reduce((parts, part) => {
-        if (typeof part === 'string' && typeof parts.at(-1) === 'string') parts[parts.length - 1] += part;
-        else parts.push(part);
-        return parts;
-    }, []);
+export function partsOf(downloads, { version, fallback }) {
+    const options = optionsOf(downloads, { version, fallback });
+    return SYSTEM_ORDER.map((system) => ({ system, name: systemLabel(system), options: options.filter((o) => o.system === system) }));
 }
 
 /**
