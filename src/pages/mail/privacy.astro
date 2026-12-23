@@ -7,7 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { MAIL_NAME } from '../../lib/mail';
 import { postDate } from '../../lib/posts';
 
-const UPDATED = '2026-12-20';
+const UPDATED = '2026-12-24';
 const POLICY = 'https://developers.google.com/terms/api-services-user-data-policy';
 const CONTACT = 'jasper@liberation-data.com';
 const CONNECTIONS = 'https://myaccount.google.com/connections';
@@ -30,17 +30,37 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
             <h2>Everything stays on your computer</h2>
             <p>
                 {MAIL_NAME} is a desktop app. There is no {MAIL_NAME} server. It copies your mail onto your computer and talks
-                to Gmail and to the other mail servers you add (Zoho Mail, iCloud Mail or any IMAP server). Your mail goes
-                nowhere else.
+                to Gmail, to Outlook (through Microsoft’s API) and to the other mail servers you add (Zoho Mail, iCloud Mail
+                or any IMAP server). Your mail goes nowhere else.
             </p>
             <p>
-                Your mail, its files and its search index are kept in {MAIL_NAME}’s data folder on your computer, which only your
+                Your mail, its files, its search index and any contacts it reads are kept in {MAIL_NAME}’s data folder on your computer, which only your
                 user account can read.
             </p>
             <p>
                 Pictures from the web in an email aren’t loaded until you click Load images. Loading them fetches them from the
                 sender’s servers, which can then tell that you opened the message; that’s why they wait for your click. To load
                 them in every message without asking, turn on Load pictures from the web, in Settings › Reading.
+            </p>
+
+            <h2>Contacts</h2>
+            <p>
+                If you turn on Suggest people from this account’s contacts, in Settings › Accounts, for a Google account,{' '}
+                {MAIL_NAME} asks Google for permission to read that account’s contacts. It reads their names, organisations and
+                email addresses, never their phone numbers, addresses, photos or notes. It keeps them on your computer to suggest
+                people as you write, and never changes them.
+            </p>
+            <p>
+                For an iCloud or Zoho account, the same setting reads that account’s contacts the same way, over CardDAV, with
+                the app password you gave {MAIL_NAME}.
+            </p>
+            <p>Turning the setting off deletes the copy. Signing out of the account deletes it too.</p>
+
+            <h2>Updates</h2>
+            <p>
+                Once a day, {MAIL_NAME} asks GitHub for its latest version. On macOS and Windows it downloads a new version from
+                GitHub. The check sends nothing about you or your mail. To turn it off, turn off Check for new versions every
+                day, in Settings › Updates.
             </p>
 
             <h2>Sender logos</h2>
@@ -54,7 +74,10 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
             <p>To turn this off, turn off Look up sender pictures, in Settings › Privacy. That also deletes the saved logos.</p>
 
             <h2>Your sign-ins</h2>
-            <p>When you sign in to a Google account, {MAIL_NAME} keeps that sign-in (its token) in your system’s keyring.</p>
+            <p>
+                When you sign in to a Google or Outlook account, {MAIL_NAME} keeps that sign-in (its token) in your system’s
+                keyring.
+            </p>
             <p>
                 For other mail servers, {MAIL_NAME} keeps the app password you give it in your system’s keyring too, and forgets
                 it when you sign out. It never writes a password to its settings or its logs.
@@ -69,24 +92,29 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
             <ul>
                 <li>never sold;</li>
                 <li>never used for ads;</li>
-                <li>never read by people.</li>
+                <li>never read by people;</li>
+                <li>never transferred to anyone;</li>
+                <li>never used to train AI models.</li>
             </ul>
             <p>
-                {MAIL_NAME}’s AI features, which come in a later release, run on your computer, through Fornax4j, a separate
-                model server on the same computer. Your mail is never sent to AI models anywhere else.
+                This version of {MAIL_NAME} sends your mail to no AI model. Its AI features, when they come, are off until you
+                turn them on. They run on your computer, through Fornax4j, a separate model server on the same computer, unless
+                you choose a cloud model, and they never train models.
             </p>
 
             <h2>What {MAIL_NAME} reads and changes in Gmail</h2>
             <p>
-                {MAIL_NAME} reads your messages and their attachments, your labels, your address, and the name Gmail sends your
-                mail under (send-as), to show, search and send your mail.
+                {MAIL_NAME} reads your messages and their attachments, your labels, your drafts, your address, and the name Gmail
+                sends your mail under (send-as), to show, search and send your mail. It reads your drafts to keep the one you’re
+                writing in step. If you turn on contact suggestions, it also reads your Google contacts, as described under
+                Contacts.
             </p>
             <p>Apart from the two changes below, it changes your Gmail only when you act. It:</p>
             <ul>
                 <li>sends the mail you write;</li>
                 <li>marks mail read or unread, and flags it (Gmail’s star);</li>
                 <li>moves mail to and from the Inbox, Archive and Trash;</li>
-                <li>moves mail in or out of Gmail’s Promotions and Updates tabs.</li>
+                <li>moves mail into Gmail’s Promotions and Updates tabs, or out of them into Gmail’s Primary tab.</li>
             </ul>
             <p>It makes two changes without you acting:</p>
             <ul>
@@ -108,13 +136,17 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
 
             <h2>Signing out</h2>
             <p>
-                Signing out deletes that account’s mail, files and search index from your computer. Your mail stays
+                Signing out deletes that account’s mail, files, search index and contacts from your computer. Your mail stays
                 with your mail provider. To remove everything, sign out of every account, or delete {MAIL_NAME}’s data folder.
             </p>
             <p>
-                Signing out of a Google account also ends {MAIL_NAME}’s access to it. If it can’t reach Google, it tells
+                Signing out of a Google account also ends {MAIL_NAME}’s access to it, contacts included. If it can’t reach Google, it tells
                 you, and you can remove the access under your Google Account, Security,{' '}
                 <a href={CONNECTIONS}>Your connections to third-party apps</a>.
+            </p>
+            <p>
+                Signing out of an Outlook account forgets its sign-in, but {MAIL_NAME}’s access stays at Microsoft until you
+                remove it in your Microsoft account; {MAIL_NAME} doesn’t revoke it there.
             </p>
             <p>
                 Signing out of another mail server forgets its password. There is no access to revoke, and your mail stays on
