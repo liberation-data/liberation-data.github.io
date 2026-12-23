@@ -1,7 +1,7 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COPIED_ICON, COPY_ICON, FORMAT, WINDOWS_NOTE, copyText, downloadButton, downloadsOf, linuxCommand, linuxStart, markOf, markPage, optionsOf, partsOf, pickDownload, picksJson, platformsLine, sumsOf, tabStep } from '../src/lib/mail-downloads.mjs';
+import { COPIED_ICON, COPY_ICON, FORMAT, WINDOWS_NOTE, announce, chooseTab, copyText, downloadButton, downloadsOf, linuxCommand, linuxStart, markOf, markPage, optionsOf, partsOf, pickDownload, picksJson, platformsLine, startTabs, sumsOf, tabStep } from '../src/lib/mail-downloads.mjs';
 
 // The /mail/ page's downloads: which of a release's assets are offered, the one picked for a visitor, and the build's
 // fallback when GitHub can't be read. The assets are Liberation Mail 0.1.1's, names and sizes, which still carries an
@@ -347,7 +347,6 @@ test('Copy is an icon button named Copy, with a tooltip, its glyph turning to a 
     assert.match(COPY_ICON, /^M9 9h10/);
     assert.equal(COPIED_ICON, 'M5 12.5l4.5 4.5L19 7.5');
     assert.match(SCRIPT, /setAttribute\('d', ok \? COPIED_ICON : COPY_ICON\)/);
-    assert.match(SCRIPT, /textContent = ok \? 'Copied'/);
     assert.match(SCRIPT, /2000\)/);
 });
 
@@ -426,4 +425,63 @@ test('Copy uses the clipboard when it may, and the older copy when it may not, w
         assert.deepEqual(doc.body.children, []);
         assert.equal(doc.activeElement, doc.copy);
     }
+});
+
+test('without JavaScript every panel is shown, so every processor\'s commands and files can be read', () => {
+    // No panel is rendered hidden: the script hides the others when it starts each tab list on its selected tab.
+    for (const line of SECTION.split('\n').filter((l) => /role=\{archs \? 'tabpanel'|<pre role="tabpanel"/.test(l))) {
+        assert.doesNotMatch(line, /\bhidden\b/, line);
+    }
+    assert.match(SCRIPT, /startTabs\(document\)/);
+});
+
+// A tab list just big enough for chooseTab and startTabs: tabs that each control a panel, by id.
+const fakeTabs = (keys, selected = 0) => {
+    const panels = Object.fromEntries(keys.map((k) => [`panel-${k}`, { hidden: false }]));
+    const list = { tabs: [] };
+    list.tabs = keys.map((k, i) => {
+        const attrs = { 'aria-controls': `panel-${k}`, 'aria-selected': String(i === selected) };
+        return { key: k, parentElement: list, tabIndex: i === selected ? 0 : -1, attrs, getAttribute: (a) => attrs[a], setAttribute: (a, v) => { attrs[a] = v; } };
+    });
+    list.querySelectorAll = () => list.tabs;
+    list.querySelector = () => list.tabs.find((t) => t.attrs['aria-selected'] === 'true') ?? null;
+    return { list, panels };
+};
+const fakeDoc = (...groups) => ({
+    getElementById: (id) => groups.map((g) => g.panels[id]).find(Boolean) ?? null,
+    querySelectorAll: () => groups.map((g) => g.list)
+});
+const state = ({ list, panels }) => list.tabs.map((t) => [t.key, t.attrs['aria-selected'], t.tabIndex, panels[t.attrs['aria-controls']].hidden]);
+
+test('a tab is chosen alone: aria-selected, the one tab in the Tab order, and the only panel shown', () => {
+    const archs = fakeTabs(['linux-x86_64', 'linux-arm64']);
+    const distros = fakeTabs(['rpm', 'deb']);
+    const doc = fakeDoc(archs, distros);
+    startTabs(doc);
+    assert.deepEqual(state(archs), [['linux-x86_64', 'true', 0, false], ['linux-arm64', 'false', -1, true]]);
+    assert.deepEqual(state(distros), [['rpm', 'true', 0, false], ['deb', 'false', -1, true]]);
+    // Both lists are switched the same way, and one doesn't touch the other's.
+    chooseTab(archs.list.tabs[1], doc);
+    chooseTab(distros.list.tabs[1], doc);
+    assert.deepEqual(state(archs), [['linux-x86_64', 'false', -1, true], ['linux-arm64', 'true', 0, false]]);
+    assert.deepEqual(state(distros), [['rpm', 'false', -1, true], ['deb', 'true', 0, false]]);
+});
+
+test('the visitor\'s distribution is the tab every Linux processor starts on, not only their own processor\'s', () => {
+    // So switching an Ubuntu visitor to arm64 still shows, and copies, the apt command.
+    assert.match(SCRIPT, /querySelectorAll<HTMLButtonElement>\(`\[data-part="linux"\] \[role="tab"\]\[data-format="\$\{pick\.format\}"\]`\)/);
+    // Copy copies the command its own block shows.
+    assert.match(SCRIPT, /button\.closest\('\[data-code\]'\)!\.querySelector<HTMLElement>\('\[role="tabpanel"\]:not\(\[hidden\]\)'\)/);
+});
+
+test('Copy clicked twice says "Copied" twice: the live region changes each time, so it is announced again', () => {
+    const region = { textContent: '' };
+    announce(region, 'Copied');
+    const first = region.textContent;
+    announce(region, 'Copied');
+    assert.notEqual(region.textContent, first);
+    assert.equal(region.textContent.trim(), 'Copied');
+    announce(region, 'Copied');
+    assert.equal(region.textContent, first);
+    assert.match(SCRIPT, /announce\(copied, ok \? 'Copied'/);
 });

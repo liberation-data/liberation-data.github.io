@@ -158,9 +158,9 @@ export function pickDownload(downloads, said = {}) {
 // an option for each processor the release has installers for. On a Mac or Windows the option is its Download button.
 // On Linux it is a command to paste into a terminal, one for each package format, with the packages themselves as files
 // under it; a release with no .rpm or .deb has no command, and its AppImage is the button. Linux's processors are a
-// switch (x86_64 | arm64) inside its part. The page shows all three parts, with or without JavaScript; its script only
-// marks the visitor's part (markPage), and on Linux starts the switch on their processor (linuxStart) and the commands
-// on their distribution.
+// switch (x86_64 | arm64) inside its part. The page shows all three parts, and without JavaScript every processor and
+// command too; its script turns the switch and the commands into tabs (startTabs), marks the visitor's part
+// (markPage), and on Linux starts the switch on their processor (linuxStart) and the commands on their distribution.
 
 /**
  * The command that installs a Linux package from the release: dnf installs straight from the URL; apt needs the file
@@ -253,6 +253,39 @@ export function tabStep(key, at, count) {
     const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: count - 1 }[key];
     return to === undefined ? undefined : (to + count) % count;
 }
+
+/**
+ * Chooses `tab` in its tab list (Linux's processors, or a command block's distributions; both work alike): it alone is
+ * aria-selected and in the Tab order, and only its panel (its aria-controls) is shown. `doc` is the document.
+ */
+export function chooseTab(tab, doc) {
+    for (const t of tab.parentElement.querySelectorAll('[role="tab"]')) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = doc.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+    }
+}
+
+/**
+ * Starts every tab list in `doc` on its selected tab, hiding the other panels. The page renders every panel shown, so
+ * without JavaScript every processor's commands and files can still be read.
+ */
+export function startTabs(doc) {
+    for (const list of doc.querySelectorAll('[role="tablist"]')) {
+        const tab = list.querySelector('[role="tab"][aria-selected="true"]');
+        if (tab) chooseTab(tab, doc);
+    }
+}
+
+/**
+ * Puts `text` in the live `region` so it is said: the same text twice running (Copy clicked again) gets a no-break
+ * space, as a region whose text doesn't change says nothing.
+ */
+export const announce = (region, text) => {
+    region.textContent = region.textContent === text ? `${text}\u00a0` : text;
+};
 
 /**
  * Copies `text`, and says whether it did. The clipboard first; outside a secure context, or with its permission denied,

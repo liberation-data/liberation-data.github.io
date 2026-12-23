@@ -73,7 +73,7 @@ const EVERYDAY = [
 // The latest release's installers, read at build time; undefined when the build couldn't read them.
 const mail = await mailRelease();
 const downloads = mail?.downloads ?? [];
-// What the script picks from, to mark the visitor's part: the installers, without their checksums, escaped so the JSON
+// What the script picks from, to mark the visitor's part: the installers, without their names, escaped so the JSON
 // can't end its script.
 const PICKS = picksJson(mail);
 // The section's three parts; with no release, the button to the releases page instead.
@@ -228,7 +228,8 @@ const ELEMENTS = [
                     <div class="parts">
                         {PARTS.map((part) => {
                             // Linux's processors are a switch when there are two: the first (x86_64) is on until the
-                            // script starts it on the visitor's.
+                            // script starts it on the visitor's. Every panel is rendered shown, so without JavaScript
+                            // every command and file can be read; the script hides the others (startTabs).
                             const archs = part.system === 'linux' && part.options.length > 1;
                             return (
                                 <div class:list={['part', part.system]} data-part={part.system} role="group" aria-labelledby={`part-${part.system}`}>
@@ -249,8 +250,8 @@ const ELEMENTS = [
                                     {part.system === 'linux' && part.options.some((o) => o.commands.length > 0) && (
                                         <p class="info">To install it, paste a command into a terminal.</p>
                                     )}
-                                    {part.options.map((o, i) => (
-                                        <div class="option" data-option={o.key} id={`option-${o.key}`} role={archs ? 'tabpanel' : undefined} aria-labelledby={archs ? `arch-${o.key}` : undefined} hidden={archs && i !== 0}>
+                                    {part.options.map((o) => (
+                                        <div class="option" data-option={o.key} id={`option-${o.key}`} role={archs ? 'tabpanel' : undefined} aria-labelledby={archs ? `arch-${o.key}` : undefined}>
                                             {o.button && (
                                                 <Fragment>
                                                     <a class="button primary" href={o.button.href}>{o.button.text}</a>
@@ -271,7 +272,7 @@ const ELEMENTS = [
                                                             </button>
                                                         </div>
                                                         {o.commands.map((c, n) => (
-                                                            <pre role="tabpanel" id={`cmd-${o.key}-${c.format}`} aria-labelledby={`tab-${o.key}-${c.format}`} tabindex="0" hidden={n !== 0}><code>{c.command}</code></pre>
+                                                            <pre role="tabpanel" id={`cmd-${o.key}-${c.format}`} aria-labelledby={`tab-${o.key}-${c.format}`} tabindex="0"><code>{c.command}</code></pre>
                                                         ))}
                                                     </div>
                                                     <p class="say">Or download a file:</p>
@@ -322,10 +323,11 @@ const ELEMENTS = [
 </Base>
 
 <script>
-    // The Download section shows every part, with or without JavaScript. When the browser says which system it is, this
-    // marks the visitor's part ("This computer"), and on Linux starts the processor switch on theirs and the commands on
-    // their distribution. It never hides, shows or moves a part.
-    import { COPIED_ICON, COPY_ICON, copyText, linuxStart, markOf, markPage, pickDownload, tabStep } from '../../lib/mail-downloads.mjs';
+    // The Download section shows every part, with or without JavaScript, and without it every tab panel too. This starts
+    // each tab list on its selected tab (startTabs), hiding the other panels. When the browser says which system it is,
+    // it marks the visitor's part ("This computer"), and on Linux starts the processor switch on theirs and the commands,
+    // for every processor, on their distribution. It never hides, shows or moves a part.
+    import { COPIED_ICON, COPY_ICON, announce, chooseTab, copyText, linuxStart, markOf, markPage, pickDownload, startTabs, tabStep } from '../../lib/mail-downloads.mjs';
 
     const data = document.getElementById('mail-picks');
     const parts = [...document.querySelectorAll<HTMLElement>('[data-part]')];
@@ -334,15 +336,8 @@ const ELEMENTS = [
     };
 
     // A tab list's tabs: Linux's processors, and a command block's distributions, the arrows moving between them.
-    const choose = (tab: HTMLButtonElement) => {
-        const tabs = [...tab.parentElement!.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-        for (const t of tabs) {
-            const on = t === tab;
-            t.setAttribute('aria-selected', String(on));
-            t.tabIndex = on ? 0 : -1;
-            document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
-        }
-    };
+    const choose = (tab: HTMLButtonElement) => chooseTab(tab, document);
+    startTabs(document);
     for (const list of document.querySelectorAll<HTMLElement>('[role="tablist"]')) {
         const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
         list.addEventListener('click', (event) => {
@@ -370,7 +365,7 @@ const ELEMENTS = [
             const shown = button.closest('[data-code]')!.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])');
             const ok = await copyText(shown?.textContent ?? '', { clipboard: navigator.clipboard, doc: document });
             glyph?.setAttribute('d', ok ? COPIED_ICON : COPY_ICON);
-            if (copied) copied.textContent = ok ? 'Copied' : 'Couldn’t copy. Select the command and copy it.';
+            if (copied) announce(copied, ok ? 'Copied' : 'Couldn’t copy. Select the command and copy it.');
             clearTimeout(timer);
             timer = window.setTimeout(() => {
                 glyph?.setAttribute('d', COPY_ICON);
@@ -396,9 +391,10 @@ const ELEMENTS = [
             const start = linuxStart(pick, archs.map((a) => a.dataset.arch!));
             const arch = archs.find((a) => a.dataset.arch === start);
             if (arch) choose(arch);
-            const option = pick && document.querySelector<HTMLElement>(`[data-option="${pick.key}"]`);
-            const tab = option?.querySelector<HTMLButtonElement>(`[role="tab"][data-format="${pick!.format}"]`);
-            if (tab) choose(tab);
+            // Every processor's commands start on the visitor's distribution, so switching processor keeps it.
+            if (pick?.system === 'linux') {
+                for (const tab of document.querySelectorAll<HTMLButtonElement>(`[data-part="linux"] [role="tab"][data-format="${pick.format}"]`)) choose(tab);
+            }
         };
         mark();
         // Chromium names the processor only when asked: an arm Linux machine says "x86_64" otherwise. Its answer moves
