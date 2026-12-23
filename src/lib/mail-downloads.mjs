@@ -107,11 +107,10 @@ export const picksJson = (release) =>
 
 /**
  * The Download button for a pick: where it goes, what it says, and the line under it (text, and links to the other
- * formats as `{ href, text }`). With no pick, it is the plain Download to `fallback`, the release's page, and no line:
- * so a later, better answer from the browser that has no pick puts the button back rather than leaving an earlier one.
+ * formats as `{ href, text }`). With no pick, it is the button to `fallback`, the release's page, and no line.
  */
 export function downloadButton(pick, { version, fallback }) {
-    if (!pick) return { href: fallback, text: 'Download', line: null };
+    if (!pick) return { href: fallback, text: 'Download from the release page', line: null };
     const { main, also } = pick;
     const facts = [version && `Version ${version}`, archLabel(main.system, main.arch), FORMAT[main.format].label, main.size].filter(Boolean);
     // Text and links in turn: the other formats' links, each with who it's for.
@@ -160,4 +159,70 @@ export function pickDownload(downloads, said = {}) {
         : /Ubuntu|Debian|Mint|CrOS/i.test(userAgent) ? 'deb' : 'AppImage';
     const main = ofArch.find((d) => d.format === format) ?? ofArch.find((d) => d.format === 'AppImage') ?? ofArch[0];
     return { main, also: ofArch.filter((d) => d !== main) };
+}
+
+// The Download section's options, one for each system and processor the release has installers for. On a Mac or
+// Windows the option is its Download button. On Linux it is a command to paste into a terminal, one for each package
+// format, with the packages themselves as downloads under it; a release with no .rpm or .deb has no command, and its
+// AppImage is the button. The page renders every option hidden; its script shows the visitor's (optionKey), and with
+// none, or without JavaScript, the section's button to the release page stays.
+
+/** Who a package's command is for, by format. */
+const DISTRO = { rpm: 'Fedora, RHEL', deb: 'Debian, Ubuntu' };
+
+/**
+ * The command that installs a Linux package from the release: dnf installs straight from the URL; apt needs the file
+ * local first, so curl saves it under its own name. Undefined for a format with no package manager (the AppImage).
+ */
+export function linuxCommand(d) {
+    if (d.format === 'rpm') return `sudo dnf install ${d.url}`;
+    if (d.format === 'deb') return `curl -LO ${d.url} && sudo apt install ./${d.url.split('/').pop()}`;
+    return undefined;
+}
+
+/** An option's key: its system and processor. */
+const keyOf = (d) => `${d.system}-${d.arch}`;
+
+/** The option to show for a pick (pickDownload's), and on Linux the format whose command it starts on; null for none. */
+export const optionKey = (pick) => (pick ? { key: keyOf(pick.main), format: pick.main.format } : null);
+
+/**
+ * Every option, in the downloads' order: its key, its system and processor; on Linux its `commands` ({ format, distro,
+ * command }) and `packages`, the line of downloads under them; and the Download `button` (downloadButton's) where
+ * there is no command.
+ */
+export function optionsOf(downloads, { version, fallback }) {
+    const keys = [...new Set(downloads.map(keyOf))];
+    return keys.map((key) => {
+        const ofKey = downloads.filter((d) => keyOf(d) === key);
+        const { system, arch } = ofKey[0];
+        const commands = system === 'linux'
+            ? ofKey.flatMap((d) => (linuxCommand(d) ? [{ format: d.format, distro: DISTRO[d.format], command: linuxCommand(d) }] : []))
+            : [];
+        if (commands.length === 0) {
+            const main = ofKey.find((d) => d.format === 'AppImage') ?? ofKey[0];
+            return { key, system, arch, commands, button: downloadButton({ main, also: [] }, { version, fallback }) };
+        }
+        return { key, system, arch, commands, packages: packagesLine(ofKey) };
+    });
+}
+
+/**
+ * The line of downloads under the Linux commands, as text and links (`{ href, text }`): "Or download the .rpm
+ * (170 MB), the .deb (183 MB) or the AppImage (213 MB, for any distribution)."
+ */
+function packagesLine(list) {
+    const line = ['Or download the '];
+    list.forEach((d, i) => {
+        if (i > 0) line.push(i === list.length - 1 ? ' or the ' : ', the ');
+        const facts = [d.size, d.format === 'AppImage' && `for ${FORMAT.AppImage.for}`].filter(Boolean);
+        line.push({ href: d.url, text: FORMAT[d.format].label }, facts.length > 0 ? ` (${facts.join(', ')})` : '');
+    });
+    line.push('.');
+    // Joined, so the text between two links is one string.
+    return line.reduce((parts, part) => {
+        if (typeof part === 'string' && typeof parts.at(-1) === 'string') parts[parts.length - 1] += part;
+        else parts.push(part);
+        return parts;
+    }, []);
 }

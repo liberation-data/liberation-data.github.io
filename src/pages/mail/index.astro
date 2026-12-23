@@ -1,14 +1,17 @@
 ---
 // Liberation Mail's product page: a desktop mail client built on Liberation Data's four elements, with local storage
-// through Drivine and local models through Fornax4j. The latest release is an early one: the hero offers its download
-// and says it's early. The build reads the release (mailRelease in src/lib/mail.ts); the script at the end picks the
-// visitor's installer for the Download button, and every installer sits under Other downloads, each with its checksum.
-// Without JavaScript, or when the browser doesn't say its system, the button leads to the release's page; a build that
-// can't read the release links the releases page and leaves Other downloads out. Keep it a product page: the roadmap
+// through Drivine and local models through Fornax4j. The hero stays clean: its Download link leads to the Download
+// section (#download), which says the release is early. The build reads the release (mailRelease in src/lib/mail.ts)
+// and renders an option for each system (optionsOf in src/lib/mail-downloads.mjs), all hidden; the script at the end
+// shows the visitor's. On a Mac or Windows that is its Download button; on Linux, the command that installs the package
+// for the visitor's distribution, with the packages as downloads under it. Every installer sits under Other downloads,
+// each with its checksum. Without JavaScript, or when the browser doesn't say its system, the section's button leads to
+// the release's page; a build that can't read the release links the releases page and leaves Other downloads out.
+// Keep it a product page: the roadmap
 // lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in the release, or planned in its
 // repository's issues and marked as later: in 0.1.1 the local models aren't used yet (the app's About says so), so the
 // intelligent features, the Fornax4j card and voice (Mauna) all say they come in a later release. Gmail sign-in works,
-// with Google's unverified-app warning until its review of the app completes; the hero says how to get past it, without
+// with Google's unverified-app warning until its review of the app completes; the Download section says how to get past it, without
 // quoting the warning's words for the app, which Google's review may change. Screenshots come only from the prototype's
 // made-up mail (src/assets/mail), never a real mailbox, drawn as the Linux desktop app's window (Mail's
 // scripts/site-shots.mjs); captions say what each shows. The hero's picture sits beside them. The app's name and source
@@ -16,7 +19,7 @@
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { MAIL_NAME, MAIL_RELEASES, MAIL_SOURCE, mailRelease } from '../../lib/mail';
-import { FORMAT, archLabel, picksJson, platformsLine, systemLabel } from '../../lib/mail-downloads.mjs';
+import { FORMAT, archLabel, downloadButton, optionsOf, picksJson, platformsLine, systemLabel } from '../../lib/mail-downloads.mjs';
 import { ICONS } from '../../lib/elements';
 import inbox from '../../assets/mail/inbox-reader.png';
 import answer from '../../assets/mail/answer.png';
@@ -76,6 +79,11 @@ const label = (d: (typeof downloads)[number]): string => {
 };
 // What the script picks from: the installers, without their checksums, escaped so the JSON can't end its script.
 const PICKS = picksJson(mail);
+// The section's options, one per system and processor, and its button to the release's page, shown when the script
+// has no option for the visitor (or doesn't run).
+const fallback = mail?.url ?? MAIL_RELEASES;
+const OPTIONS = optionsOf(downloads, { version: mail?.version, fallback });
+const RELEASE_BUTTON = downloadButton(null, { fallback });
 
 // The four elements, as the home page's project cards draw them. The local models (Fornax4j) and voice (Mauna) come in a
 // later release, and their cards say so.
@@ -99,40 +107,9 @@ const ELEMENTS = [
                     summaries and AI-assisted writing follow in later releases, on models that run there too.
                 </p>
                 <div class="actions">
-                    <a class="button primary" href={mail?.url ?? MAIL_RELEASES} data-download>Download</a>
+                    <a class="button primary" href="#download">Download</a>
                     <a class="button ghost" href={MAIL_SOURCE}>Source on GitHub</a>
                 </div>
-                <p class="picked" data-picked hidden></p>
-                <script type="application/json" id="mail-picks" set:html={PICKS} />
-                {mail && (
-                    <details class="other">
-                        <summary>Other downloads</summary>
-                        <ul>
-                            {downloads.map((d) => (
-                                <li>
-                                    <a href={d.url}>{label(d)}</a>
-                                    <span class="meta">
-                                        {d.size && <span class="size">{d.size}</span>}
-                                        {d.sum && <a class="sum" href={d.sum} aria-label={`SHA-256 checksum of ${label(d)}`}>SHA-256</a>}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                        <p class="sums">
-                            {mail.sums && <Fragment><a href={mail.sums}>All checksums</a> (SHA256SUMS) · </Fragment>}
-                            <a href={mail.url}>Release notes for {mail.version}</a>
-                        </p>
-                    </details>
-                )}
-                <p class="status">
-                    {mail ? `Version ${mail.version} is an early release, for trying out.` : 'The latest version is an early release, for trying out.'}{' '}
-                    {platformsLine(downloads)}
-                </p>
-                <p class="status">
-                    Signing in with Gmail shows a warning for now, because Google hasn’t finished checking {MAIL_NAME}. To go
-                    on, choose Advanced, then the “Go to … (unsafe)” link. Either way, {MAIL_NAME} keeps your mail on your own
-                    computer. Zoho, iCloud and other IMAP accounts don’t see this warning.
-                </p>
                 <ul class="facts">
                     <li>Gmail, Zoho, iCloud or any IMAP server</li>
                     <li>Apache 2.0 licence</li>
@@ -238,6 +215,80 @@ const ELEMENTS = [
             </div>
         </section>
 
+        <section class="download" id="download" aria-labelledby="download-title">
+            <div class="wrap">
+                <p class="eyebrow">Download</p>
+                <h2 id="download-title">Try {MAIL_NAME}</h2>
+                <p class="lead">
+                    {mail ? `Version ${mail.version} is an early release, for trying out.` : 'The latest version is an early release, for trying out.'}{' '}
+                    {platformsLine(downloads)}
+                </p>
+                <div class="get" data-options>
+                    <div class="option" data-option="release">
+                        <a class="button primary" href={RELEASE_BUTTON.href}>{RELEASE_BUTTON.text}</a>
+                    </div>
+                    {OPTIONS.map((o) => (
+                        <div class="option" data-option={o.key} hidden>
+                            {o.button && (
+                                <Fragment>
+                                    <a class="button primary" href={o.button.href}>{o.button.text}</a>
+                                    {o.button.line && <p class="picked">{o.button.line.join('')}</p>}
+                                </Fragment>
+                            )}
+                            {o.commands.length > 0 && (
+                                <Fragment>
+                                    <p class="say" id={`say-${o.key}`}>To install it, paste this into a terminal:</p>
+                                    <div class="code" data-code>
+                                        <div class="code-bar">
+                                            <div role="tablist" aria-labelledby={`say-${o.key}`}>
+                                                {o.commands.map((c, i) => (
+                                                    <button type="button" role="tab" id={`tab-${o.key}-${c.format}`} aria-controls={`cmd-${o.key}-${c.format}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-format={c.format}>{c.distro}</button>
+                                                ))}
+                                            </div>
+                                            <button type="button" class="copy" data-copy aria-label="Copy the install command">Copy</button>
+                                        </div>
+                                        {o.commands.map((c, i) => (
+                                            <pre role="tabpanel" id={`cmd-${o.key}-${c.format}`} aria-labelledby={`tab-${o.key}-${c.format}`} tabindex="0" hidden={i !== 0}><code>{c.command}</code></pre>
+                                        ))}
+                                    </div>
+                                    <p class="picked">
+                                        {o.packages!.map((part) => (typeof part === 'string' ? part : <a href={part.href}>{part.text}</a>))}
+                                    </p>
+                                </Fragment>
+                            )}
+                        </div>
+                    ))}
+                    <p class="copied" role="status" data-copied></p>
+                </div>
+                <script type="application/json" id="mail-picks" set:html={PICKS} />
+                {mail && (
+                    <details class="other">
+                        <summary>Other downloads</summary>
+                        <ul>
+                            {downloads.map((d) => (
+                                <li>
+                                    <a href={d.url}>{label(d)}</a>
+                                    <span class="meta">
+                                        {d.size && <span class="size">{d.size}</span>}
+                                        {d.sum && <a class="sum" href={d.sum} aria-label={`SHA-256 checksum of ${label(d)}`}>SHA-256</a>}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p class="sums">
+                            {mail.sums && <Fragment><a href={mail.sums}>All checksums</a> (SHA256SUMS) · </Fragment>}
+                            <a href={mail.url}>Release notes for {mail.version}</a>
+                        </p>
+                    </details>
+                )}
+                <p class="note">
+                    Signing in with Gmail shows a warning for now, because Google hasn’t finished checking {MAIL_NAME}. To go
+                    on, choose Advanced, then the “Go to … (unsafe)” link. Either way, {MAIL_NAME} keeps your mail on your own
+                    computer. Zoho, iCloud and other IMAP accounts don’t see this warning.
+                </p>
+            </div>
+        </section>
+
         <section class="privacy">
             <div class="wrap">
                 <p class="eyebrow">Privacy</p>
@@ -254,42 +305,101 @@ const ELEMENTS = [
 </Base>
 
 <script>
-    // The Download button: the installer for the visitor's system, when the browser says which, with its version and size
-    // beside it, and on Linux the other formats. Otherwise, and without JavaScript, it stays the release's page.
-    import { downloadButton, pickDownload } from '../../lib/mail-downloads.mjs';
+    // The Download section: the visitor's option, when the browser says which system it is, on Linux starting on the
+    // command for their distribution. Otherwise, and without JavaScript, the button to the release's page stays.
+    import { optionKey, pickDownload } from '../../lib/mail-downloads.mjs';
 
     const data = document.getElementById('mail-picks');
-    const button = document.querySelector<HTMLAnchorElement>('[data-download]');
-    const picked = document.querySelector<HTMLElement>('[data-picked]');
+    const options = [...document.querySelectorAll<HTMLElement>('[data-option]')];
     const nav = navigator as Navigator & {
         userAgentData?: { platform?: string; getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string }> };
     };
 
-    if (data && button && picked) {
-        const { version, downloads } = JSON.parse(data.textContent ?? '{}');
-        const fallback = button.href;
+    // A command block's tabs: one per distribution, the arrows moving between them as a tab list's do.
+    const choose = (tab: HTMLButtonElement) => {
+        const tabs = [...tab.parentElement!.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        for (const t of tabs) {
+            const on = t === tab;
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+        }
+    };
+    for (const list of document.querySelectorAll<HTMLElement>('[role="tablist"]')) {
+        const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        list.addEventListener('click', (event) => {
+            const tab = (event.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
+            if (tab) choose(tab);
+        });
+        list.addEventListener('keydown', (event) => {
+            const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+            const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[event.key];
+            if (at < 0 || to === undefined) return;
+            event.preventDefault();
+            const tab = tabs[(to + tabs.length) % tabs.length];
+            choose(tab);
+            tab.focus();
+        });
+    }
+
+    // Copy copies the command shown, and says so for a moment, out loud too.
+    const copied = document.querySelector<HTMLElement>('[data-copied]');
+    const copy = async (text: string) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch {
+            // Outside a secure context, or with the permission denied, the older command still copies.
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.readOnly = true;
+            area.style.cssText = 'position: fixed; top: 0; opacity: 0;';
+            document.body.append(area);
+            area.select();
+            try {
+                return document.execCommand('copy');
+            } catch {
+                return false;
+            } finally {
+                area.remove();
+            }
+        }
+    };
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+        let timer: number | undefined;
+        button.addEventListener('click', async () => {
+            const shown = button.closest('[data-code]')!.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])');
+            const ok = await copy(shown?.textContent ?? '');
+            button.textContent = ok ? 'Copied' : 'Copy';
+            if (copied) copied.textContent = ok ? 'Copied the install command.' : 'Couldn’t copy. Select the command and copy it.';
+            clearTimeout(timer);
+            timer = window.setTimeout(() => {
+                button.textContent = 'Copy';
+                if (copied) copied.textContent = '';
+            }, 2000);
+        });
+    }
+
+    if (data && options.length > 0) {
+        const { downloads } = JSON.parse(data.textContent ?? '{}');
         const said = {
             userAgent: navigator.userAgent,
             // Both: userAgentData's says only "Linux"; navigator.platform may also name the processor.
             platform: `${nav.userAgentData?.platform ?? ''} ${navigator.platform}`,
             touchPoints: navigator.maxTouchPoints
         };
+        // Shows the visitor's option, or the release button when there is none: so a later answer with none puts the
+        // release button back, rather than leaving an earlier option that won't run.
         const show = (more = {}) => {
-            const { href, text, line } = downloadButton(pickDownload(downloads, { ...said, ...more }), { version, fallback });
-            button.href = href;
-            button.textContent = text;
-            picked.replaceChildren(...(line ?? []).map((part) => {
-                if (typeof part === 'string') return part;
-                const link = document.createElement('a');
-                link.href = part.href;
-                link.textContent = part.text;
-                return link;
-            }));
-            picked.hidden = !line;
+            const offer = optionKey(pickDownload(downloads, { ...said, ...more }));
+            const shown = options.find((o) => o.dataset.option === offer?.key) ?? options.find((o) => o.dataset.option === 'release');
+            for (const o of options) o.hidden = o !== shown;
+            const tab = offer && shown?.querySelector<HTMLButtonElement>(`[role="tab"][data-format="${offer.format}"]`);
+            if (tab) choose(tab);
         };
         show();
         // Chromium names the processor only when asked: an arm Linux machine says "x86_64" otherwise. Its answer replaces
-        // the first pick, or puts the button back when it has none.
+        // the first pick, or puts the release button back when it has none.
         nav.userAgentData?.getHighEntropyValues?.(['architecture'])
             .then(({ architecture }) => { if (architecture) show({ architecture }); })
             .catch(() => {});
@@ -317,27 +427,6 @@ const ELEMENTS = [
     .button.ghost { color: #fff; border: 1px solid rgba(255, 255, 255, 0.55); }
     .button.ghost:hover, .button.ghost:focus-visible { background: rgba(255, 255, 255, 0.1); color: #fff; }
     .button:focus-visible { outline: 2px solid var(--air); outline-offset: 2px; }
-    /* The installer the script picked, then the rest folded under Other downloads, on a shade of their own so the list
-       reads over the sky. */
-    /* At most 28em, so on a wide screen the line ends before the shade thins towards the eagle's wingtip: past that, its
-       links fall under 4.5:1 (measured 3.8:1 at the column's end at 1440 px). */
-    .hero .picked { max-width: 28em; margin: -8px 0 16px; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
-    /* The script makes the picked line's links, so they carry no scope of their own: :global. */
-    .hero .picked :global(a), .other a { color: var(--air); }
-    .hero .picked :global(a:hover), .hero .picked :global(a:focus-visible), .other a:hover, .other a:focus-visible { color: #fff; }
-    .other { margin: 0 0 24px; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
-    .other summary { cursor: pointer; width: fit-content; font-weight: 500; color: #fff; }
-    .other summary:focus-visible { outline: 2px solid var(--air); outline-offset: 2px; border-radius: 4px; }
-    .other[open] summary { margin-bottom: 12px; }
-    .other ul, .other .sums { background: rgba(8, 14, 25, 0.6); }
-    .other ul { margin: 0; padding: 16px 16px 8px; list-style: none; display: grid; gap: 8px; border-radius: 12px 12px 0 0; }
-    .other li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-    .other .meta { display: inline-flex; gap: 12px; white-space: nowrap; }
-    .other .size { color: rgba(255, 255, 255, 0.7); }
-    .other .sum { font-size: 14px; }
-    .other .sums { margin: 0; padding: 8px 16px 16px; border-radius: 0 0 12px 12px; }
-    /* The release's status and platforms: plain text under the buttons, quieter than the lead. */
-    .hero .status { margin: 0 0 24px; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
     .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; font-size: 15px; color: rgba(255, 255, 255, 0.86); }
     .facts a { color: var(--air); }
     .facts a:hover, .facts a:focus-visible { color: #fff; }
@@ -353,12 +442,6 @@ const ELEMENTS = [
         .hero-text { padding: 112px 0 64px; }
         .hero .lead { font-size: 18px; }
         .intro { padding: 48px 16px; }
-        /* On a phone, the downloads' links and their disclosure are 44 px tall to the touch. */
-        .other summary { line-height: 44px; } /* a summary keeps its disclosure triangle only as a list item */
-        .other li a, .other .sums a { display: inline-flex; align-items: center; min-height: 44px; }
-        .other ul { gap: 0; padding-top: 8px; }
-        .other li, .other .meta { align-items: center; gap: 0 12px; }
-        .other[open] summary { margin-bottom: 4px; }
     }
 
     .shot { margin: 0; }
@@ -408,6 +491,55 @@ const ELEMENTS = [
     .card.earth { --c: var(--earth); }
     @media (max-width: 960px) { .cards { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
+
+    /* The Download section: the visitor's option first (a button, or on Linux a command to paste, with the packages
+       under it), then every installer folded under Other downloads, and the Gmail note. */
+    .download { background: var(--sand); }
+    .download .lead { margin: 0 0 32px; }
+    .get { margin: 0 0 32px; }
+    /* The hero's ring is light, for the photo; on the sand it is the link colour. */
+    .download .button:focus-visible { outline-color: var(--link); }
+    .download .picked { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
+    .say { margin: 0 0 8px; font-weight: 500; }
+    /* A code block: the distributions as tabs across its top, Copy in its corner, the command whole on one line,
+       scrolling sideways when it's wider than the block. */
+    .code { border-radius: 12px; background: var(--night); color: #e6edf5; overflow: hidden; }
+    .code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+    [role='tablist'] { display: flex; align-self: stretch; }
+    [role='tab'] { position: relative; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #b8c6d6; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    [role='tab']:hover { color: #fff; }
+    [role='tab'][aria-selected='true'] { color: #fff; }
+    [role='tab'][aria-selected='true']::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--air); }
+    .copy { min-height: 36px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 8px; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .copy:hover { background: rgba(255, 255, 255, 0.1); }
+    [role='tab']:focus-visible, .copy:focus-visible { outline: 2px solid var(--air); outline-offset: -2px; border-radius: 8px; }
+    .code pre { margin: 0; padding: 16px; overflow-x: auto; white-space: pre; font-size: 14px; line-height: 1.5; }
+    .code pre:focus-visible { outline: 2px solid var(--air); outline-offset: -2px; }
+    .code pre code { color: inherit; }
+    /* Said out loud, not shown: Copy's own label says it too. */
+    .copied { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .other { margin: 0 0 24px; max-width: 760px; font-size: 15px; }
+    .other summary { cursor: pointer; width: fit-content; font-weight: 500; }
+    .other summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+    .other[open] summary { margin-bottom: 12px; }
+    .other ul, .other .sums { background: #fff; border: 1px solid var(--line); }
+    .other ul { margin: 0; padding: 16px 16px 8px; list-style: none; display: grid; gap: 8px; border-bottom: 0; border-radius: 12px 12px 0 0; }
+    .other li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .other .meta { display: inline-flex; gap: 12px; white-space: nowrap; }
+    .other .size { color: var(--muted); }
+    .other .sum { font-size: 14px; }
+    .other .sums { margin: 0; padding: 8px 16px 16px; border-top: 0; border-radius: 0 0 12px 12px; }
+    .download .note { margin: 0; max-width: 680px; font-size: 15px; color: var(--muted); }
+    @media (max-width: 640px) {
+        /* On a phone, every control here is 44 px tall to the touch. */
+        .code-bar { min-height: 56px; }
+        .copy { min-height: 44px; }
+        .other summary { line-height: 44px; } /* a summary keeps its disclosure triangle only as a list item */
+        .other li a, .other .sums a { display: inline-flex; align-items: center; min-height: 44px; }
+        .other ul { gap: 0; padding-top: 8px; }
+        .other li, .other .meta { align-items: center; gap: 0 12px; }
+        .other[open] summary { margin-bottom: 4px; }
+    }
 
     .privacy .lead { margin: 0; }
 </style>
