@@ -48,6 +48,8 @@ jobs:
                   # .nojekyll is in dist/ too.
                   include-hidden-files: true
                   if-no-files-found: error
+                  # Overwritten when the run is re-run, as an artifact's name is unique within a run.
+                  overwrite: true
                   retention-days: 1
 
     publish:
