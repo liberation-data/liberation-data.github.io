@@ -1,7 +1,7 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COPIED_ICON, COPY_ICON, FORMAT, WINDOWS_NOTE, announce, chooseTab, copyText, downloadButton, downloadsOf, linuxCommand, linuxStart, markOf, markPage, optionsOf, partsOf, pickDownload, picksJson, platformsLine, startTabs, sumsOf, tabStep } from '../src/lib/mail-downloads.mjs';
+import { COPIED_ICON, COPY_ICON, FORMAT, JS_MARK, WINDOWS_NOTE, announce, chooseTab, copyText, downloadButton, downloadsOf, linuxCommand, linuxStart, markOf, markPage, optionsOf, partsOf, pickDownload, picksJson, platformsLine, startTabs, sumsOf, tabStep } from '../src/lib/mail-downloads.mjs';
 
 // The /mail/ page's downloads: which of a release's assets are offered, the one picked for a visitor, and the build's
 // fallback when GitHub can't be read. The assets are Liberation Mail 0.1.1's, names and sizes, which still carries an
@@ -511,7 +511,8 @@ test('a release with one Linux processor names it where the switch would be; wit
 test('without JavaScript each panel has its own label and no tabs or Copy are drawn; with it, nothing shows and then folds', () => {
     const STYLE = PAGE.slice(PAGE.indexOf('<style>'));
     // The class is set in the head, inline, before the first paint; the page's own script is a module, run after it.
-    assert.match(PAGE, /<script is:inline slot="head">document\.documentElement\.classList\.add\('js'\);<\/script>/);
+    assert.match(PAGE, /<script is:inline slot="head" set:html=\{JS_MARK\} \/>/);
+    assert.equal((PAGE.match(/<script is:inline/g) ?? []).length, 1);
     assert.ok(PAGE.indexOf('slot="head"') < PAGE.indexOf('<header class="hero">'));
     // Each processor's panel is headed by its name, and each command by its distribution, for the no-JS page.
     assert.match(SECTION, /\{archs && <h4 class="nojs">\{o\.label\}<\/h4>\}/);
@@ -529,4 +530,37 @@ test('without JavaScript each panel has its own label and no tabs or Copy are dr
     assert.match(SECTION, /aria-selected=\{i === 0 \? 'true' : 'false'\}/);
     assert.match(SECTION, /<pre role="tabpanel"[^>]*data-tab-off=\{n > 0 \? '' : undefined\}/);
     assert.match(SECTION, /aria-selected=\{n === 0 \? 'true' : 'false'\}/);
+});
+
+// The head's script, run against a page whose own module script starts the tabs, or doesn't.
+const headRun = () => {
+    const classes = new Set();
+    const listeners = {};
+    const document = {
+        documentElement: { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) } },
+        addEventListener: (type, fn) => { (listeners[type] ??= []).push(fn); }
+    };
+    new Function('document', JS_MARK)(document);
+    return { classes, document, loaded: () => (listeners.DOMContentLoaded ?? []).forEach((fn) => fn()) };
+};
+
+test('the head marks the page js before the first paint, and keeps it once the module script has started the tabs', () => {
+    const page = headRun();
+    assert.deepEqual([...page.classes], ['js']);
+    startTabs({ documentElement: page.document.documentElement, querySelectorAll: () => [] });
+    page.loaded();
+    assert.deepEqual([...page.classes], ['js', 'tabs-on']);
+});
+
+test('if the module script fails to load or throws before it starts the tabs, the page falls back to its no-JS form', () => {
+    // No tabs-on by DOMContentLoaded (the module runs before it): js goes, so the tabs and Copy that would do nothing
+    // aren't drawn, and every panel shows under its own label rather than staying hidden (data-tab-off) for good.
+    const page = headRun();
+    page.loaded();
+    assert.deepEqual([...page.classes], []);
+    // The page's own script is a module (Astro's plain <script>), run before DOMContentLoaded as the fallback counts
+    // on, and it starts the tabs at its top level, before anything it waits for.
+    assert.match(PAGE, /\n<script>\n/);
+    const start = SCRIPT.indexOf('\n    startTabs(document);');
+    assert.ok(start > 0 && start < SCRIPT.indexOf('await'));
 });

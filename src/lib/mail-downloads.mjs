@@ -1,11 +1,11 @@
 // Liberation Mail's installers, read from its latest release's asset names, and the one that suits a visitor. The
 // build reads the release (src/lib/mail.ts) and the /mail/ page shows every installer; the page's script picks from the
-// list the build gave it, only to mark the visitor's own, so the visitor's browser never calls GitHub. Plain JavaScript, so the page's script and the tests (test/mail-downloads.test.mjs)
-// use it as the build does.
+// list the build gave it, only to mark the visitor's own, so the visitor's browser never calls GitHub. Plain
+// JavaScript, so the page's script and the tests (test/mail-downloads.test.mjs) use it as the build does.
 //
 // Asset names come from Mail's release workflow and electron/updates.cjs: liberation-mail-<system>-<arch>.<format>, each
-// with a <name>.sha256 beside it, and one SHA256SUMS for the lot, which the page links once, at the section's end. They are picked up by name, so a new platform appears
-// here as its asset does. A Mac is Apple silicon: an Intel Mac build in a release is never offered, and nor are the Mac
+// with a <name>.sha256 beside it, and one SHA256SUMS for the lot, which the page links once, at the section's end.
+// They are picked up by name, so a new platform appears here as its asset does. A Mac is Apple silicon: an Intel Mac build in a release is never offered, and nor are the Mac
 // .zip files, which are the app's own updater's. An asset GitHub hasn't finished uploading is left out, as the app's
 // updater leaves it out, and so is an empty one.
 
@@ -160,8 +160,8 @@ export function pickDownload(downloads, said = {}) {
 // under it; a release with no .rpm or .deb has no command, and its AppImage is the button. Linux's processors are a
 // switch (x86_64 | arm64) inside its part. The page shows all three parts, and without JavaScript every processor and
 // command too, each under its own label, with no tabs or Copy drawn; its script turns the switch and the commands into
-// tabs (startTabs), marks the visitor's part
-// (markPage), and on Linux starts the switch on their processor (linuxStart) and the commands on their distribution.
+// tabs (startTabs), marks the visitor's part (markPage), and on Linux starts the switch on their processor
+// (linuxStart) and the commands on their distribution.
 
 /**
  * The command that installs a Linux package from the release: dnf installs straight from the URL; apt needs the file
@@ -288,6 +288,16 @@ export function startTabs(doc) {
     }
     doc.documentElement.classList.add('tabs-on');
 }
+
+/**
+ * The page head's inline script, run before the first paint: it marks `<html>` with `js` (startTabs). The page's own
+ * script is a module, and the browser runs it before DOMContentLoaded; so if `tabs-on` isn't set by then, the module
+ * failed to load or threw first, and this takes `js` away again: the page falls back to its no-JS form, every panel
+ * shown under its own label, rather than tabs that do nothing and panels nothing can reach.
+ */
+export const JS_MARK =
+    "(function(){var h=document.documentElement;h.classList.add('js');" +
+    "document.addEventListener('DOMContentLoaded',function(){if(!h.classList.contains('tabs-on'))h.classList.remove('js');});})();";
 
 /**
  * Puts `text` in the live `region` so it is said: the same text twice running (Copy clicked again) gets a no-break
