@@ -1,6 +1,6 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { downloadButton, downloadsOf, pickDownload, picksJson, platformsLine, sumsOf } from '../src/lib/mail-downloads.mjs';
+import { FORMAT, copyText, downloadButton, downloadsOf, linuxCommand, optionKey, optionsOf, pickDownload, picksJson, platformsLine, sumsOf, tabStep } from '../src/lib/mail-downloads.mjs';
 
 // The /mail/ page's downloads: which of a release's assets are offered, the one picked for a visitor, and the build's
 // fallback when GitHub can't be read. The assets are Liberation Mail 0.1.1's, names and sizes, which still carries an
@@ -60,10 +60,9 @@ test('Windows gets the x64 build, on arm too', () => {
     assert.equal(pickDownload(DOWNLOADS, { userAgent: UA.windows, platform: 'Win32', architecture: 'arm' }).main.name, 'liberation-mail-win-x64.exe');
 });
 
-test('Linux gets the format its distribution uses, with the others for the same processor', () => {
+test('Linux gets the format its distribution uses', () => {
     const fedora = pickDownload(DOWNLOADS, { userAgent: UA.fedora, platform: 'Linux x86_64' });
     assert.equal(fedora.main.name, 'liberation-mail-linux-x86_64.rpm');
-    assert.deepEqual(names(fedora.also), ['liberation-mail-linux-amd64.deb', 'liberation-mail-linux-x86_64.AppImage']);
     assert.equal(pickDownload(DOWNLOADS, { userAgent: UA.ubuntu, platform: 'Linux x86_64' }).main.name, 'liberation-mail-linux-amd64.deb');
     assert.equal(pickDownload(DOWNLOADS, { userAgent: UA.linux, platform: 'Linux x86_64' }).main.name, 'liberation-mail-linux-x86_64.AppImage');
 });
@@ -71,7 +70,6 @@ test('Linux gets the format its distribution uses, with the others for the same 
 test('Linux on arm gets arm64, from the agent or from Chromium\'s architecture', () => {
     const arm = pickDownload(DOWNLOADS, { userAgent: UA.fedoraArm, platform: 'Linux aarch64' });
     assert.equal(arm.main.name, 'liberation-mail-linux-aarch64.rpm');
-    assert.deepEqual(names(arm.also), ['liberation-mail-linux-arm64.deb', 'liberation-mail-linux-arm64.AppImage']);
     assert.equal(pickDownload(DOWNLOADS, { userAgent: UA.linux, platform: 'Linux x86_64', architecture: 'arm' }).main.name, 'liberation-mail-linux-arm64.AppImage');
     // No arm64 build out: no pick, rather than one that won't run.
     const x86Only = DOWNLOADS.filter((d) => d.arch !== 'arm64');
@@ -160,22 +158,17 @@ test('the picks the page embeds cannot end their script, whatever the release is
 
 test('the Download button names the pick, and goes back to the release page when a later answer has none', () => {
     const fallback = 'https://example.test/releases/tag/v0.1.1';
-    const fedora = downloadButton(pickDownload(DOWNLOADS, { userAgent: UA.fedora, platform: 'Linux x86_64' }), { version: '0.1.1', fallback });
-    assert.equal(fedora.href, 'https://example.test/liberation-mail-linux-x86_64.rpm');
-    assert.equal(fedora.text, 'Download for Linux');
-    assert.deepEqual(fedora.line, [
-        'Version 0.1.1 · x86_64 · .rpm · 170 MB. Or get the ',
-        { href: 'https://example.test/liberation-mail-linux-amd64.deb', text: '.deb' }, ' (Ubuntu, Debian) or the ',
-        { href: 'https://example.test/liberation-mail-linux-x86_64.AppImage', text: 'AppImage' }, ' (any distribution).'
-    ]);
-    assert.deepEqual(downloadButton(pickDownload(DOWNLOADS, { userAgent: UA.mac, platform: 'MacIntel' }), { version: '0.1.1', fallback }).line,
-        ['Version 0.1.1 · Apple silicon · .dmg · 198 MB']);
+    const fedora = downloadButton(pickDownload(DOWNLOADS, { userAgent: UA.fedora, platform: 'Linux x86_64' }).main, { version: '0.1.1', fallback });
+    assert.deepEqual(fedora, { href: 'https://example.test/liberation-mail-linux-x86_64.rpm', text: 'Download for Linux', line: 'Version 0.1.1 · x86_64 · .rpm · 170 MB' });
+    assert.equal(downloadButton(pickDownload(DOWNLOADS, { userAgent: UA.mac, platform: 'MacIntel' }).main, { version: '0.1.1', fallback }).line,
+        'Version 0.1.1 · Apple silicon · .dmg · 198 MB');
     // Chromium on arm Linux says x86_64 at first; asked, it says arm, and with no arm64 build out the button must not keep
     // the x86_64 one.
     const x86Only = DOWNLOADS.filter((d) => d.arch !== 'arm64');
     const said = { userAgent: UA.linux, platform: 'Linux x86_64' };
-    assert.equal(downloadButton(pickDownload(x86Only, said), { fallback }).text, 'Download for Linux');
-    assert.deepEqual(downloadButton(pickDownload(x86Only, { ...said, architecture: 'arm' }), { fallback }), { href: fallback, text: 'Download', line: null });
+    assert.equal(downloadButton(pickDownload(x86Only, said).main, { fallback }).text, 'Download for Linux');
+    assert.equal(pickDownload(x86Only, { ...said, architecture: 'arm' }), null);
+    assert.deepEqual(downloadButton(null, { fallback }), { href: fallback, text: 'Download from the release page', line: null });
 });
 
 test('a build that can\'t read the release says why in its log', async () => {
@@ -212,4 +205,133 @@ test('the platforms line names the systems the release has installers for, and w
     assert.equal(platformsLine(DOWNLOADS.filter((d) => d.system === 'linux' && d.arch === 'arm64')), 'For Linux (arm64).');
     assert.equal(platformsLine(DOWNLOADS.filter((d) => d.system === 'win')),
         'For Windows (x64). The Windows build isn’t signed yet, so Windows warns the first time you run it.');
+});
+
+// The release's own addresses, as GitHub serves them, for the commands visitors paste.
+const REAL = 'https://github.com/liberation-data/mail/releases/download/v0.1.1';
+const real = (name) => ({ name, size: SIZES[name], browser_download_url: `${REAL}/${name}` });
+const REAL_DOWNLOADS = downloadsOf(NAMES.map(real));
+const fallback = 'https://github.com/liberation-data/mail/releases/tag/v0.1.1';
+
+test('Linux installs with one command per package, from the release\'s own address', () => {
+    const [rpm, deb, appImage] = REAL_DOWNLOADS.filter((d) => d.system === 'linux' && d.arch === 'x86_64');
+    assert.equal(linuxCommand(rpm), `sudo dnf install ${REAL}/liberation-mail-linux-x86_64.rpm`);
+    assert.equal(linuxCommand(deb), `curl -fLO ${REAL}/liberation-mail-linux-amd64.deb && sudo apt install ./liberation-mail-linux-amd64.deb`);
+    assert.equal(linuxCommand(appImage), undefined);
+});
+
+test('the Download section has a button for Mac and Windows, and commands with the packages under them for Linux', () => {
+    const options = optionsOf(REAL_DOWNLOADS, { version: '0.1.1', fallback });
+    assert.deepEqual(options.map((o) => o.key), ['mac-arm64', 'win-x86_64', 'linux-x86_64', 'linux-arm64']);
+    const [mac, win, linux, arm] = options;
+    assert.deepEqual(mac.button, { href: `${REAL}/liberation-mail-mac-arm64.dmg`, text: 'Download for Mac', line: 'Version 0.1.1 · Apple silicon · .dmg · 198 MB' });
+    assert.equal(win.button.text, 'Download for Windows');
+    assert.deepEqual(mac.commands, []);
+    assert.equal(linux.button, undefined);
+    assert.deepEqual(linux.commands, [
+        { format: 'rpm', distro: 'Fedora, RHEL', command: `sudo dnf install ${REAL}/liberation-mail-linux-x86_64.rpm` },
+        { format: 'deb', distro: 'Debian, Ubuntu', command: `curl -fLO ${REAL}/liberation-mail-linux-amd64.deb && sudo apt install ./liberation-mail-linux-amd64.deb` }
+    ]);
+    assert.deepEqual(linux.packages, [
+        'Or download the ', { href: `${REAL}/liberation-mail-linux-x86_64.rpm`, text: '.rpm' },
+        ' (170 MB), the ', { href: `${REAL}/liberation-mail-linux-amd64.deb`, text: '.deb' },
+        ' (183 MB) or the ', { href: `${REAL}/liberation-mail-linux-x86_64.AppImage`, text: 'AppImage' },
+        ' (213 MB, for any distribution).'
+    ]);
+    // The tabs name the distributions as Other downloads does.
+    assert.deepEqual(linux.commands.map((c) => c.distro), [FORMAT.rpm.for, FORMAT.deb.for]);
+    assert.deepEqual(arm.commands.map((c) => c.command), [
+        `sudo dnf install ${REAL}/liberation-mail-linux-aarch64.rpm`,
+        `curl -fLO ${REAL}/liberation-mail-linux-arm64.deb && sudo apt install ./liberation-mail-linux-arm64.deb`
+    ]);
+});
+
+test('each visitor is shown their own option, on their distribution\'s command', () => {
+    const shown = (said) => optionKey(pickDownload(REAL_DOWNLOADS, said));
+    assert.deepEqual(shown({ userAgent: UA.mac, platform: 'MacIntel' }), { key: 'mac-arm64', format: 'dmg' });
+    assert.deepEqual(shown({ userAgent: UA.windows, platform: 'Win32' }), { key: 'win-x86_64', format: 'exe' });
+    assert.deepEqual(shown({ userAgent: UA.fedora, platform: 'Linux x86_64' }), { key: 'linux-x86_64', format: 'rpm' });
+    assert.deepEqual(shown({ userAgent: UA.ubuntu, platform: 'Linux x86_64' }), { key: 'linux-x86_64', format: 'deb' });
+    assert.deepEqual(shown({ userAgent: UA.fedoraArm, platform: 'Linux aarch64' }), { key: 'linux-arm64', format: 'rpm' });
+    // A distribution the browser doesn't name: the Linux option, on its first command.
+    assert.deepEqual(shown({ userAgent: UA.linux, platform: 'Linux x86_64' }), { key: 'linux-x86_64', format: 'AppImage' });
+    // A phone: none, so the section's button to the release page stays.
+    assert.equal(shown({ userAgent: UA.iphone, platform: 'iPhone' }), null);
+});
+
+test('a release with no Linux package has no command: its AppImage is the button, and with no Linux build, no option', () => {
+    const appImageOnly = REAL_DOWNLOADS.filter((d) => d.system !== 'linux' || d.format === 'AppImage');
+    const linux = optionsOf(appImageOnly, { version: '0.1.1', fallback }).find((o) => o.key === 'linux-x86_64');
+    assert.deepEqual(linux.commands, []);
+    assert.equal(linux.packages, undefined);
+    assert.deepEqual(linux.button, {
+        href: `${REAL}/liberation-mail-linux-x86_64.AppImage`, text: 'Download for Linux', line: 'Version 0.1.1 · x86_64 · AppImage · 213 MB'
+    });
+    const noLinux = REAL_DOWNLOADS.filter((d) => d.system !== 'linux');
+    assert.deepEqual(optionsOf(noLinux, { version: '0.1.1', fallback }).map((o) => o.key), ['mac-arm64', 'win-x86_64']);
+    assert.equal(optionKey(pickDownload(noLinux, { userAgent: UA.fedora, platform: 'Linux x86_64' })), null);
+    assert.deepEqual(optionsOf([], { fallback }), []);
+});
+
+test('a deb\'s command stops when the download fails, and saves the file under the name apt is given', () => {
+    const deb = REAL_DOWNLOADS.find((d) => d.format === 'deb');
+    // curl -O names the file from the URL it was given, not the address GitHub redirects to; without -f, a 404's page
+    // would be saved as the .deb and the && would go on to apt.
+    const [curl, apt] = linuxCommand(deb).split(' && ');
+    assert.match(curl, /^curl -fLO /);
+    assert.equal(apt, `sudo apt install ./${new URL(deb.url).pathname.split('/').pop()}`);
+});
+
+test('the arrows, Home and End move along the tabs, wrapping at either end, and other keys are left alone', () => {
+    assert.equal(tabStep('ArrowRight', 0, 2), 1);
+    assert.equal(tabStep('ArrowRight', 1, 2), 0);
+    assert.equal(tabStep('ArrowLeft', 0, 2), 1);
+    assert.equal(tabStep('Home', 1, 3), 0);
+    assert.equal(tabStep('End', 0, 3), 2);
+    assert.equal(tabStep('ArrowRight', 0, 1), 0);
+    assert.equal(tabStep('Tab', 0, 2), undefined);
+    assert.equal(tabStep('Enter', 0, 2), undefined);
+});
+
+// A document just big enough for copyText's fallback: one focused button, and a text area it adds and takes away.
+const fakeDocument = ({ copies }) => {
+    const doc = { copied: undefined, body: { children: [], append: (el) => doc.body.children.push(el) } };
+    const copy = { focus: () => { doc.activeElement = copy; } };
+    doc.copy = copy;
+    doc.activeElement = copy;
+    doc.createElement = () => {
+        const area = { style: {}, select: () => { doc.activeElement = area; }, remove: () => { doc.body.children = doc.body.children.filter((c) => c !== area); } };
+        return area;
+    };
+    doc.execCommand = (command) => {
+        if (copies === 'throws') throw new Error('not allowed');
+        if (copies) doc.copied = doc.activeElement.value;
+        return copies && command === 'copy';
+    };
+    return doc;
+};
+
+test('Copy uses the clipboard when it may, and the older copy when it may not, with the focus back on Copy', async () => {
+    const written = [];
+    const allowed = fakeDocument({ copies: true });
+    assert.equal(await copyText('sudo dnf install x', { clipboard: { writeText: async (t) => { written.push(t); } }, doc: allowed }), true);
+    assert.deepEqual(written, ['sudo dnf install x']);
+    assert.equal(allowed.copied, undefined);
+
+    // Permission denied, then no clipboard at all (outside a secure context): the hidden text area copies.
+    for (const clipboard of [{ writeText: async () => { throw new Error('NotAllowedError'); } }, undefined]) {
+        const doc = fakeDocument({ copies: true });
+        assert.equal(await copyText('sudo dnf install x', { clipboard, doc }), true);
+        assert.equal(doc.copied, 'sudo dnf install x');
+        assert.deepEqual(doc.body.children, []);
+        assert.equal(doc.activeElement, doc.copy);
+    }
+
+    // Neither copies: false, so the page says to select the command, and the focus is still on Copy.
+    for (const copies of [false, 'throws']) {
+        const doc = fakeDocument({ copies });
+        assert.equal(await copyText('x', { clipboard: undefined, doc }), false);
+        assert.deepEqual(doc.body.children, []);
+        assert.equal(doc.activeElement, doc.copy);
+    }
 });
