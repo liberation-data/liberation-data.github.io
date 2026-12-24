@@ -2,11 +2,12 @@
 // Liberation Mail's product page: a desktop mail client built on Liberation Data's four elements, with local storage
 // through Drivine and local models through Fornax4j. The hero stays clean: its Download link leads to the Download
 // section (#download), which says the release is early. The build reads the release (mailRelease in src/lib/mail.ts)
-// and renders an option for each system (optionsOf in src/lib/mail-downloads.mjs), all hidden; the script at the end
-// shows the visitor's. On a Mac or Windows that is its Download button; on Linux, the command that installs the package
-// for the visitor's distribution, with the packages as downloads under it. Every installer sits under Other downloads,
-// each with its checksum. Without JavaScript, or when the browser doesn't say its system, the section's button leads to
-// the release's page; a build that can't read the release links the releases page and leaves Other downloads out. Keep
+// and renders three parts, Linux, Mac and Windows, always all of them and in that order (partsOf in
+// src/lib/mail-downloads.mjs): on Linux, a processor switch (x86_64 | arm64) and the commands that install the package,
+// with the packages as files under them; on a Mac or Windows its Download button. One line at the end links the
+// release's notes and SHA256SUMS. No platform is hidden or reordered for the visitor: the script at the end only marks
+// their own part ("This computer"), and on Linux starts the switch on their processor and the commands on their
+// distribution. A build that can't read the release links the releases page. Keep
 // it a product page: the roadmap lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in
 // the release, or planned in its repository's issues and marked as later: in 0.1.1 the local models aren't used yet
 // (the app's About says so), so the intelligent features, the Fornax4j card and voice (Mauna) all say they come in a
@@ -18,7 +19,7 @@
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { MAIL_NAME, MAIL_RELEASES, MAIL_SOURCE, mailRelease } from '../../lib/mail';
-import { FORMAT, archLabel, downloadButton, optionsOf, picksJson, platformsLine, systemLabel } from '../../lib/mail-downloads.mjs';
+import { COPY_ICON, JS_MARK, WINDOWS_NOTE, downloadButton, partsOf, picksJson, platformsLine } from '../../lib/mail-downloads.mjs';
 import { ICONS } from '../../lib/elements';
 import inbox from '../../assets/mail/inbox-reader.png';
 import answer from '../../assets/mail/answer.png';
@@ -72,16 +73,12 @@ const EVERYDAY = [
 // The latest release's installers, read at build time; undefined when the build couldn't read them.
 const mail = await mailRelease();
 const downloads = mail?.downloads ?? [];
-const label = (d: (typeof downloads)[number]): string => {
-    const format = FORMAT[d.format];
-    return `${systemLabel(d.system)} (${archLabel(d.system, d.arch)}), ${format.label}${format.for ? ` for ${format.for}` : ''}`;
-};
-// What the script picks from: the installers, without their checksums, escaped so the JSON can't end its script.
+// What the script picks from, to mark the visitor's part: the installers, without their names, escaped so the JSON
+// can't end its script.
 const PICKS = picksJson(mail);
-// The section's options, one per system and processor, and its button to the release's page, shown when the script
-// has no option for the visitor (or doesn't run).
+// The section's three parts; with no release, the button to the releases page instead.
 const fallback = mail?.url ?? MAIL_RELEASES;
-const OPTIONS = optionsOf(downloads, { version: mail?.version, fallback });
+const PARTS = mail ? partsOf(downloads, { version: mail.version, fallback }) : [];
 const RELEASE_BUTTON = downloadButton(null, { fallback });
 
 // The four elements, as the home page's project cards draw them. The local models (Fornax4j) and voice (Mauna) come in a
@@ -95,6 +92,10 @@ const ELEMENTS = [
 ---
 
 <Base title={`${MAIL_NAME}, a desktop mail client: Liberation Data`} description={`${MAIL_NAME} is a desktop mail client that keeps your mail on your own computer, for Linux, Mac and Windows. Open source. An early release is out to try; intelligent search, summaries and AI-assisted writing, on local models, follow in later releases.`} dark>
+    {/* Before the first paint, so the Download section is drawn for JavaScript from the start: its tabs and Copy shown,
+        the panels that don't start selected hidden, and the labels that stand in for the tabs without it gone. If the
+        page's module script doesn't start the tabs, it falls back to the no-JS form (JS_MARK). */}
+    <script is:inline slot="head" set:html={JS_MARK} />
     <header class="hero">
         <Picture class="backdrop" src={HERO.src} alt={HERO.alt} {...HERO_IMAGE} />
         <div class="wrap">
@@ -222,63 +223,93 @@ const ELEMENTS = [
                     {mail ? `Version ${mail.version} is an early release, for trying out.` : 'The latest version is an early release, for trying out.'}{' '}
                     {platformsLine(downloads)}
                 </p>
-                <div class="get" data-options>
-                    <div class="option" data-option="release">
+                {PARTS.length === 0 && (
+                    <div class="get">
                         <a class="button primary" href={RELEASE_BUTTON.href}>{RELEASE_BUTTON.text}</a>
                     </div>
-                    {OPTIONS.map((o) => (
-                        <div class="option" data-option={o.key} hidden>
-                            {o.button && (
-                                <Fragment>
-                                    <a class="button primary" href={o.button.href}>{o.button.text}</a>
-                                    {o.button.line && <p class="picked">{o.button.line}</p>}
-                                </Fragment>
-                            )}
-                            {o.commands.length > 0 && (
-                                <Fragment>
-                                    <p class="say" id={`say-${o.key}`}>To install it, paste this into a terminal:</p>
-                                    <div class="code" data-code>
-                                        <div class="code-bar">
-                                            <div role="tablist" aria-labelledby={`say-${o.key}`}>
-                                                {o.commands.map((c, i) => (
-                                                    <button type="button" role="tab" id={`tab-${o.key}-${c.format}`} aria-controls={`cmd-${o.key}-${c.format}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-format={c.format}>{c.distro}</button>
+                )}
+                {PARTS.length > 0 && (
+                    <div class="parts">
+                        {PARTS.map((part) => {
+                            // Linux's processors are a switch when there are two: the first (x86_64) is on until the
+                            // script starts it on the visitor's; with one, its name is plain text there. Every panel is
+                            // rendered shown, so without JavaScript every command and file can be read, each under its
+                            // own label (.nojs), with no tabs or Copy drawn. With it, the panels that don't start
+                            // selected (data-tab-off) are hidden from the first paint, and the script hides them for
+                            // good (startTabs).
+                            const { archs } = part;
+                            return (
+                                <div class:list={['part', part.system]} data-part={part.system} role="group" aria-labelledby={`part-${part.system}`}>
+                                    <div class="part-head">
+                                        <h3 id={`part-${part.system}`}>{part.name}</h3>
+                                        <span class="mine" data-mine hidden>This computer</span>
+                                        {part.arch && <span class="arch">{part.arch}</span>}
+                                        {archs && (
+                                            <div class="archs" role="tablist" aria-label="Processor">
+                                                {part.options.map((o, i) => (
+                                                    <button type="button" role="tab" id={`arch-${o.key}`} aria-controls={`option-${o.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-arch={o.key}>{o.label}</button>
                                                 ))}
                                             </div>
-                                            <button type="button" class="copy" data-copy aria-label="Copy the install command">Copy</button>
-                                        </div>
-                                        {o.commands.map((c, i) => (
-                                            <pre role="tabpanel" id={`cmd-${o.key}-${c.format}`} aria-labelledby={`tab-${o.key}-${c.format}`} tabindex="0" hidden={i !== 0}><code>{c.command}</code></pre>
-                                        ))}
+                                        )}
                                     </div>
-                                    <p class="picked">
-                                        {o.packages!.map((part) => (typeof part === 'string' ? part : <a href={part.href}>{part.text}</a>))}
-                                    </p>
-                                </Fragment>
-                            )}
-                        </div>
-                    ))}
-                    <p class="copied" role="status" data-copied></p>
-                </div>
+                                    {part.options.length === 0 && (
+                                        <p class="info">Version {mail!.version} has no {part.name} build. <a href={fallback}>See the release page</a>.</p>
+                                    )}
+                                    {part.system === 'linux' && part.options.some((o) => o.commands.length > 0) && (
+                                        <p class="info">To install it, paste a command into a terminal.</p>
+                                    )}
+                                    {part.options.map((o, i) => (
+                                        <div class="option" data-option={o.key} id={`option-${o.key}`} role={archs ? 'tabpanel' : undefined} aria-labelledby={archs ? `arch-${o.key}` : undefined} data-tab-off={archs && i > 0 ? '' : undefined}>
+                                            {archs && <h4 class="nojs">{o.label}</h4>}
+                                            {o.button && (
+                                                <Fragment>
+                                                    <a class="button primary" href={o.button.href}>{o.button.text}</a>
+                                                    {o.button.line && <p class="info">{o.button.line}</p>}
+                                                </Fragment>
+                                            )}
+                                            {o.commands.length > 0 && (
+                                                <Fragment>
+                                                    <div class="code" data-code>
+                                                        <div class="code-bar">
+                                                            <div role="tablist" aria-label="Distribution">
+                                                                {o.commands.map((c, n) => (
+                                                                    <button type="button" role="tab" id={`tab-${o.key}-${c.format}`} aria-controls={`cmd-${o.key}-${c.format}`} aria-selected={n === 0 ? 'true' : 'false'} tabindex={n === 0 ? 0 : -1} data-format={c.format}>{c.distro}</button>
+                                                                ))}
+                                                            </div>
+                                                            <button type="button" class="copy" data-copy aria-label="Copy" title="Copy the install command">
+                                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={COPY_ICON} /></svg>
+                                                            </button>
+                                                        </div>
+                                                        {o.commands.map((c, n) => (
+                                                            <Fragment>
+                                                                <p class="nojs code-label">For {c.distro}</p>
+                                                                <pre role="tabpanel" id={`cmd-${o.key}-${c.format}`} aria-labelledby={`tab-${o.key}-${c.format}`} tabindex="0" data-tab-off={n > 0 ? '' : undefined}><code>{c.command}</code></pre>
+                                                            </Fragment>
+                                                        ))}
+                                                    </div>
+                                                    <p class="say">Or download a file:</p>
+                                                    <ul class="files">
+                                                        {o.files.map((f) => (
+                                                            <li><a href={f.href}>{f.format}</a> <span class="info">{[f.for && `for ${f.for}`, f.size].filter(Boolean).join(' · ')}</span></li>
+                                                        ))}
+                                                    </ul>
+                                                </Fragment>
+                                            )}
+                                            {part.system === 'win' && <p class="info">{WINDOWS_NOTE}</p>}
+                                        </div>
+                                    ))}
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+                <p class="copied" role="status" data-copied></p>
                 <script type="application/json" id="mail-picks" set:html={PICKS} />
                 {mail && (
-                    <details class="other">
-                        <summary>Other downloads</summary>
-                        <ul>
-                            {downloads.map((d) => (
-                                <li>
-                                    <a href={d.url}>{label(d)}</a>
-                                    <span class="meta">
-                                        {d.size && <span class="size">{d.size}</span>}
-                                        {d.sum && <a class="sum" href={d.sum} aria-label={`SHA-256 checksum of ${label(d)}`}>SHA-256</a>}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                        <p class="sums">
-                            {mail.sums && <Fragment><a href={mail.sums}>All checksums</a> (SHA256SUMS) · </Fragment>}
-                            <a href={mail.url}>Release notes for {mail.version}</a>
-                        </p>
-                    </details>
+                    <p class="release">
+                        <a href={mail.url}>Release notes for {mail.version}</a>
+                        {mail.sums && <Fragment> · <span class="nowrap">Checksums: <a href={mail.sums}>SHA256SUMS</a></span></Fragment>}
+                    </p>
                 )}
                 <p class="note">
                     Signing in with Gmail shows a warning for now, because Google hasn’t finished checking {MAIL_NAME}. To go
@@ -304,26 +335,21 @@ const ELEMENTS = [
 </Base>
 
 <script>
-    // The Download section: the visitor's option, when the browser says which system it is, on Linux starting on the
-    // command for their distribution. Otherwise, and without JavaScript, the button to the release's page stays.
-    import { copyText, optionKey, pickDownload, tabStep } from '../../lib/mail-downloads.mjs';
+    // The Download section shows every part, with or without JavaScript, and without it every tab panel too. This starts
+    // each tab list on its selected tab (startTabs), hiding the other panels. When the browser says which system it is,
+    // it marks the visitor's part ("This computer"), and on Linux starts the processor switch on theirs and the commands,
+    // for every processor, on their distribution. It never hides, shows or moves a part.
+    import { COPIED_ICON, COPY_ICON, announce, chooseTab, copyText, linuxStart, markOf, markPage, pickDownload, startTabs, tabStep } from '../../lib/mail-downloads.mjs';
 
     const data = document.getElementById('mail-picks');
-    const options = [...document.querySelectorAll<HTMLElement>('[data-option]')];
+    const parts = [...document.querySelectorAll<HTMLElement>('[data-part]')];
     const nav = navigator as Navigator & {
         userAgentData?: { platform?: string; getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string }> };
     };
 
-    // A command block's tabs: one per distribution, the arrows moving between them as a tab list's do.
-    const choose = (tab: HTMLButtonElement) => {
-        const tabs = [...tab.parentElement!.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-        for (const t of tabs) {
-            const on = t === tab;
-            t.setAttribute('aria-selected', String(on));
-            t.tabIndex = on ? 0 : -1;
-            document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
-        }
-    };
+    // A tab list's tabs: Linux's processors, and a command block's distributions, the arrows moving between them.
+    const choose = (tab: HTMLButtonElement) => chooseTab(tab, document);
+    startTabs(document);
     for (const list of document.querySelectorAll<HTMLElement>('[role="tablist"]')) {
         const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
         list.addEventListener('click', (event) => {
@@ -341,24 +367,26 @@ const ELEMENTS = [
         });
     }
 
-    // Copy copies the command shown, and says so for a moment, out loud too.
+    // Copy copies the command shown; its glyph turns to a check for a moment, and the live region says "Copied". The
+    // focus stays on Copy (copyText).
     const copied = document.querySelector<HTMLElement>('[data-copied]');
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
         let timer: number | undefined;
+        const glyph = button.querySelector('path');
         button.addEventListener('click', async () => {
             const shown = button.closest('[data-code]')!.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])');
             const ok = await copyText(shown?.textContent ?? '', { clipboard: navigator.clipboard, doc: document });
-            button.textContent = ok ? 'Copied' : 'Copy';
-            if (copied) copied.textContent = ok ? 'Copied the install command.' : 'Couldn’t copy. Select the command and copy it.';
+            glyph?.setAttribute('d', ok ? COPIED_ICON : COPY_ICON);
+            if (copied) announce(copied, ok ? 'Copied' : 'Couldn’t copy. Select the command and copy it.');
             clearTimeout(timer);
             timer = window.setTimeout(() => {
-                button.textContent = 'Copy';
+                glyph?.setAttribute('d', COPY_ICON);
                 if (copied) copied.textContent = '';
             }, 2000);
         });
     }
 
-    if (data && options.length > 0) {
+    if (data && parts.length > 0) {
         const { downloads } = JSON.parse(data.textContent ?? '{}');
         const said = {
             userAgent: navigator.userAgent,
@@ -366,20 +394,25 @@ const ELEMENTS = [
             platform: `${nav.userAgentData?.platform ?? ''} ${navigator.platform}`,
             touchPoints: navigator.maxTouchPoints
         };
-        // Shows the visitor's option, or the release button when there is none: so a later answer with none puts the
-        // release button back, rather than leaving an earlier option that won't run.
-        const show = (more = {}) => {
-            const offer = optionKey(pickDownload(downloads, { ...said, ...more }));
-            const shown = options.find((o) => o.dataset.option === offer?.key) ?? options.find((o) => o.dataset.option === 'release');
-            for (const o of options) o.hidden = o !== shown;
-            const tab = offer && shown?.querySelector<HTMLButtonElement>(`[role="tab"][data-format="${offer.format}"]`);
-            if (tab) choose(tab);
+        const archs = [...document.querySelectorAll<HTMLButtonElement>('[data-arch]')];
+        // Marks the visitor's part, clearing any earlier mark first, and starts Linux's switch on their processor (x86_64
+        // when it can't tell): so a later answer moves the mark, or takes it away when it has none.
+        const mark = (more = {}) => {
+            const pick = markOf(pickDownload(downloads, { ...said, ...more }));
+            markPage(document, pick);
+            const start = linuxStart(pick, archs.map((a) => a.dataset.arch!));
+            const arch = archs.find((a) => a.dataset.arch === start);
+            if (arch) choose(arch);
+            // Every processor's commands start on the visitor's distribution, so switching processor keeps it.
+            if (pick?.system === 'linux') {
+                for (const tab of document.querySelectorAll<HTMLButtonElement>(`[data-part="linux"] [role="tab"][data-format="${pick.format}"]`)) choose(tab);
+            }
         };
-        show();
-        // Chromium names the processor only when asked: an arm Linux machine says "x86_64" otherwise. Its answer replaces
-        // the first pick, or puts the release button back when it has none.
+        mark();
+        // Chromium names the processor only when asked: an arm Linux machine says "x86_64" otherwise. Its answer moves
+        // the mark, or takes it away when it has none.
         nav.userAgentData?.getHighEntropyValues?.(['architecture'])
-            .then(({ architecture }) => { if (architecture) show({ architecture }); })
+            .then(({ architecture }) => { if (architecture) mark({ architecture }); })
             .catch(() => {});
     }
 </script>
@@ -470,56 +503,85 @@ const ELEMENTS = [
     @media (max-width: 960px) { .cards { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
 
-    /* The Download section: the visitor's option first (a button, or on Linux a command to paste, with the packages
-       under it), then every installer folded under Other downloads, and the Gmail note. */
+    /* The Download section: three parts, Linux, Mac and Windows, each a card. Linux spans the width, as its commands are
+       long; Mac and Windows sit side by side under it, the same height; on a phone all three stack, in that order. The
+       visitor's own part gets Desk's selected-card edge and a "This computer" label: nothing else changes for them. */
     .download { background: var(--sand); }
     .download .lead { margin: 0 0 32px; }
     .get { margin: 0 0 32px; }
     /* The hero's ring is light, for the photo; on the sand it is the link colour. */
     .download .button:focus-visible { outline-color: var(--link); }
-    .download .picked { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
-    .say { margin: 0 0 8px; font-weight: 500; }
-    /* A code block: the distributions as tabs across its top, Copy in its corner, the command whole on one line,
-       scrolling sideways when it's wider than the block. */
-    .code { border-radius: 12px; background: var(--night); color: #e6edf5; overflow: hidden; }
-    .code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+    .parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0 0 24px; }
+    .part { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 24px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+    .part.linux { grid-column: 1 / -1; }
+    .part.is-mine { border-color: var(--link); box-shadow: inset 0 3px 0 var(--link); }
+    .part-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; min-height: 44px; margin: 0 0 12px; }
+    .part h3 { margin: 0; font-size: 24px; }
+    .mine { font-size: 13px; font-weight: 700; color: var(--link); }
+    /* A release with one Linux processor names it where the switch would be. */
+    .arch { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--muted); }
+    .part .info { margin: 0 0 16px; font-size: 15px; color: var(--muted); }
+    .part > .info:last-child, .option > .info:last-child { margin-bottom: 0; }
+    .option { width: 100%; min-width: 0; }
+    .part .option > .button { margin: 0 0 12px; }
+    /* Linux's processors: a two-part switch at the card head's end, 44 px to the touch. */
+    .archs { display: inline-flex; margin-left: auto; padding: 2px; border: 1px solid var(--muted); border-radius: 10px; }
+    .archs [role='tab'] { min-height: 36px; padding: 0 12px; border-radius: 8px; color: var(--ink); font-size: 14px; }
+    .archs [role='tab']::before { content: ''; position: absolute; inset: -5px 0; }
+    .archs [role='tab']:hover { color: var(--ink); background: var(--sand); }
+    .archs [role='tab'][aria-selected='true'] { color: #fff; background: var(--night); }
+    .archs [role='tab'][aria-selected='true']::after { content: none; }
+    .archs [role='tab']:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .say { margin: 16px 0 8px; font-weight: 500; }
+    .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .files li > a { font-weight: 500; }
+    .files .info { margin: 0 0 0 4px; }
+    /* A code block: the distributions as tabs across its top, Copy in its corner with room from the edges, and the
+       command wrapped, so the whole of it can be read before it is pasted. */
+    .code { width: 100%; border-radius: 12px; background: var(--night); color: #e6edf5; overflow: hidden; }
+    .code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 0 12px 0 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
     [role='tablist'] { display: flex; align-self: stretch; }
-    [role='tab'] { position: relative; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #b8c6d6; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    [role='tab'] { position: relative; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #b8c6d6; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     [role='tab']:hover { color: #fff; }
     [role='tab'][aria-selected='true'] { color: #fff; }
     [role='tab'][aria-selected='true']::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--air); }
-    .copy { min-height: 36px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 8px; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .copy { position: relative; }
-    /* 44 px tall to the touch, the code bar's height, though it shows 36. */
-    .copy::before { content: ''; position: absolute; inset: -4px 0; }
+    /* Copy: its glyph in a 36 px square, 44 px to the touch, 8 px from the bar's top and bottom and 12 px from its end. */
+    .copy { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 8px; background: none; color: #fff; cursor: pointer; }
+    .copy svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .copy::before { content: ''; position: absolute; inset: -4px; }
     .copy:hover { background: rgba(255, 255, 255, 0.1); }
-    [role='tab']:focus-visible, .copy:focus-visible { outline: 2px solid var(--air); outline-offset: -2px; border-radius: 8px; }
-    .code pre { margin: 0; padding: 16px; overflow-x: auto; white-space: pre; font-size: 14px; line-height: 1.5; }
+    .code-bar [role='tab']:focus-visible, .copy:focus-visible { outline: 2px solid var(--air); outline-offset: -2px; border-radius: 8px; }
+    .code pre { margin: 0; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }
     .code pre:focus-visible { outline: 2px solid var(--air); outline-offset: -2px; }
     .code pre code { color: inherit; }
-    /* Said out loud, not shown: Copy's own label says it too. */
+    /* Without JavaScript the tabs and Copy would do nothing, so they aren't drawn: every panel shows, each under its own
+       label, the processor's above its commands and files and the distribution's above its command. With it (the class
+       js, set in the head before the first paint), the labels go, and the panels that don't start selected are hidden
+       until the script has started the tabs (tabs-on). */
+    .nojs { margin: 0; }
+    h4.nojs { margin: 0 0 12px; font-size: 18px; }
+    .code-label { padding: 12px 16px 0; font-size: 14px; font-weight: 700; color: #b8c6d6; }
+    .code-label + pre { padding-top: 4px; }
+    .code pre + .code-label { border-top: 1px solid rgba(255, 255, 255, 0.16); }
+    :global(html:not(.js)) .archs, :global(html:not(.js)) .code-bar { display: none; }
+    :global(html:not(.js)) .option + .option { margin-top: 32px; }
+    :global(html.js) .nojs, :global(html.js:not(.tabs-on)) [data-tab-off] { display: none; }
+    /* Said out loud, not shown: Copy's own name says it too. */
     .copied { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .other { margin: 0 0 24px; max-width: 760px; font-size: 15px; }
-    .other summary { cursor: pointer; width: fit-content; font-weight: 500; }
-    .other summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
-    .other[open] summary { margin-bottom: 12px; }
-    .other ul, .other .sums { background: #fff; border: 1px solid var(--line); }
-    .other ul { margin: 0; padding: 16px 16px 8px; list-style: none; display: grid; gap: 8px; border-bottom: 0; border-radius: 12px 12px 0 0; }
-    .other li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-    .other .meta { display: inline-flex; gap: 12px; white-space: nowrap; }
-    .other .size { color: var(--muted); }
-    .other .sum { font-size: 14px; }
-    .other .sums { margin: 0; padding: 8px 16px 16px; border-top: 0; border-radius: 0 0 12px 12px; }
+    .release { margin: 0 0 24px; font-size: 15px; color: var(--muted); }
+    .nowrap { white-space: nowrap; }
     .download .note { margin: 0; max-width: 680px; font-size: 15px; color: var(--muted); }
+    @media (max-width: 760px) {
+        .parts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    }
     @media (max-width: 640px) {
+        .part { padding: 16px; }
         /* On a phone, every control here is 44 px tall to the touch. */
-        .code-bar { min-height: 56px; }
-        .copy { min-height: 44px; }
-        .other summary { line-height: 44px; } /* a summary keeps its disclosure triangle only as a list item */
-        .other li a, .other .sums a { display: inline-flex; align-items: center; min-height: 44px; }
-        .other ul { gap: 0; padding-top: 8px; }
-        .other li, .other .meta { align-items: center; gap: 0 12px; }
-        .other[open] summary { margin-bottom: 4px; }
+        .archs [role='tab'] { min-height: 40px; }
+        [role='tab'] { padding: 0 8px; }
+        [role='tab'][aria-selected='true']::after { left: 8px; right: 8px; }
+        .files li > a, .release a, .info a { display: inline-flex; align-items: center; min-height: 44px; }
+        .files { gap: 0; }
     }
 
     .privacy .lead { margin: 0; }
