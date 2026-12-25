@@ -7,7 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { MAIL_NAME } from '../../lib/mail';
 import { postDate } from '../../lib/posts';
 
-const UPDATED = '2026-12-24';
+const UPDATED = '2026-12-26';
 const POLICY = 'https://developers.google.com/terms/api-services-user-data-policy';
 const CONTACT = 'jasper@liberation-data.com';
 const CONNECTIONS = 'https://myaccount.google.com/connections';
@@ -31,30 +31,36 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
             <p>
                 {MAIL_NAME} is a desktop app. There is no {MAIL_NAME} server. It copies your mail onto your computer and talks
                 to Gmail, to Outlook (through Microsoft’s API) and to the other mail servers you add (Zoho Mail, iCloud Mail
-                or any IMAP server). Your mail goes nowhere else.
+                or any IMAP server). Your mail goes nowhere else. Looking up pictures of senders tells others a little
+                about who writes to you: see <a href="#sender-pictures">Sender pictures</a>.
             </p>
             <p>
-                Your mail, its files, its search index and any contacts it reads are kept in {MAIL_NAME}’s data folder on your computer, which only your
+                Your mail, its files, its search index and any contacts it reads from your accounts are kept in {MAIL_NAME}’s data folder on your computer, which only your
                 user account can read.
             </p>
             <p>
                 Pictures from the web in an email aren’t loaded until you click Load images. Loading them fetches them from the
                 sender’s servers, which can then tell that you opened the message; that’s why they wait for your click. To load
-                them in every message without asking, turn on Load pictures from the web, in Settings › Reading.
+                them in every message without asking, turn on Load pictures from the web, in Settings › Privacy.
             </p>
 
             <h2>Contacts</h2>
             <p>
                 If you turn on Suggest people from this account’s contacts, in Settings › Accounts, for a Google account,{' '}
-                {MAIL_NAME} asks Google for permission to read that account’s contacts. It reads their names, organisations and
-                email addresses, never their phone numbers, addresses, photos or notes. It keeps them on your computer to suggest
-                people as you write, and never changes them.
+                {MAIL_NAME} asks Google for permission to read that account’s contacts. It reads their names, organisations, email
+                addresses and photos, never their phone numbers, addresses or notes. It keeps them on your computer to suggest
+                people as you write and to show beside their mail, and never changes them.
             </p>
             <p>
                 For an iCloud or Zoho account, the same setting reads that account’s contacts the same way, over CardDAV, with
-                the app password you gave {MAIL_NAME}.
+                the app password you gave {MAIL_NAME}. It is on to begin with for these accounts, and reads nicknames too.
             </p>
             <p>Turning the setting off deletes the copy. Signing out of the account deletes it too.</p>
+            <p>
+                On Linux, {MAIL_NAME} also reads names, nicknames, organisations, email addresses and photos from the computer’s
+                own address books (GNOME Contacts, Evolution), for the same uses. This is on to begin with, and a switch in
+                Settings turns it off. It holds them in memory only, and never writes or sends them anywhere.
+            </p>
 
             <h2>Updates</h2>
             <p>
@@ -64,15 +70,44 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 day, in Settings › Updates.
             </p>
 
-            <h2>Sender logos</h2>
+            <h2 id="sender-pictures">Sender pictures</h2>
             <p>
                 For Gmail mail that Gmail has checked really comes from the sender’s domain (DMARC), {MAIL_NAME} may show the
                 company’s verified logo. To find it, it looks up the sender’s domain in DNS, then downloads the logo’s mark
                 certificate and its certificate authority’s revocation list. These requests come from your computer, and carry
                 no message content and none of your addresses. Logos are looked up as mail arrives, never when you open it.
                 Even so, your DNS resolver and the server holding the certificate can see which companies send you mail.
+                This is on to begin with.
             </p>
             <p>To turn this off, turn off Look up sender pictures, in Settings › Privacy. That also deletes the saved logos.</p>
+            <p>
+                Only if you turn on Ask Gravatar and DuckDuckGo for pictures (off to begin with; it’s on the settings screen you
+                see when you first use {MAIL_NAME}, and in Settings › Privacy), {MAIL_NAME} asks Gravatar whether a sender with
+                no verified logo has a picture there. If they have none, it asks DuckDuckGo for the icon of their domain’s
+                website.
+            </p>
+            <ul>
+                <li>
+                    Gravatar is sent a fingerprint (SHA-256) of the sender’s email address. Gravatar can match it to an address
+                    it already knows.
+                </li>
+                <li>
+                    DuckDuckGo is sent the sender’s domain, such as example.com, but not for mail providers such as gmail.com.
+                </li>
+                <li>
+                    Neither is sent your address, your name, or anything else from the message. Like any website you connect to,
+                    they can see your internet address, so they can tell who has written to someone at it.
+                </li>
+                <li>
+                    They are asked only about Gmail mail from the last 90 days that Gmail has checked really comes from the
+                    sender’s domain, and not about spam. They are asked as mail is synced, never when you open it, and usually
+                    once in 30 days for each sender or domain.
+                </li>
+            </ul>
+            <p>
+                The pictures are kept on your computer. Until you turn it on, neither is asked anything. Turning it off again
+                deletes the pictures they gave, and so does turning off Look up sender pictures.
+            </p>
 
             <h2>Your sign-ins</h2>
             <p>
@@ -94,7 +129,12 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 <li>never sold;</li>
                 <li>never used for ads;</li>
                 <li>never read by people;</li>
-                <li>never transferred to anyone;</li>
+                <li>
+                    never transferred to anyone, but for what looking up sender pictures sends, as said under{' '}
+                    <a href="#sender-pictures">Sender pictures</a>: the domains of senders, in DNS lookups and in downloading
+                    their logos’ certificates, and, only if you turn it on, a fingerprint of a sender’s address to Gravatar and
+                    a sender’s domain to DuckDuckGo;
+                </li>
                 <li>never used to train AI models.</li>
             </ul>
             <p>
@@ -137,7 +177,7 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
 
             <h2>Signing out</h2>
             <p>
-                Signing out deletes that account’s mail, files, search index and contacts from your computer. Your mail stays
+                Signing out deletes that account’s mail, files, search index, contacts and sender pictures from your computer. Your mail stays
                 with your mail provider. To remove everything, sign out of every account, or delete {MAIL_NAME}’s data folder.
             </p>
             <p>
