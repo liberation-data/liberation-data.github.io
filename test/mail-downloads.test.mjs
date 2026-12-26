@@ -599,7 +599,7 @@ test('Linux x86_64 leads with the repository, which updates, and offers the file
     assert.deepEqual(linux.commands.map((c) => c.format), ['rpm', 'deb']);
     // The page says the repository updates, links where the commands are kept, and labels the files as a one-off.
     assert.match(SECTION, /<a [^>]*href=\{PACKAGES_README\}>packages README<\/a>/);
-    assert.match(SECTION, /dnf upgrade<\/span> or <span class="nowrap">apt upgrade<\/span> brings\s+each release/);
+    assert.match(SECTION, /dnf upgrade<\/span>, or <span class="nowrap">apt update<\/span> and <span class="nowrap">apt upgrade<\/span>, brings\s+each release/);
     assert.match(SECTION, /o\.updates \? 'Or download a file, just this once: it doesn’t update itself\.'/);
     // arm64, which the repository lacks, says its commands install this release only.
     assert.match(SECTION, /The package repository is for x86_64, so on \{o\.label\}/);
