@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Docs that machines can read: Liberation Data</title><meta name="description" content="How the Liberation Data project sites publish their docs as Markdown for assistants and other tools, and how a reader should fetch and check them."><link rel="canonical" href="https://liberation-data.com/docs-for-machines/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Liberation Data" href="/blog/rss.xml"><meta property="og:type" content="website"><meta property="og:title" content="Docs that machines can read: Liberation Data"><meta property="og:description" content="How the Liberation Data project sites publish their docs as Markdown for assistants and other tools, and how a reader should fetch and check them."><meta property="og:url" content="https://liberation-data.com/docs-for-machines/"><link rel="alternate" type="text/markdown" href="https://liberation-data.com/docs-for-machines.md"><!-- Visit counts: GoatCounter, no cookies, no personal data. --><script data-goatcounter="https://liberation-data.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script><link rel="stylesheet" href="/_astro/Base.CY862FkI.css"><style>article[data-astro-cid-vjviy42n]{max-width:760px;margin:0 auto;padding:72px 32px 96px}header[data-astro-cid-vjviy42n]{margin-bottom:40px}h1[data-astro-cid-vjviy42n]{margin:0 0 12px;font-size:clamp(32px,5vw,46px)}.body[data-astro-cid-vjviy42n] h2{margin:56px 0 14px;font-size:30px}.body[data-astro-cid-vjviy42n] h3{margin:36px 0 12px;font-size:22px}.body[data-astro-cid-vjviy42n] p,.body[data-astro-cid-vjviy42n] li{font-size:18px;line-height:1.7}.body[data-astro-cid-vjviy42n] li{margin:4px 0}.body[data-astro-cid-vjviy42n] code{font-variant-ligatures:none}.body[data-astro-cid-vjviy42n] pre{border-radius:10px;padding:18px 20px;font-size:14px;line-height:1.6;overflow-x:auto}@media (width<=640px){article[data-astro-cid-vjviy42n]{padding:48px 16px 64px}}
+</style></head><body><div class="topbar light"><div class="wrap"><nav class="nav" aria-label="Main"><a class="brand" href="/"><!-- The mark: four nodes, one per element, joined as a small graph. --><svg viewBox="0 0 28 28" aria-hidden="true"><g stroke="rgba(22,32,46,0.35)" stroke-width="1.4"><path d="M7 8 L21 6 L19 21 L6 19 Z M7 8 L19 21" fill="none"></path></g><circle cx="7" cy="8" r="3.4" fill="#f39a3d"></circle><circle cx="21" cy="6" r="3.4" fill="#9fd0ff"></circle><circle cx="19" cy="21" r="3.4" fill="#4cc4d4"></circle><circle cx="6" cy="19" r="3.4" fill="#a5c97f"></circle></svg>Liberation Data</a><ul><li class="wide"><a href="/#projects">Projects</a></li><li class="wide"><a href="/#join">Join in</a></li><li><a href="/blog/">Blog</a></li><li><a href="/#contact">Contact</a></li></ul></nav></div></div><main data-astro-cid-vjviy42n><article data-astro-cid-vjviy42n><header data-astro-cid-vjviy42n><p class="eyebrow" data-astro-cid-vjviy42n>Docs</p><h1 data-astro-cid-vjviy42n>Docs that machines can read</h1></header><div class="body" data-astro-cid-vjviy42n><p>The Liberation Data project sites publish their docs twice: as pages for people, and as plain Markdown for assistants
+and other tools, such as a documents tool that takes a URL and reads what it finds there. This page sets out how. Not
+every site does all of it yet, so a reader should check what it gets, as set out below. The page is for two readers:
+someone building one of the sites, who needs to know what to publish, and someone, or something, reading one, who
+needs to know what to fetch and how to check it.</p>
+<p>The paths below are from the site’s root. For a site served under a path, such as <code>liberation-data.com/desk/</code>, they
+are under that path: <code>/desk/llms.txt</code>, <code>/desk/index.md</code>.</p>
+<h2 id="what-a-site-publishes">What a site publishes</h2>
+<h3 id="a-markdown-copy-of-every-docs-page">A Markdown copy of every docs page</h3>
+<p>Every docs page has a <code>.md</code> sibling at the same address: <code>/a/b</code> is also <code>/a/b.md</code>, <code>/a/b/</code> is <code>/a/b.md</code> too, and <code>/</code>
+is <code>/index.md</code>. It is served with the Content-Type <code>text/markdown</code>.</p>
+<p>Its body is the page’s own Markdown, not a conversion of the HTML:</p>
+<ul>
+<li>the page’s title as its one <code>#</code> heading;</li>
+<li>none of the site’s chrome: no top bar, sidebar, footer or cookie notice;</li>
+<li>every link absolute, so it still works when the text is read somewhere else;</li>
+<li>each heading keeping the id it has on the page, so a reader can link to a section: <code>## Testing {#testing}</code>;</li>
+<li>every image and diagram the page shows, so an assistant answering from the docs can show them too.</li>
+</ul>
+<p>Images and diagrams are kept like this:</p>
+<ul>
+<li><strong>An image</strong> stays a Markdown image, with alt text and an absolute URL, followed by its caption on a line of its own.</li>
+<li><strong>An SVG diagram</strong> stays an SVG file, linked as an image, rather than being written into the text.</li>
+<li><strong>A Mermaid diagram</strong> stays a fenced <code>mermaid</code> block.</li>
+<li><strong>Nothing is dropped.</strong> A build that can’t write a diagram as one of these should fail, not leave it out.</li>
+</ul>
+<p>The first lines of <code>/guide/testing.md</code>, on a site at example.com, might read:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold"># Testing</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">How to test an app built with Example, against a real database in a container.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">![</span><span style="color:#DBEDFF;text-decoration:underline">The test, the database container and Example between them</span><span style="color:#E1E4E8">](</span><span style="color:#E1E4E8;text-decoration:underline">https://example.com/images/testing.svg</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8;font-style:italic">*The test starts the container and talks to it through Example.*</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Running the tests {#running-the-tests}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">See [</span><span style="color:#DBEDFF;text-decoration:underline">Building from source</span><span style="color:#E1E4E8">](</span><span style="color:#E1E4E8;text-decoration:underline">https://example.com/guide/building-from-source/</span><span style="color:#E1E4E8">) for the database images.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">```mermaid</span></span>
+<span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
+<span class="line"><span style="color:#E1E4E8">    Test --> Example --> Database</span></span>
+<span class="line"><span style="color:#E1E4E8">```</span></span></code></pre>
+<h3 id="a-link-to-it-in-the-pages-head">A link to it in the page’s head</h3>
+<p>Each page’s <code>&#x3C;head></code> points to its Markdown copy, so a reader holding the page’s URL doesn’t have to guess:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="html"><code><span class="line"><span style="color:#E1E4E8">&#x3C;</span><span style="color:#85E89D">link</span><span style="color:#B392F0"> rel</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">"alternate"</span><span style="color:#B392F0"> type</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">"text/markdown"</span><span style="color:#B392F0"> href</span><span style="color:#E1E4E8">=</span><span style="color:#9ECBFF">"https://example.com/guide/testing.md"</span><span style="color:#E1E4E8">></span></span></code></pre>
+<h3 id="a-sitemap">A sitemap</h3>
+<p><code>/sitemap.xml</code> lists the docs pages, so a reader can find all of them without following links.</p>
+<h3 id="llmstxt-llms-fulltxt-and-docszip">llms.txt, llms-full.txt and docs.zip</h3>
+<ul>
+<li><code>/llms.txt</code> is an index: the project’s name, one line on what it is, and a list of the docs pages, each a link to its
+Markdown, with a line on what it holds where its title doesn’t say.</li>
+<li><code>/llms-full.txt</code> is every page’s Markdown in one file. Its first line names the release it documents.</li>
+<li><code>/docs.zip</code> is the latest docs as a zip of the Markdown pages.</li>
+</ul>
+<p>Each release also carries its own docs as assets, named for the version, so a reader can pin the docs to the version
+it uses: <code>&#x3C;project>-docs-&#x3C;version>.zip</code> and <code>&#x3C;project>-docs-&#x3C;version>.md</code>, the second being the same text as that
+release’s <code>llms-full.txt</code>.</p>
+<p>Mauna’s <code>llms.txt</code>, shortened:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold"># Mauna</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">> Realtime voice on your own hardware: live speech to text and text to speech over an API compatible with</span></span>
+<span class="line"><span style="color:#85E89D">> Deepgram's, with open models running on your own GPU through Fornax4j.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">These are the docs of Mauna 0.2.0. All of them in one file: llms-full.txt, beside this one, or</span></span>
+<span class="line"><span style="color:#E1E4E8">https://github.com/liberation-data/mauna/releases/download/v0.2.0/mauna-docs-0.2.0.md; as a zip of Markdown files:</span></span>
+<span class="line"><span style="color:#E1E4E8">https://github.com/liberation-data/mauna/releases/download/v0.2.0/mauna-docs-0.2.0.zip.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF;font-weight:bold">## Docs</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">Mauna</span><span style="color:#E1E4E8">](</span><span style="color:#E1E4E8;text-decoration:underline">https://raw.githubusercontent.com/liberation-data/mauna/v0.2.0/README.md</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">Moving a client from Deepgram to Mauna</span><span style="color:#E1E4E8">](</span><span style="color:#E1E4E8;text-decoration:underline">https://raw.githubusercontent.com/liberation-data/mauna/v0.2.0/docs/switching-from-deepgram.md</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#FFAB70">-</span><span style="color:#E1E4E8"> [</span><span style="color:#DBEDFF;text-decoration:underline">Compatibility</span><span style="color:#E1E4E8">](</span><span style="color:#E1E4E8;text-decoration:underline">https://raw.githubusercontent.com/liberation-data/mauna/v0.2.0/docs/compatibility.md</span><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>And the first line of <code>llms-full.txt</code>:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:#79B8FF;font-weight:bold"># Mauna 0.2.0: the docs</span></span></code></pre>
+<h3 id="a-download-the-docs-link">A “Download the docs” link</h3>
+<p>Somewhere a person will see it, such as beside the docs link or in the footer, a link reads “Download the docs” and
+fetches the zip. People can then hand the docs to an assistant themselves.</p>
+<h2 id="what-a-reader-fetches-and-how-to-check-it">What a reader fetches, and how to check it</h2>
+<h3 id="check-the-content-type">Check the Content-Type</h3>
+<p>A reader must check that a <code>.md</code> address comes back as <code>text/markdown</code>, not only that it comes back. A single-page
+app answers an address it doesn’t have with its own page: a 200, with HTML. Taken as Markdown, that page is the site’s
+chrome and nothing else.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -sI</span><span style="color:#9ECBFF"> https://drivine.org/jvm/building-from-source.md</span></span>
+<span class="line"><span style="color:#6A737D"># HTTP/2 200</span></span>
+<span class="line"><span style="color:#6A737D"># content-type: text/markdown; charset=utf-8</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">url</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">https://drivine.org/jvm/building-from-source.md</span></span>
+<span class="line"><span style="color:#E1E4E8">type</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">$(</span><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -sI</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$url</span><span style="color:#9ECBFF">"</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> tr</span><span style="color:#79B8FF"> -d</span><span style="color:#9ECBFF"> '\r'</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> awk</span><span style="color:#79B8FF"> -F</span><span style="color:#9ECBFF">': '</span><span style="color:#9ECBFF"> 'tolower($1) == "content-type" { print $2 }'</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">case</span><span style="color:#9ECBFF"> "</span><span style="color:#E1E4E8">$type</span><span style="color:#9ECBFF">"</span><span style="color:#F97583"> in</span></span>
+<span class="line"><span style="color:#DBEDFF">    text/markdown</span><span style="color:#F97583">*</span><span style="color:#F97583">)</span><span style="color:#79B8FF"> echo</span><span style="color:#9ECBFF"> "Markdown"</span><span style="color:#E1E4E8"> ;;</span></span>
+<span class="line"><span style="color:#F97583">    *)</span><span style="color:#79B8FF"> echo</span><span style="color:#9ECBFF"> "Not Markdown (</span><span style="color:#E1E4E8">$type</span><span style="color:#9ECBFF">): fall back to the page"</span><span style="color:#E1E4E8"> ;;</span></span>
+<span class="line"><span style="color:#F97583">esac</span></span></code></pre>
+<p>The same goes for <code>llms.txt</code> and <code>llms-full.txt</code>, served as <code>text/plain</code> or <code>text/markdown</code>, and for <code>docs.zip</code>,
+served as <code>application/zip</code>: if they come back as <code>text/html</code>, they aren’t there.</p>
+<h3 id="how-readers-find-your-docs">How readers find your docs</h3>
+<p>A reader tries the cheapest complete source first, and falls back one step at a time.</p>
+<p>For a whole site:</p>
+<ol>
+<li><code>/docs.zip</code>. One request brings every page, as Markdown, already split into files.</li>
+<li><code>/llms-full.txt</code>. Also one request for everything, as a single file to split at each page’s <code>#</code> heading,
+outside code fences.</li>
+<li>The links in <code>/llms.txt</code>. One request for the list, then one per page, each already Markdown.</li>
+<li><code>/sitemap.xml</code>, then each page’s <code>.md</code>. The sitemap finds the pages where there is no index, and the copies spare the
+reader the HTML.</li>
+<li>The HTML. The last resort: the reader has to strip the site’s chrome and guess where the text starts and ends.</li>
+</ol>
+<p>For one page:</p>
+<ol>
+<li>The page’s <code>&#x3C;link rel="alternate" type="text/markdown"></code>. The site says where the Markdown is, so nothing is guessed.</li>
+<li>The page’s address with <code>.md</code>, accepted only if its Content-Type is <code>text/markdown</code>. The address is the convention’s,
+but a site may not follow it, so the check stands in for the site’s word.</li>
+<li>The HTML. As for a whole site, the last resort.</li>
+</ol>
+<p>To notice a new version, a reader compares the release it already holds with the one the site names: the name of
+the release’s zip (<code>mauna-docs-0.2.0.zip</code>) or the first line of <code>llms-full.txt</code> (<code># Mauna 0.2.0: the docs</code>). When they
+differ, it fetches again.</p>
+<h2 id="code-to-copy">Code to copy</h2>
+<p>Two sites already write a Markdown copy of each page, in two different ways:</p>
+<ul>
+<li><strong>drivine.org</strong>, a Starlight site, has an Astro endpoint that writes each docs page’s Markdown beside the page at build
+time, with its headings’ ids:
+<a href="https://github.com/liberation-data/drivine/blob/master/website/src/pages/%5B...slug%5D.md.ts"><code>website/src/pages/[...slug].md.ts</code></a>
+in liberation-data/drivine.</li>
+<li><strong>hub.embabel.com</strong>, a Next.js site, writes them after its static export with <code>scripts/export-markdown.mjs</code>, which
+turns each page’s MDX into plain Markdown, makes its links absolute, marks its headings’ ids and writes
+<code>sitemap.xml</code>. Its repository isn’t public, so there is no link to it here.</li>
+</ul>
+<p>For <code>llms.txt</code>, <code>llms-full.txt</code> and the versioned zip, Fornax4j’s
+<a href="https://github.com/liberation-data/fornax4j/blob/main/website/scripts/docs-markdown.ts"><code>website/scripts/docs-markdown.ts</code></a>
+writes all three from the docs’ sources.</p>
+<p>This page follows the convention too: it is also at
+<a href="/docs-for-machines.md">/docs-for-machines.md</a>.</p></div></article></main><footer><div class="wrap"><div class="about"><p>Open-source software for data and AI. A brand of AppsQuick.ly Pty Ltd, Australia.</p><p><a href="mailto:jasper@liberation-data.com">jasper@liberation-data.com</a></p></div><nav aria-label="Footer"><div><span>Liberation Data</span><a href="/">Home</a><a href="/#projects">Projects</a><a href="/#join">Join in</a><a href="/blog/">Blog</a><a href="/blog/rss.xml">RSS</a><a href="/docs-for-machines/">Docs for machines</a></div><div><span>Projects</span><a href="https://fornax4j.org">Fornax4j</a><a href="https://drivine.org">Drivine</a><a href="/desk/">Desk</a><a href="/mauna/">Mauna</a><a href="/mail/">Liberation Mail</a></div><div><span>Elsewhere</span><a href="https://github.com/liberation-data">GitHub</a><a href="https://github.com/jasperblues">Jasper on GitHub</a></div></nav></div><!-- elements-footer --><div class="wrap elements tinted"><p>I’m proud to present these <a href="https://liberation-data.com">Liberation Data</a> projects as four elements of <a href="https://worlds.embabel.com">Embabel Worlds</a></p><ul><li class="elements-fire"><a href="https://fornax4j.org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3.4 4.8 5.6 4.8 10.6a4.8 4.8 0 0 1-9.6 0c0-2.3 1-3.8 2.2-5 .2 1.6.9 2.6 1.9 3.1-.6-3.2-.1-6.2.7-8.7Z"></path><path d="M12 21.5a2.4 2.4 0 0 1-2.4-2.4c0-1.6 1.4-2.4 2.4-3.9 1 1.5 2.4 2.3 2.4 3.9a2.4 2.4 0 0 1-2.4 2.4Z"></path></svg><span><b>Fire</b><small>Fornax4j</small></span></a></li><li class="elements-water"><a href="https://drivine.org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9c1.6 0 2.4-1.5 3.9-1.5S8.7 9 10.3 9s2.4-1.5 3.8-1.5S16.5 9 18 9s2.4-1.5 3.5-1.5"></path><path d="M2.5 13.5c1.6 0 2.4-1.5 3.9-1.5s2.3 1.5 3.9 1.5 2.4-1.5 3.8-1.5 2.4 1.5 3.9 1.5 2.4-1.5 3.5-1.5"></path><path d="M2.5 18c1.6 0 2.4-1.5 3.9-1.5S8.7 18 10.3 18s2.4-1.5 3.8-1.5S16.5 18 18 18s2.4-1.5 3.5-1.5"></path></svg><span><b>Water</b><small>Drivine</small></span></a></li><li class="elements-air"><a href="https://liberation-data.com/desk/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h11.5a2.7 2.7 0 1 0-2.7-2.7"></path><path d="M3 12.5h16a2.7 2.7 0 1 1-2.7 2.7"></path><path d="M3 16.5h7.5a2.2 2.2 0 1 1-2.2 2.2"></path></svg><span><b>Air</b><small>Desk</small></span></a></li><li class="elements-earth"><a href="https://liberation-data.com/mauna/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 19.5 9 9l3.2 5.1L15 10l6.5 9.5Z"></path><path d="m7.2 12 1.8 1.4 1.4-1.2"></path></svg><span><b>Earth</b><small>Mauna</small></span></a></li></ul></div><!-- /elements-footer --></footer></body></html>
