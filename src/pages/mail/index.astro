@@ -4,7 +4,9 @@
 // section (#download), which says the release is early. The build reads the release (mailRelease in src/lib/mail.ts)
 // and renders three parts, Linux, Mac and Windows, always all of them and in that order (partsOf in
 // src/lib/mail-downloads.mjs): on Linux, a processor switch (x86_64 | arm64) and the commands that install the package,
-// with the packages as files under them; on a Mac or Windows its Download button. One line at the end links the
+// on x86_64 from Liberation Data's package repository so it updates (REPOSITORY, linking the packages README where its
+// lines are kept), with the packages as files under them, the one-off that doesn't update itself, and the AppImage for
+// any distribution; on a Mac or Windows its Download button. One line at the end links the
 // release's notes and SHA256SUMS. No platform is hidden or reordered for the visitor: the script at the end only marks
 // their own part ("This computer"), and on Linux starts the switch on their processor and the commands on their
 // distribution. A build that can't read the release links the releases page. Keep
@@ -19,7 +21,7 @@
 import { Image, Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { MAIL_NAME, MAIL_RELEASES, MAIL_SOURCE, mailRelease } from '../../lib/mail';
-import { COPY_ICON, JS_MARK, WINDOWS_NOTE, downloadButton, partsOf, picksJson, platformsLine } from '../../lib/mail-downloads.mjs';
+import { COPY_ICON, JS_MARK, PACKAGES_README, WINDOWS_NOTE, downloadButton, partsOf, picksJson, platformsLine } from '../../lib/mail-downloads.mjs';
 import { ICONS } from '../../lib/elements';
 import inbox from '../../assets/mail/inbox-reader.png';
 import answer from '../../assets/mail/answer.png';
@@ -255,12 +257,21 @@ const ELEMENTS = [
                                     {part.options.length === 0 && (
                                         <p class="info">Version {mail!.version} has no {part.name} build. <a href={fallback}>See the release page</a>.</p>
                                     )}
-                                    {part.system === 'linux' && part.options.some((o) => o.commands.length > 0) && (
-                                        <p class="info">To install it, paste a command into a terminal.</p>
-                                    )}
                                     {part.options.map((o, i) => (
                                         <div class="option" data-option={o.key} id={`option-${o.key}`} role={archs ? 'tabpanel' : undefined} aria-labelledby={archs ? `arch-${o.key}` : undefined} data-tab-off={archs && i > 0 ? '' : undefined}>
                                             {archs && <h4 class="nojs">{o.label}</h4>}
+                                            {o.commands.length > 0 && (o.updates ? (
+                                                <p class="info">
+                                                    Install it from Liberation Data’s package repository, so <span class="nowrap">dnf upgrade</span> or <span class="nowrap">apt upgrade</span> brings
+                                                    each release: paste the command for your system into a terminal. The commands are kept in the{' '}
+                                                    <a class="in-text" href={PACKAGES_README}>packages README</a>.
+                                                </p>
+                                            ) : (
+                                                <p class="info">
+                                                    The package repository is for x86_64, so on {o.label} paste a command that installs this release’s
+                                                    package into a terminal. It doesn’t update itself: install each new release the same way.
+                                                </p>
+                                            ))}
                                             {o.button && (
                                                 <Fragment>
                                                     <a class="button primary" href={o.button.href}>{o.button.text}</a>
@@ -282,12 +293,12 @@ const ELEMENTS = [
                                                         </div>
                                                         {o.commands.map((c, n) => (
                                                             <Fragment>
-                                                                <p class="nojs code-label">For {c.distro}</p>
+                                                                <p class="nojs code-label">For {c.systems}</p>
                                                                 <pre role="tabpanel" id={`cmd-${o.key}-${c.format}`} aria-labelledby={`tab-${o.key}-${c.format}`} tabindex="0" data-tab-off={n > 0 ? '' : undefined}><code>{c.command}</code></pre>
                                                             </Fragment>
                                                         ))}
                                                     </div>
-                                                    <p class="say">Or download a file:</p>
+                                                    <p class="say">{o.updates ? 'Or download a file, just this once: it doesn’t update itself.' : 'Or download a file:'}</p>
                                                     <ul class="files">
                                                         {o.files.map((f) => (
                                                             <li><a href={f.href}>{f.format}</a> <span class="info">{[f.for && `for ${f.for}`, f.size].filter(Boolean).join(' · ')}</span></li>
@@ -581,6 +592,9 @@ const ELEMENTS = [
         [role='tab'] { padding: 0 8px; }
         [role='tab'][aria-selected='true']::after { left: 8px; right: 8px; }
         .files li > a, .release a, .info a { display: inline-flex; align-items: center; min-height: 44px; }
+        /* A link inside a sentence stays text: a 44 px box would make its line taller than the rest, or push it onto
+           a line of its own (WCAG 2.5.8 exempts links in a sentence). */
+        .info a.in-text { display: inline; min-height: 0; }
         .files { gap: 0; }
     }
 
