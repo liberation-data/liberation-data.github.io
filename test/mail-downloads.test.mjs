@@ -208,7 +208,7 @@ test('the platforms line names the systems the release has installers for, Linux
 
 // The package repository's lines, as the packages README and Mail's README ("Installing on Linux") give them.
 const DNF_LINE = 'sudo curl -fsSLo /etc/yum.repos.d/liberation-data.repo https://packages.liberation-data.com/liberation-data.repo && sudo dnf install liberation-mail';
-const APT_LINE = 'sudo curl -fsSLo /etc/apt/keyrings/liberation-data.asc https://packages.liberation-data.com/liberation-data.asc && sudo curl -fsSLo /etc/apt/sources.list.d/liberation-data.sources https://packages.liberation-data.com/liberation-data.sources && sudo apt update && sudo apt install liberation-mail';
+const APT_LINE = 'sudo apt update && sudo apt install -y curl && sudo curl -fsSLo /etc/apt/keyrings/liberation-data.asc https://packages.liberation-data.com/liberation-data.asc && sudo curl -fsSLo /etc/apt/sources.list.d/liberation-data.sources https://packages.liberation-data.com/liberation-data.sources && sudo apt update && sudo apt install liberation-mail';
 
 // The release's own addresses, as GitHub serves them, for the commands visitors paste.
 const REAL = 'https://github.com/liberation-data/mail/releases/download/v0.1.1';
