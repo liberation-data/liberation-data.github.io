@@ -613,3 +613,10 @@ test('Linux x86_64 leads with the repository, which updates, and offers the file
     // A Mac or Windows option never says it updates through the repository.
     assert.ok(optionsOf(REAL_DOWNLOADS, { version: '0.1.1', fallback }).filter((o) => o.system !== 'linux').every((o) => o.updates === false));
 });
+
+test('on a phone the link inside the repository sentence stays in its line, the section\'s other links 44 px', () => {
+    assert.match(SECTION, /<a class="in-text" href=\{PACKAGES_README\}>/);
+    const phone = PAGE.slice(PAGE.lastIndexOf('@media (max-width: 640px)'), PAGE.lastIndexOf('</style>'));
+    assert.match(phone, /\.info a \{ display: inline-flex; align-items: center; min-height: 44px; \}/);
+    assert.match(phone, /\n\s*\.info a\.in-text \{ display: inline; min-height: 0; \}/);
+});
