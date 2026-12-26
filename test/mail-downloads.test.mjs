@@ -606,6 +606,10 @@ test('Linux x86_64 leads with the repository, which updates, and offers the file
     // A release whose x86_64 build has only its .rpm still offers the repository's dnf line, and no apt one.
     const rpmOnly = optionsOf(REAL_DOWNLOADS.filter((d) => d.format !== 'deb'), { version: '0.1.1', fallback });
     assert.deepEqual(rpmOnly[0].commands.map((c) => c.command), [DNF_LINE]);
+    // And one with only its .deb the apt line alone, on the deb tab an Ubuntu visitor starts on.
+    const debOnly = optionsOf(REAL_DOWNLOADS.filter((d) => d.format !== 'rpm'), { version: '0.1.1', fallback });
+    assert.deepEqual(debOnly[0].commands.map((c) => [c.format, c.command]), [['deb', APT_LINE]]);
+    assert.equal(debOnly[0].updates, true);
     // A Mac or Windows option never says it updates through the repository.
     assert.ok(optionsOf(REAL_DOWNLOADS, { version: '0.1.1', fallback }).filter((o) => o.system !== 'linux').every((o) => o.updates === false));
 });

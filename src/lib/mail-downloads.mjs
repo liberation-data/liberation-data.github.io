@@ -160,11 +160,10 @@ export function pickDownload(downloads, said = {}) {
 // under it: on x86_64 the commands install from Liberation Data's package repository (REPOSITORY), so the system's own
 // updates bring each release, and the files are the one-off that doesn't update itself; on arm64, which the repository
 // doesn't carry, the commands install the release's own files. A release with no .rpm or .deb has no command, and its
-// AppImage is the button. Linux's processors are a
-// switch (x86_64 | arm64) inside its part. The page shows all three parts, and without JavaScript every processor and
-// command too, each under its own label, with no tabs or Copy drawn; its script turns the switch and the commands into
-// tabs (startTabs), marks the visitor's part (markPage), and on Linux starts the switch on their processor
-// (linuxStart) and the commands on their distribution.
+// AppImage is the button. Linux's processors are a switch (x86_64 | arm64) inside its part. The page shows all three
+// parts, and without JavaScript every processor and command too, each under its own label, with no tabs or Copy drawn;
+// its script turns the switch and the commands into tabs (startTabs), marks the visitor's part (markPage), and on Linux
+// starts the switch on their processor (linuxStart) and the commands on their distribution.
 
 /**
  * The command that installs a Linux package from the release, for a processor the package repository doesn't carry

@@ -8,9 +8,10 @@ liberation-data.com.
 - `src/pages/mail/`: Liberation Mail's project page (`/mail/`) and its privacy policy (`/mail/privacy/`), which Google's
   sign-in asks for. The app's name and its source link are in `src/lib/mail.ts`, which also reads Mail's latest release
   at build time for the page's downloads, with `GITHUB_TOKEN` if it's set (the anonymous API allows 60 calls an hour).
-  `src/lib/mail-downloads.mjs` names the installers, builds the Linux install commands from their addresses, and in the
-  browser marks the visitor's part of the Download section (Linux, Mac and Windows are always all shown), switches its
-  processor and distribution tabs, and copies a command. A build that can't read the release links the releases page
+  `src/lib/mail-downloads.mjs` names the installers, gives the Linux install commands (on x86_64 the package
+  repository's, `REPOSITORY`; on arm64 built from the packages' addresses), and in the browser marks the visitor's part
+  of the Download section (Linux, Mac and Windows are always all shown), switches its processor and distribution tabs,
+  and copies a command. A build that can't read the release links the releases page
   instead, and its log says why. The screenshots, from the prototype's made-up mail, and the hero's picture are in
   `src/assets/mail/`.
 - `src/layouts/Base.astro`: the top bar and the footer.
