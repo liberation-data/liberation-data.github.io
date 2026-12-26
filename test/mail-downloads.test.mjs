@@ -1,7 +1,7 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { COPIED_ICON, COPY_ICON, FORMAT, JS_MARK, WINDOWS_NOTE, announce, chooseTab, copyText, downloadButton, downloadsOf, linuxCommand, linuxStart, markOf, markPage, optionsOf, partsOf, pickDownload, picksJson, platformsLine, startTabs, sumsOf, tabStep } from '../src/lib/mail-downloads.mjs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { COPIED_ICON, COPY_ICON, FORMAT, JS_MARK, PACKAGES_README, REPOSITORY, WINDOWS_NOTE, announce, chooseTab, copyText, downloadButton, downloadsOf, linuxCommand, linuxStart, markOf, markPage, optionsOf, partsOf, pickDownload, picksJson, platformsLine, startTabs, sumsOf, tabStep } from '../src/lib/mail-downloads.mjs';
 
 // The /mail/ page's downloads: which of a release's assets are offered, the one picked for a visitor, and the build's
 // fallback when GitHub can't be read. The assets are Liberation Mail 0.1.1's, names and sizes, which still carries an
@@ -206,6 +206,10 @@ test('the platforms line names the systems the release has installers for, Linux
     assert.match(WINDOWS_NOTE, /isn’t signed/);
 });
 
+// The package repository's lines, as the packages README and Mail's README ("Installing on Linux") give them.
+const DNF_LINE = 'sudo curl -fsSLo /etc/yum.repos.d/liberation-data.repo https://packages.liberation-data.com/liberation-data.repo && sudo dnf install liberation-mail';
+const APT_LINE = 'sudo curl -fsSLo /etc/apt/keyrings/liberation-data.asc https://packages.liberation-data.com/liberation-data.asc && sudo curl -fsSLo /etc/apt/sources.list.d/liberation-data.sources https://packages.liberation-data.com/liberation-data.sources && sudo apt update && sudo apt install liberation-mail';
+
 // The release's own addresses, as GitHub serves them, for the commands visitors paste.
 const REAL = 'https://github.com/liberation-data/mail/releases/download/v0.1.1';
 const real = (name) => ({ name, size: SIZES[name], browser_download_url: `${REAL}/${name}` });
@@ -230,11 +234,13 @@ test('the Download section has a button for Mac and Windows, and commands with t
     assert.deepEqual([mac.files, win.files], [[], []]);
     assert.deepEqual(mac.commands, []);
     assert.equal(linux.button, undefined);
+    // x86_64 installs from the package repository, so it updates; dnf's first.
+    assert.equal(linux.updates, true);
     assert.deepEqual(linux.commands, [
-        { format: 'rpm', distro: 'Fedora, RHEL', command: `sudo dnf install ${REAL}/liberation-mail-linux-x86_64.rpm` },
-        { format: 'deb', distro: 'Debian, Ubuntu', command: `curl -fLO ${REAL}/liberation-mail-linux-amd64.deb && sudo apt install ./liberation-mail-linux-amd64.deb` }
+        { format: 'rpm', distro: 'Fedora, RHEL', systems: 'Fedora, RHEL and other dnf systems', command: DNF_LINE },
+        { format: 'deb', distro: 'Debian, Ubuntu', systems: 'Ubuntu (22.04+) and Debian (12+)', command: APT_LINE }
     ]);
-    // Under the commands, every package as a file.
+    // Under the commands, every package as a file: the one-off install, and the AppImage for any distribution.
     assert.deepEqual(linux.files, [
         { href: `${REAL}/liberation-mail-linux-x86_64.rpm`, format: '.rpm', for: 'Fedora, RHEL', size: '170 MB' },
         { href: `${REAL}/liberation-mail-linux-amd64.deb`, format: '.deb', for: 'Debian, Ubuntu', size: '183 MB' },
@@ -244,6 +250,9 @@ test('the Download section has a button for Mac and Windows, and commands with t
     assert.deepEqual(arm.files.map((f) => f.format), ['.rpm', '.deb', 'AppImage']);
     // The tabs name the distributions as the file list does.
     assert.deepEqual(linux.commands.map((c) => c.distro), [FORMAT.rpm.for, FORMAT.deb.for]);
+    // The repository has no arm64: arm64 installs the release's own files, and says so.
+    assert.equal(arm.updates, false);
+    assert.deepEqual(arm.commands.map((c) => c.systems), ['Fedora, RHEL', 'Debian, Ubuntu']);
     assert.deepEqual(arm.commands.map((c) => c.command), [
         `sudo dnf install ${REAL}/liberation-mail-linux-aarch64.rpm`,
         `curl -fLO ${REAL}/liberation-mail-linux-arm64.deb && sudo apt install ./liberation-mail-linux-arm64.deb`
@@ -516,7 +525,7 @@ test('without JavaScript each panel has its own label and no tabs or Copy are dr
     assert.ok(PAGE.indexOf('slot="head"') < PAGE.indexOf('<header class="hero">'));
     // Each processor's panel is headed by its name, and each command by its distribution, for the no-JS page.
     assert.match(SECTION, /\{archs && <h4 class="nojs">\{o\.label\}<\/h4>\}/);
-    assert.match(SECTION, /<p class="nojs code-label">For \{c\.distro\}<\/p>\s*<pre role="tabpanel"/);
+    assert.match(SECTION, /<p class="nojs code-label">For \{c\.systems\}<\/p>\s*<pre role="tabpanel"/);
     // Without JS the tab bars (the processor switch, and the bar with the distributions and Copy) aren't drawn; with
     // it the labels go, and the panels that don't start selected are hidden until the script starts the tabs.
     assert.match(STYLE, /:global\(html:not\(\.js\)\) \.archs, :global\(html:not\(\.js\)\) \.code-bar \{ display: none; \}/);
@@ -563,4 +572,40 @@ test('if the module script fails to load or throws before it starts the tabs, th
     assert.match(PAGE, /\n<script>\n/);
     const start = SCRIPT.indexOf('\n    startTabs(document);');
     assert.ok(start > 0 && start < SCRIPT.indexOf('await'));
+});
+
+test('the package repository\'s commands are the packages README\'s, for liberation-mail, kept in one place in the site', () => {
+    assert.equal(PACKAGES_README, 'https://github.com/liberation-data/packages#readme');
+    assert.deepEqual(REPOSITORY, {
+        arch: 'x86_64',
+        rpm: { systems: 'Fedora, RHEL and other dnf systems', command: DNF_LINE },
+        deb: { systems: 'Ubuntu (22.04+) and Debian (12+)', command: APT_LINE }
+    });
+    // Nowhere else in the site's code spells them out.
+    const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        const path = `${dir}/${e.name}`;
+        return e.isDirectory() ? files(path) : /\.(astro|mjs|ts|js|md|mdx)$/.test(e.name) ? [path] : [];
+    });
+    const src = new URL('../src', import.meta.url).pathname;
+    const spelled = files(src).filter((f) => readFileSync(f, 'utf8').includes('packages.liberation-data.com'));
+    assert.deepEqual(spelled, [`${src}/lib/mail-downloads.mjs`]);
+});
+
+test('Linux x86_64 leads with the repository, which updates, and offers the files as a one-off; the page links the README', () => {
+    const [linux] = optionsOf(REAL_DOWNLOADS, { version: '0.1.1', fallback });
+    assert.deepEqual(linux.commands.map((c) => c.command), [DNF_LINE, APT_LINE]);
+    assert.deepEqual(linux.files.map((f) => f.format), ['.rpm', '.deb', 'AppImage']);
+    // The tabs keep the formats, so a Fedora or Ubuntu visitor still starts on their own.
+    assert.deepEqual(linux.commands.map((c) => c.format), ['rpm', 'deb']);
+    // The page says the repository updates, links where the commands are kept, and labels the files as a one-off.
+    assert.match(SECTION, /<a [^>]*href=\{PACKAGES_README\}>packages README<\/a>/);
+    assert.match(SECTION, /dnf upgrade<\/span> or <span class="nowrap">apt upgrade<\/span> brings\s+each release/);
+    assert.match(SECTION, /o\.updates \? 'Or download a file, just this once: it doesn’t update itself\.'/);
+    // arm64, which the repository lacks, says its commands install this release only.
+    assert.match(SECTION, /The package repository is for x86_64, so on \{o\.label\}/);
+    // A release whose x86_64 build has only its .rpm still offers the repository's dnf line, and no apt one.
+    const rpmOnly = optionsOf(REAL_DOWNLOADS.filter((d) => d.format !== 'deb'), { version: '0.1.1', fallback });
+    assert.deepEqual(rpmOnly[0].commands.map((c) => c.command), [DNF_LINE]);
+    // A Mac or Windows option never says it updates through the repository.
+    assert.ok(optionsOf(REAL_DOWNLOADS, { version: '0.1.1', fallback }).filter((o) => o.system !== 'linux').every((o) => o.updates === false));
 });

@@ -157,14 +157,18 @@ export function pickDownload(downloads, said = {}) {
 // The Download section: a part for each system, Linux, Mac and Windows, always all three and in that order, and in each
 // an option for each processor the release has installers for. On a Mac or Windows the option is its Download button.
 // On Linux it is a command to paste into a terminal, one for each package format, with the packages themselves as files
-// under it; a release with no .rpm or .deb has no command, and its AppImage is the button. Linux's processors are a
+// under it: on x86_64 the commands install from Liberation Data's package repository (REPOSITORY), so the system's own
+// updates bring each release, and the files are the one-off that doesn't update itself; on arm64, which the repository
+// doesn't carry, the commands install the release's own files. A release with no .rpm or .deb has no command, and its
+// AppImage is the button. Linux's processors are a
 // switch (x86_64 | arm64) inside its part. The page shows all three parts, and without JavaScript every processor and
 // command too, each under its own label, with no tabs or Copy drawn; its script turns the switch and the commands into
 // tabs (startTabs), marks the visitor's part (markPage), and on Linux starts the switch on their processor
 // (linuxStart) and the commands on their distribution.
 
 /**
- * The command that installs a Linux package from the release: dnf installs straight from the URL; apt needs the file
+ * The command that installs a Linux package from the release, for a processor the package repository doesn't carry
+ * (arm64), where it is the one-off install: dnf installs straight from the URL; apt needs the file
  * local first, so curl saves it under its own name (the name in the URL, not the one GitHub redirects to). With -f, an
  * error from the server stops the command, rather than saving its page as the .deb for apt to fail on. Undefined for a
  * format with no package manager (the AppImage).
@@ -174,6 +178,28 @@ export function linuxCommand(d) {
     if (d.format === 'deb') return `curl -fLO ${d.url} && sudo apt install ./${d.url.split('/').pop()}`;
     return undefined;
 }
+
+/** Where the package repository's install lines are kept, and REPOSITORY's commands come from: change them there first. */
+export const PACKAGES_README = 'https://github.com/liberation-data/packages#readme';
+
+/**
+ * Installing from Liberation Data's signed package repository (packages.liberation-data.com), so `dnf upgrade` or `apt
+ * upgrade` brings each release: for each package format, the systems it is for and the command that adds the repository
+ * and installs Mail's package, liberation-mail. The lines are the packages README's (PACKAGES_README), as Mail's own
+ * README gives them ("Installing on Linux"); the page links the README as where they are kept. The repository carries
+ * x86_64 alone (`arch`), and the release's own packages, so a command is offered where the release has its package.
+ */
+export const REPOSITORY = {
+    arch: 'x86_64',
+    rpm: {
+        systems: 'Fedora, RHEL and other dnf systems',
+        command: 'sudo curl -fsSLo /etc/yum.repos.d/liberation-data.repo https://packages.liberation-data.com/liberation-data.repo && sudo dnf install liberation-mail'
+    },
+    deb: {
+        systems: 'Ubuntu (22.04+) and Debian (12+)',
+        command: 'sudo curl -fsSLo /etc/apt/keyrings/liberation-data.asc https://packages.liberation-data.com/liberation-data.asc && sudo curl -fsSLo /etc/apt/sources.list.d/liberation-data.sources https://packages.liberation-data.com/liberation-data.sources && sudo apt update && sudo apt install liberation-mail'
+    }
+};
 
 /** An option's key: its system and processor. */
 const keyOf = (d) => `${d.system}-${d.arch}`;
@@ -214,25 +240,30 @@ const fileOf = (d) => ({ href: d.url, format: FORMAT[d.format].label, for: FORMA
 
 /**
  * Every option, in the downloads' order: its key, its system and processor; on Linux its `commands` ({ format, distro,
- * command }); the Download `button` (downloadButton's) where there is no command; and on Linux its `files`, the packages
- * under the commands.
+ * systems, command }: `distro` the tab's short name, as the file list says it, `systems` the label's full one), and
+ * `updates`, true when they install from the package repository (x86_64) and false when they install the release's
+ * files (arm64); the Download `button` (downloadButton's) where there is no command; and on Linux its `files`, the
+ * packages under the commands.
  */
 export function optionsOf(downloads, { version, fallback }) {
     const keys = [...new Set(downloads.map(keyOf))];
     return keys.map((key) => {
         const ofKey = downloads.filter((d) => keyOf(d) === key);
         const { system, arch } = ofKey[0];
+        const updates = system === 'linux' && arch === REPOSITORY.arch;
         const commands = system === 'linux'
             ? ofKey.flatMap((d) => {
                 const command = linuxCommand(d);
-                return command ? [{ format: d.format, distro: FORMAT[d.format].for, command }] : [];
+                if (!command) return [];
+                const distro = FORMAT[d.format].for;
+                return [updates ? { format: d.format, distro, ...REPOSITORY[d.format] } : { format: d.format, distro, systems: distro, command }];
             })
             : [];
         if (commands.length === 0) {
             const main = ofKey.find((d) => d.format === 'AppImage') ?? ofKey[0];
-            return { key, system, arch, label: archLabel(system, arch), commands, button: downloadButton(main, { version, fallback }), files: [] };
+            return { key, system, arch, label: archLabel(system, arch), commands, updates: false, button: downloadButton(main, { version, fallback }), files: [] };
         }
-        return { key, system, arch, label: archLabel(system, arch), commands, files: ofKey.map(fileOf) };
+        return { key, system, arch, label: archLabel(system, arch), commands, updates, files: ofKey.map(fileOf) };
     });
 }
 
