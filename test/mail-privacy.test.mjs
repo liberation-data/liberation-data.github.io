@@ -22,3 +22,17 @@ test('the Mail privacy policy is dated no earlier than Mail 0.1.6, which added s
     const updated = PAGE.match(/const UPDATED = '(\d{4}-\d{2}-\d{2})'/)?.[1];
     assert.ok(updated && updated >= '2026-12-29', `Last updated ${updated}`);
 });
+
+test('the Mail privacy policy names summaries wherever it says what Mail keeps, uses and deletes', () => {
+    // Where mail goes: summaries go to Fornax4j on the same computer, which is no transfer off it.
+    assert.match(text, /a long conversation goes to Fornax4j, which runs on the same computer, so it doesn’t leave it/);
+    assert.match(text, /<h2 id="ai">AI<\/h2>/);
+    // What it keeps on the computer, and what signing out deletes.
+    assert.match(text, /its search index, its summaries and any contacts/);
+    assert.match(text, /mail, files, search index, summaries, contacts and sender pictures/);
+    // What Gmail data is used for: meeting invitations and summaries too.
+    assert.match(text, /to send meeting invitations and count their replies, and, if you turn it on, to summarise long conversations/);
+    // What a summary is given, and that nothing leaves the computer.
+    assert.match(text, /sender name, date and own text, without the parts it quotes/);
+    assert.match(text, /no cloud model sees it, and no model is trained on it/);
+});
