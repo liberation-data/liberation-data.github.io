@@ -50,3 +50,10 @@ test('the /mail/ page says summaries are in, off until turned on, and the rest c
     assert.match(HOME, /Settings › On-device AI/);
     assert.match(HOME, /Intelligent search and AI-assisted writing follow in later releases/);
 });
+
+test('no line of the Mail pages ends in {MAIL_NAME}, where JSX drops the space before the next line\'s word', () => {
+    for (const file of ['src/pages/mail/privacy.astro', 'src/pages/mail/index.astro']) {
+        const ends = readFileSync(file, 'utf8').split('\n').map((line, i) => [i + 1, line]).filter(([, line]) => /\{MAIL_NAME\}\s*$/.test(line));
+        assert.deepEqual(ends, [], `${file}: ${ends.map(([n]) => n).join(', ')}`);
+    }
+});
