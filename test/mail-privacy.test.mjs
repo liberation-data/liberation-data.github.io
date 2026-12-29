@@ -36,3 +36,17 @@ test('the Mail privacy policy names summaries wherever it says what Mail keeps, 
     assert.match(text, /sender name, date and own text, without the parts it quotes/);
     assert.match(text, /no cloud model sees it, and no model is trained on it/);
 });
+
+// The /mail/ page says the same (site#59): since 0.1.6 summaries are in, off until turned on; the other intelligent
+// features still come later.
+const HOME = readFileSync('src/pages/mail/index.astro', 'utf8').replace(/\s+/g, ' ');
+
+test('the /mail/ page says summaries are in, off until turned on, and the rest comes later', () => {
+    assert.doesNotMatch(HOME, /summaries and AI-assisted writing follow in later releases/);
+    assert.doesNotMatch(HOME, /The short summary of where things stand, at its top, comes in a later release/);
+    assert.doesNotMatch(HOME, /The intelligent features come in a later release/);
+    assert.doesNotMatch(HOME, /intelligent search, summaries and AI-assisted writing, on local models, follow in later releases/);
+    assert.doesNotMatch(HOME, /\{ name: 'Catch up on long conversations'/);
+    assert.match(HOME, /Settings › On-device AI/);
+    assert.match(HOME, /Intelligent search and AI-assisted writing follow in later releases/);
+});
