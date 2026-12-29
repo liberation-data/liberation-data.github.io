@@ -7,7 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { MAIL_NAME } from '../../lib/mail';
 import { postDate } from '../../lib/posts';
 
-const UPDATED = '2026-12-26';
+const UPDATED = '2026-12-30';
 const POLICY = 'https://developers.google.com/terms/api-services-user-data-policy';
 const CONTACT = 'jasper@liberation-data.com';
 const CONNECTIONS = 'https://myaccount.google.com/connections';
@@ -138,9 +138,12 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 <li>never used to train AI models.</li>
             </ul>
             <p>
-                This version of {MAIL_NAME} sends your mail to no AI model. Its AI features come later, and are off until you turn
-                them on. They run on models on your computer, through Fornax4j, and use a cloud model only if you choose one. They
-                never train models.
+                {MAIL_NAME} can summarise long conversations. This is off until you turn on Summarise long conversations in
+                Settings › On-device AI. Then, while you have a long conversation open and Fornax4j is running, {MAIL_NAME} sends
+                that conversation’s messages to a model running on the same computer, through Fornax4j. Nothing is sent off your
+                computer, and turning summaries off deletes the ones {MAIL_NAME} kept. Its other AI features come later, and are
+                off until you turn them on. They run on models on your computer, through Fornax4j, and use a cloud model only if
+                you choose one. They never train models.
             </p>
 
             <h2>What {MAIL_NAME} reads and changes in Gmail</h2>
