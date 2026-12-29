@@ -1,0 +1,24 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// Liberation Mail's privacy policy must say what the app does with your mail (site#59): Google's verification compares the
+// two. Since Mail 0.1.6 a long conversation can be summarised by a model on the same computer, so the policy may no longer
+// say Mail sends mail to no AI model; it names the setting as the app labels it (Settings › On-device AI, Summarise long
+// conversations), says nothing leaves the computer, and keeps "never used to train AI models".
+const PAGE = readFileSync('src/pages/mail/privacy.astro', 'utf8');
+const text = PAGE.replace(/\s+/g, ' ');
+
+test('the Mail privacy policy says what summaries send, and to where', () => {
+    assert.doesNotMatch(text, /sends your mail to no AI model/);
+    assert.match(text, /Summarise long conversations in Settings › On-device AI/);
+    assert.match(text, /a model running on the same computer, through Fornax4j/);
+    assert.match(text, /Nothing is sent off your computer/);
+    assert.match(text, /never used to train AI models/);
+    assert.match(text, /use a cloud model only if you choose one/);
+});
+
+test('the Mail privacy policy is dated no earlier than Mail 0.1.6, which added summaries', () => {
+    const updated = PAGE.match(/const UPDATED = '(\d{4}-\d{2}-\d{2})'/)?.[1];
+    assert.ok(updated && updated >= '2026-12-29', `Last updated ${updated}`);
+});
