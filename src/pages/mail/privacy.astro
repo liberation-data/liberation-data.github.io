@@ -125,8 +125,8 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
             </p>
 
             <h2>How {MAIL_NAME} uses your Gmail data</h2>
-            <p>{MAIL_NAME} uses your Gmail data only to show, search, send and organise your own mail, to send meeting invitations and count
-                their replies, and, if you turn it on, to summarise long conversations on your computer. Your Gmail data is:</p>
+            <p>{MAIL_NAME} uses your Gmail data only to show, search, send and organise your own mail, to send meeting invitations you make and count
+                the guests’ replies to them, and, if you turn it on, to summarise long conversations on your computer. Your Gmail data is:</p>
             <ul>
                 <li>never sold;</li>
                 <li>never used for ads;</li>
@@ -144,10 +144,10 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
             <p>
                 {MAIL_NAME} can summarise long conversations. This is off until you turn on Summarise long conversations in
                 Settings › On-device AI. Then, while you have a long conversation open and Fornax4j is running, {MAIL_NAME} sends
-                that conversation’s messages (each one’s sender name, date and own text, without the parts it quotes) to a model
-                running on the same computer, through Fornax4j, and keeps the summary on your computer. Nothing is sent off your
-                computer: no cloud model sees it, and no model is trained on it. Turning summaries off deletes the summaries it
-                kept.
+                that conversation’s messages (each one’s sender name, date and its own words: what it quotes from earlier
+                messages in the conversation, and its signature, are left out) to a model running on the same computer, through
+                Fornax4j, and keeps the summary on your computer. Nothing is sent off your computer: no cloud model sees it, and no
+                model is trained on it. Turning summaries off deletes the summaries it kept.
             </p>
             <p>
                 {MAIL_NAME}’s other AI features come later, and are off until you turn them on. They run on models on your computer, through
