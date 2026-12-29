@@ -11,9 +11,9 @@
 // their own part ("This computer"), and on Linux starts the switch on their processor and the commands on their
 // distribution. A build that can't read the release links the releases page. Keep
 // it a product page: the roadmap lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in
-// the release, or planned in its repository's issues and marked as later: in 0.1.1 the local models aren't used yet
-// (the app's About says so), so the intelligent features, the Fornax4j card and voice (Mauna) all say they come in a
-// later release. Gmail sign-in works, with Google's unverified-app warning until its review of the app completes; the
+// the release, or planned in its repository's issues and marked as later: since 0.1.6 a local model through Fornax4j
+// summarises long conversations, off until turned on in Settings › On-device AI, so the hero, the first screenshot and the
+// models section say so; the other intelligent features and voice (Mauna) say they come in a later release. Gmail sign-in works, with Google's unverified-app warning until its review of the app completes; the
 // Download section says how to get past it, without quoting the warning's words for the app, which Google's review may
 // change. Screenshots come only from the prototype's made-up mail (src/assets/mail), never a real mailbox, drawn as the
 // Linux desktop app's window (Mail's scripts/site-shots.mjs); captions say what each shows. The hero's picture sits
@@ -34,8 +34,8 @@ import heroRed from '../../assets/mail/hero-red-ranges.jpg';
 const HERO = { src: heroRed, alt: 'A wedge-tailed eagle soaring over red outback ranges at sunrise' };
 const HERO_IMAGE = { formats: ['avif', 'webp'], widths: [640, 960, 1280, 1920, 2048], sizes: '100vw', loading: 'eager', fetchpriority: 'high' } as const;
 
-// The intelligent features, first: two with a screenshot each, then the rest in a grid. None is in 0.1.1: each section
-// and the grid say they come later.
+// The intelligent features still to come, first: two with a screenshot each, then the rest in a grid. Each section and the
+// grid say they come later. Summaries are in (0.1.6), so they are under the first screenshot instead.
 const SHOWN = [
     {
         name: 'Ask your inbox',
@@ -53,7 +53,6 @@ const SHOWN = [
 
 const SMART = [
     { name: 'Search by meaning', text: 'Ask for “unread invoices” or “from Tess this week”. It finds mail and attachments by what they’re about, and shows how it read the question.' },
-    { name: 'Catch up on long conversations', text: 'A long thread opens with a short summary of where things stand, so you can skip forty replies about a meeting time.' },
     { name: 'Draft replies with context', text: 'Draft a reply writes from the conversation and what you’ve typed so far, in your own voice. It never sends: the draft is yours to edit.' }
 ];
 
@@ -83,17 +82,17 @@ const fallback = mail?.url ?? MAIL_RELEASES;
 const PARTS = mail ? partsOf(downloads, { version: mail.version, fallback }) : [];
 const RELEASE_BUTTON = downloadButton(null, { fallback });
 
-// The four elements, as the home page's project cards draw them. The local models (Fornax4j) and voice (Mauna) come in a
-// later release, and their cards say so.
+// The four elements, as the home page's project cards draw them. The local models (Fornax4j) summarise conversations now
+// and do more later, and voice (Mauna) comes in a later release; their cards say so.
 const ELEMENTS = [
     { key: 'air', element: 'Air', name: 'Desk', href: '/desk/', text: 'The desktop experience: windows, menus, swipe gestures and rich-text editing.' },
     { key: 'water', element: 'Water', name: 'Drivine', href: 'https://drivine.org', text: 'Local storage and retrieval of your mail, so search and sorting don’t wait on a server.' },
-    { key: 'fire', element: 'Fire', name: 'Fornax4j', href: 'https://fornax4j.org', later: 'In a later release', text: 'On-device intelligence for search, summaries and writing.' },
+    { key: 'fire', element: 'Fire', name: 'Fornax4j', href: 'https://fornax4j.org', later: 'Summaries now; search and writing in a later release', text: 'On-device intelligence for search, summaries and writing.' },
     { key: 'earth', element: 'Earth', name: 'Mauna', href: '/mauna/', later: 'In a later release', text: 'On-device speech recognition and synthesis, so you can ask your mail out loud.' }
 ];
 ---
 
-<Base title={`${MAIL_NAME}, a desktop mail client: Liberation Data`} description={`${MAIL_NAME} is a desktop mail client that keeps your mail on your own computer, for Linux, Mac and Windows. Open source. An early release is out to try; intelligent search, summaries and AI-assisted writing, on local models, follow in later releases.`} dark>
+<Base title={`${MAIL_NAME}, a desktop mail client: Liberation Data`} description={`${MAIL_NAME} is a desktop mail client that keeps your mail on your own computer, for Linux, Mac and Windows. Open source. An early release is out to try, with conversation summaries on a local model; intelligent search and AI-assisted writing follow in later releases.`} dark>
     {/* Before the first paint, so the Download section is drawn for JavaScript from the start: its tabs and Copy shown,
         the panels that don't start selected hidden, and the labels that stand in for the tabs without it gone. If the
         page's module script doesn't start the tabs, it falls back to the no-JS form (JS_MARK). */}
@@ -105,8 +104,8 @@ const ELEMENTS = [
                 <h1>{MAIL_NAME}</h1>
                 <p class="tagline">Your mail. A little more intelligent.</p>
                 <p class="lead">
-                    A modern desktop mail client that keeps your mail on your own computer. Intelligent search, conversation
-                    summaries and AI-assisted writing follow in later releases, on models that run there too.
+                    A modern desktop mail client that keeps your mail on your own computer. It can summarise long conversations
+                    on a model that runs there too. Intelligent search and AI-assisted writing follow in later releases.
                 </p>
                 <div class="actions">
                     <a class="button primary" href="#download">Download</a>
@@ -125,7 +124,7 @@ const ELEMENTS = [
         <div class="wrap">
             <figure class="shot">
                 <Image src={inbox} widths={[960, 1440, 2880]} sizes="(max-width: 1184px) calc(100vw - 64px), 1120px" alt={`${MAIL_NAME} with an inbox and a thread open in the reader, a short summary of the thread at its top`} />
-                <figcaption>A long conversation opens at its newest message. The short summary of where things stand, at its top, comes in a later release.</figcaption>
+                <figcaption>A long conversation opens at its newest message, with a short summary of where things stand at its top, so you can skip forty replies about a meeting time. Summaries are off until you turn them on, in Settings › On-device AI.</figcaption>
             </figure>
         </div>
     </div>
@@ -160,15 +159,15 @@ const ELEMENTS = [
                 <p class="eyebrow">Local models</p>
                 <h2>Intelligence on your own computer</h2>
                 <p class="lead">
-                    The intelligent features come in a later release. Their models will run on your own hardware, through
-                    Fornax4j, so your mail doesn’t go to a cloud AI provider to be analysed. There are no API keys to set up, and
+                    Summaries already run this way, and the other intelligent features will too, in a later release: their models
+                    run on your own hardware, through Fornax4j, so your mail doesn’t go to a cloud AI provider to be analysed. There are no API keys to set up, and
                     nothing is billed by the question.
                 </p>
                 <p class="lead">
                     Each job will get a model sized for your machine, named beside the result.
                 </p>
                 <p class="picks">
-                    The planned line-up:{' '}
+                    The line-up, with summaries the first to run:{' '}
                     {MODELS.map((m, i) => (<span><b>{m.name}</b> for {m.text}{i < MODELS.length - 1 ? '; ' : '.'}</span>))}
                 </p>
             </div>
