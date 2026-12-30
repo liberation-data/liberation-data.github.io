@@ -74,3 +74,9 @@ test('the Mail pages name what Mail sends to others, and which job names its mod
     assert.match(HOME, /Each job gets its own model, named beside the result: summaries already do; the others will when they come\./);
     assert.doesNotMatch(HOME, /sized for your machine/);
 });
+
+test('the site home page says Mail summarises conversations now, as the /mail/ page does', () => {
+    const site = readFileSync('src/pages/index.astro', 'utf8').replace(/\s+/g, ' ');
+    assert.doesNotMatch(site, /Intelligent search, summaries and AI-assisted writing/);
+    assert.match(site, /An early release is out to try\. It can summarise long conversations on a model that runs on your computer too\. Intelligent search and AI-assisted writing follow in later releases\./);
+});
