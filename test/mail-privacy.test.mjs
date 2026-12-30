@@ -68,3 +68,11 @@ test('no line of the Mail pages ends in {MAIL_NAME}, where JSX drops the space b
         assert.deepEqual(ends, [], `${file}: ${ends.map(([n]) => n).join(', ')}`);
     }
 });
+
+test('the Mail pages name what Mail sends to others, and which job names its model today', () => {
+    const policy = readFileSync('src/pages/mail/privacy.astro', 'utf8').replace(/\s+/g, ' ');
+    assert.match(policy, /never transferred to anyone, but for the mail you send, which goes to the people you send it to, meeting invitations included, and what looking up sender pictures sends/);
+    const home = readFileSync('src/pages/mail/index.astro', 'utf8').replace(/\s+/g, ' ');
+    assert.match(home, /Each job gets its own model, named beside the result: summaries already do; the others will when they come\./);
+    assert.doesNotMatch(home, /sized for your machine/);
+});
