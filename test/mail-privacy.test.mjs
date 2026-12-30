@@ -11,11 +11,16 @@ const text = PAGE.replace(/\s+/g, ' ');
 
 test('the Mail privacy policy says what summaries send, and to where', () => {
     assert.doesNotMatch(text, /sends your mail to no AI model/);
-    assert.match(text, /Summarise long conversations in Settings › On-device AI/);
+    assert.match(text, /This is off until you turn on Summarise long conversations in Settings › On-device AI/);
+    assert.match(text, /while you have a long conversation open and Fornax4j is running/);
+    assert.match(text, /keeps the summary on your computer/);
+    assert.match(text, /Turning summaries off deletes the summaries it kept/);
     assert.match(text, /a model running on the same computer, through Fornax4j/);
     assert.match(text, /Nothing is sent off your computer/);
     assert.match(text, /never used to train AI models/);
-    assert.match(text, /use a cloud model only if you choose one/);
+    // The other AI features.
+    assert.match(text, /other AI features come later, and are off until you turn them on/);
+    assert.match(text, /use a cloud model only if you choose one\. They never train models/);
 });
 
 test('the Mail privacy policy is dated no earlier than Mail 0.1.6, which added summaries', () => {
@@ -25,7 +30,7 @@ test('the Mail privacy policy is dated no earlier than Mail 0.1.6, which added s
 
 test('the Mail privacy policy names summaries wherever it says what Mail keeps, uses and deletes', () => {
     // Where mail goes: summaries go to Fornax4j on the same computer, which is no transfer off it.
-    assert.match(text, /a long conversation goes to Fornax4j, which runs on the same computer, so it doesn’t leave it/);
+    assert.match(text, /If you turn on summaries, a long conversation goes to Fornax4j, which runs on the same computer, so it doesn’t leave it: see <a href="#ai">AI<\/a>/);
     assert.match(text, /<h2 id="ai">AI<\/h2>/);
     // What it keeps on the computer, and what signing out deletes.
     assert.match(text, /its search index, its summaries and any contacts/);
@@ -48,7 +53,12 @@ test('the /mail/ page says summaries are in, off until turned on, and the rest c
     assert.doesNotMatch(HOME, /The intelligent features come in a later release/);
     assert.doesNotMatch(HOME, /intelligent search, summaries and AI-assisted writing, on local models, follow in later releases/);
     assert.doesNotMatch(HOME, /\{ name: 'Catch up on long conversations'/);
-    assert.match(HOME, /Settings › On-device AI/);
+    assert.match(HOME, /It can summarise long conversations on a model that runs there too/);
+    assert.match(HOME, /Summaries are off until you turn them on, in Settings › On-device AI/);
+    assert.match(HOME, /Summaries already run this way, and the other intelligent features will too, in a later release/);
+    assert.match(HOME, /The line-up, with summaries the first to run:/);
+    assert.match(HOME, /later: 'Summaries now; search and writing in a later release'/);
+    assert.match(HOME, /with conversation summaries on a local model; intelligent search and AI-assisted writing follow in later releases/);
     assert.match(HOME, /Intelligent search and AI-assisted writing follow in later releases/);
 });
 
@@ -57,4 +67,16 @@ test('no line of the Mail pages ends in {MAIL_NAME}, where JSX drops the space b
         const ends = readFileSync(file, 'utf8').split('\n').map((line, i) => [i + 1, line]).filter(([, line]) => /\{MAIL_NAME\}\s*$/.test(line));
         assert.deepEqual(ends, [], `${file}: ${ends.map(([n]) => n).join(', ')}`);
     }
+});
+
+test('the Mail pages name what Mail sends to others, and which job names its model today', () => {
+    assert.match(text, /never transferred to anyone, but for the mail you send, which goes to the people you send it to, meeting invitations included, and what looking up sender pictures sends/);
+    assert.match(HOME, /Each job gets its own model, named beside the result: summaries already do; the others will when they come\./);
+    assert.doesNotMatch(HOME, /sized for your machine/);
+});
+
+test('the site home page says Mail summarises conversations now, as the /mail/ page does', () => {
+    const site = readFileSync('src/pages/index.astro', 'utf8').replace(/\s+/g, ' ');
+    assert.doesNotMatch(site, /Intelligent search, summaries and AI-assisted writing/);
+    assert.match(site, /An early release is out to try\. It can summarise long conversations on a model that runs on your computer too\. Intelligent search and AI-assisted writing follow in later releases\./);
 });
