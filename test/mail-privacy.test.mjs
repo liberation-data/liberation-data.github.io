@@ -33,15 +33,21 @@ test('the Mail privacy policy is dated no earlier than summaries written ahead o
 test('the Mail privacy policy says that rules move mail in Gmail, and what is kept of it (mail#428)', () => {
     assert.match(text, /Apart from the three changes below, it changes your Gmail only when you act/);
     assert.match(text, /It makes three changes without you acting each time/);
-    assert.match(text, /If you choose Always keep in Inbox for a sender, \{MAIL_NAME\} makes a rule/);
+    assert.match(text, /If you choose Always keep in Inbox for a sender, or say yes to a rule suggested from your own words, \{MAIL_NAME\} makes a rule/);
     assert.match(text, /what is there now, and new mail as it arrives\. It asks you first/);
     assert.match(text, /puts back in Gmail what no rule keeps any more, unless you have moved it since/);
     assert.match(text, /and the record of what your rules moved in its Gmail/);
 });
 
+test('the Mail privacy policy says what a rule in your own words sends to the model (mail#428)', () => {
+    assert.match(text, /what you typed, the sender’s name and address, and the subjects of up to 12 of their recent messages, but not the messages themselves/);
+    assert.match(text, /makes it only if you say yes\. It doesn’t keep what you typed/);
+    assert.match(text, /it also uses the sender and some of their subjects to suggest one/);
+});
+
 test('the Mail privacy policy names summaries wherever it says what Mail keeps, uses and deletes', () => {
     // Where mail goes: summaries go to Fornax4j on the same computer, which is no transfer off it.
-    assert.match(text, /If you turn on summaries, a long conversation goes to Fornax4j, which runs on the same computer, so it doesn’t leave it: see <a href="#ai">AI<\/a>/);
+    assert.match(text, /If you turn on summaries, a long conversation goes to Fornax4j, which runs on the same computer, so it doesn’t leave it\. If you ask for a rule in your own words, those words and a little about the sender go there too: see <a href="#ai">AI<\/a>/);
     assert.match(text, /<h2 id="ai">AI<\/h2>/);
     // What it keeps on the computer, and what signing out deletes.
     assert.match(text, /its search index, its summaries and any contacts/);
