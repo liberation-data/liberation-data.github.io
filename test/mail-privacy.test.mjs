@@ -12,7 +12,9 @@ const text = PAGE.replace(/\s+/g, ' ');
 test('the Mail privacy policy says what summaries send, and to where', () => {
     assert.doesNotMatch(text, /sends your mail to no AI model/);
     assert.match(text, /This is off until you turn on Summarise long conversations in Settings › On-device AI/);
-    assert.match(text, /while you have a long conversation open and Fornax4j is running/);
+    // When (mail#788): recent conversations ahead of time, older ones when opened, as Settings › On-device AI says.
+    assert.doesNotMatch(text, /while you have a long conversation open/);
+    assert.match(text, /while Fornax4j is running, \{MAIL_NAME\} summarises long conversations from the last 90 days ahead of time, and older ones when you open them/);
     assert.match(text, /keeps the summary on your computer/);
     assert.match(text, /Turning summaries off deletes the summaries it kept/);
     assert.match(text, /a model running on the same computer, through Fornax4j/);
@@ -23,9 +25,9 @@ test('the Mail privacy policy says what summaries send, and to where', () => {
     assert.match(text, /use a cloud model only if you choose one\. They never train models/);
 });
 
-test('the Mail privacy policy is dated no earlier than Mail 0.1.6, which added summaries', () => {
+test('the Mail privacy policy is dated no earlier than summaries written ahead of time (mail#788)', () => {
     const updated = PAGE.match(/const UPDATED = '(\d{4}-\d{2}-\d{2})'/)?.[1];
-    assert.ok(updated && updated >= '2026-12-29', `Last updated ${updated}`);
+    assert.ok(updated && updated >= '2026-12-31', `Last updated ${updated}`);
 });
 
 test('the Mail privacy policy names summaries wherever it says what Mail keeps, uses and deletes', () => {

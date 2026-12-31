@@ -7,7 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { MAIL_NAME } from '../../lib/mail';
 import { postDate } from '../../lib/posts';
 
-const UPDATED = '2026-12-30';
+const UPDATED = '2026-12-31';
 const POLICY = 'https://developers.google.com/terms/api-services-user-data-policy';
 const CONTACT = 'jasper@liberation-data.com';
 const CONNECTIONS = 'https://myaccount.google.com/connections';
@@ -144,8 +144,9 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
             <h2 id="ai">AI</h2>
             <p>
                 {MAIL_NAME} can summarise long conversations. This is off until you turn on Summarise long conversations in
-                Settings › On-device AI. Then, while you have a long conversation open and Fornax4j is running, {MAIL_NAME} sends
-                that conversation’s messages (each one’s sender name, date and its own words: what it quotes from earlier
+                Settings › On-device AI. Then, while Fornax4j is running, {MAIL_NAME} summarises long conversations from the last
+                90 days ahead of time, and older ones when you open them. For each, it sends that conversation’s messages
+                (each one’s sender name, date and its own words: what it quotes from earlier
                 messages in the conversation, and its signature, are left out) to a model running on the same computer, through
                 Fornax4j, and keeps the summary on your computer. Nothing is sent off your computer: no cloud model sees it, and no
                 model is trained on it. Turning summaries off deletes the summaries it kept.
