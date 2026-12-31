@@ -12,7 +12,7 @@
 // distribution. A build that can't read the release links the releases page. Keep
 // it a product page: the roadmap lives in the app's repository (MAIL_SOURCE), not here. Every feature named here is in
 // the release, or planned in its repository's issues and marked as later: since 0.1.6 a local model through Fornax4j
-// summarises long conversations, off until turned on in Settings › On-device AI, so the hero, the first screenshot and the
+// summarises long conversations, offered on at first run where the computer can run it (mail#706), so the hero, the first screenshot and the
 // models section say so; the other intelligent features and voice (Mauna) say they come in a later release. Gmail sign-in works, with Google's unverified-app warning until its review of the app completes; the
 // Download section says how to get past it, without quoting the warning's words for the app, which Google's review may
 // change. Screenshots come only from the prototype's made-up mail (src/assets/mail), never a real mailbox, drawn as the
@@ -125,7 +125,7 @@ const ELEMENTS = [
         <div class="wrap">
             <figure class="shot">
                 <Image src={inbox} widths={[960, 1440, 2880]} sizes="(max-width: 1184px) calc(100vw - 64px), 1120px" alt={`${MAIL_NAME} with an inbox and a thread open in the reader, a short summary of the thread at its top`} />
-                <figcaption>A long conversation opens at its newest message, with a short summary of where things stand at its top, so you can skip forty replies about a meeting time. Summaries are off until you turn them on, in Settings › On-device AI.</figcaption>
+                <figcaption>A long conversation opens at its newest message, with a short summary of where things stand at its top, so you can skip forty replies about a meeting time. When you first run Mail, summaries are switched on if Fornax4j is running and your computer can run the model. Change that there, or later in Settings › On-device AI.</figcaption>
             </figure>
         </div>
     </div>
