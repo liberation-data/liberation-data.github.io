@@ -40,7 +40,8 @@ test('the Mail privacy policy names summaries wherever it says what Mail keeps, 
     // What Gmail data is used for: meeting invitations and summaries too.
     assert.match(text, /to send meeting invitations you make and count the guests’ replies to them, and, if you turn it on, to summarise long conversations/);
     // What a summary is given, and that nothing leaves the computer.
-    assert.match(text, /sender name, date and its own words: what it quotes from earlier messages in the conversation, and its signature, are left out/);
+    assert.match(text, /sender name, whom it was sent to, date and its own words: what it quotes from earlier messages in the conversation, and its signature, are left out\), and the names your mail calls you by, to a model running on the same computer/);
+    assert.match(text, /keeps the summary on your computer, with the words of the mail it rests on/);
     assert.doesNotMatch(text, /without the parts it quotes/);
     assert.match(text, /no cloud model sees it, and no model is trained on it/);
 });
