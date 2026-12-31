@@ -82,3 +82,7 @@ test('the site home page says Mail summarises conversations now, as the /mail/ p
     assert.doesNotMatch(site, /Intelligent search, summaries and AI-assisted writing/);
     assert.match(site, /An early release is out to try\. It can summarise long conversations on a model that runs on your computer too\. Intelligent search and AI-assisted writing follow in later releases\./);
 });
+
+test('the Mail privacy policy names every use of Google contacts that the verification form gives (mail#790)', () => {
+    assert.match(text, /to suggest people as you write, to find people when you search, to show their photo beside their mail and, on their card, the name you gave them\. It never changes them\./);
+});
