@@ -40,7 +40,7 @@ test('the Mail privacy policy says that rules move mail in Gmail, and what is ke
 });
 
 test('the Mail privacy policy says what a rule in your own words sends to the model (mail#428)', () => {
-    assert.match(text, /what you typed, the sender’s name and address, and the subjects of up to 12 of their recent messages, but not the messages themselves/);
+    assert.match(text, /what you typed, the sender’s name and address, and the subjects of up to 12 of their messages, but not the messages themselves/);
     assert.match(text, /makes it only if you say yes\. It doesn’t keep what you typed/);
     assert.match(text, /it also uses the sender and some of their subjects to suggest one/);
 });
