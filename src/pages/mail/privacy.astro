@@ -7,7 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { MAIL_NAME } from '../../lib/mail';
 import { postDate } from '../../lib/posts';
 
-const UPDATED = '2026-12-31';
+const UPDATED = '2027-01-01';
 const POLICY = 'https://developers.google.com/terms/api-services-user-data-policy';
 const CONTACT = 'jasper@liberation-data.com';
 const CONNECTIONS = 'https://myaccount.google.com/connections';
@@ -51,7 +51,8 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 If you turn on Suggest people from this account’s contacts, in Settings › Accounts, for a Google account,{' '}
                 {MAIL_NAME} asks Google for permission to read that account’s contacts. It reads their names, organisations, email
                 addresses and photos, never their phone numbers, addresses or notes. It keeps them on your computer to suggest
-                people as you write and to show beside their mail, and never changes them.
+                people as you write, to find people when you search, to show their photo beside their mail and, on their card,
+                the name you gave them. It never changes them.
             </p>
             <p>
                 For an iCloud or Zoho account, the same setting reads that account’s contacts the same way, over CardDAV, with
@@ -148,9 +149,10 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 {MAIL_NAME} can summarise long conversations. This is off until you turn on Summarise long conversations in
                 Settings › On-device AI. Then, while Fornax4j is running, {MAIL_NAME} summarises long conversations from the last
                 90 days ahead of time, and older ones when you open them. For each, it sends that conversation’s messages
-                (each one’s sender name, date and its own words: what it quotes from earlier
-                messages in the conversation, and its signature, are left out) to a model running on the same computer, through
-                Fornax4j, and keeps the summary on your computer. Nothing is sent off your computer: no cloud model sees it, and no
+                (each one’s sender name, whom it was sent to, date and its own words: what it quotes from earlier
+                messages in the conversation, and its signature, are left out), and the names your mail calls you by, to a model
+                running on the same computer, through Fornax4j, and keeps the summary on your computer, with the words of the
+                mail it rests on. Nothing is sent off your computer: no cloud model sees it, and no
                 model is trained on it. Turning summaries off deletes the summaries it kept.
             </p>
             <p>

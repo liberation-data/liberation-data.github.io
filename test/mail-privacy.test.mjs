@@ -55,7 +55,8 @@ test('the Mail privacy policy names summaries wherever it says what Mail keeps, 
     // What Gmail data is used for: meeting invitations and summaries too.
     assert.match(text, /to send meeting invitations you make and count the guests’ replies to them, and, if you turn it on, to summarise long conversations/);
     // What a summary is given, and that nothing leaves the computer.
-    assert.match(text, /sender name, date and its own words: what it quotes from earlier messages in the conversation, and its signature, are left out/);
+    assert.match(text, /sender name, whom it was sent to, date and its own words: what it quotes from earlier messages in the conversation, and its signature, are left out\), and the names your mail calls you by, to a model running on the same computer/);
+    assert.match(text, /keeps the summary on your computer, with the words of the mail it rests on/);
     assert.doesNotMatch(text, /without the parts it quotes/);
     assert.match(text, /no cloud model sees it, and no model is trained on it/);
 });
@@ -96,4 +97,8 @@ test('the site home page says Mail summarises conversations now, as the /mail/ p
     const site = readFileSync('src/pages/index.astro', 'utf8').replace(/\s+/g, ' ');
     assert.doesNotMatch(site, /Intelligent search, summaries and AI-assisted writing/);
     assert.match(site, /An early release is out to try\. It can summarise long conversations on a model that runs on your computer too\. Intelligent search and AI-assisted writing follow in later releases\./);
+});
+
+test('the Mail privacy policy names every use of Google contacts that the verification form gives (mail#790)', () => {
+    assert.match(text, /to suggest people as you write, to find people when you search, to show their photo beside their mail and, on their card, the name you gave them\. It never changes them\./);
 });
