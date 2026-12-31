@@ -96,3 +96,19 @@ test('the site home page says Mail summarises conversations now, as the /mail/ p
 test('the Mail privacy policy names every use of Google contacts that the verification form gives (mail#790)', () => {
     assert.match(text, /to suggest people as you write, to find people when you search, to show their photo beside their mail and, on their card, the name you gave them\. It never changes them\./);
 });
+
+test('the Mail privacy policy says how data is protected, how long it is kept, and which model summarises (Google\'s review)', () => {
+    assert.match(text, /<h2 id="protection">How your data is protected and how long it is kept<\/h2>/);
+    assert.match(text, /talks to Google only over encrypted connections \(HTTPS\)/);
+    assert.match(text, /sets it so only your user account can open it: by its permissions on Linux and macOS, and by its access list on Windows/);
+    assert.match(text, /doesn’t encrypt these folders itself, so we recommend turning on your computer’s disk encryption/);
+    assert.match(text, /A message deleted for good in Gmail, by you or by Gmail emptying its Trash or Spam, is deleted from your computer the next time/);
+    assert.match(text, /We hold no copy, so there is nothing for us to delete/);
+    assert.match(text, /that file isn’t encrypted/);
+    // What signing out deletes beyond the data folder (mail#814, mail#819, mail#826).
+    assert.match(text, /the copies \{MAIL_NAME\}’s window kept of that account’s drafts and of its messages waiting to send, the files you opened from that account’s mail, and the window’s cache/);
+    assert.match(text, /is erased the first time 0\.1\.10 or later starts/);
+    // The model, from its maker, run locally.
+    assert.match(text, /The model for summaries is Gemma 4 E4B, made by Google, and run on your computer by Fornax4j/);
+    assert.match(text, /never one elsewhere on your network\. Your mail is never shared with the model’s maker, or with anyone else, to run it, and is never used to train a model/);
+});

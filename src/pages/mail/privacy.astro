@@ -7,7 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { MAIL_NAME } from '../../lib/mail';
 import { postDate } from '../../lib/posts';
 
-const UPDATED = '2027-01-01';
+const UPDATED = '2027-01-02';
 const POLICY = 'https://developers.google.com/terms/api-services-user-data-policy';
 const CONTACT = 'jasper@liberation-data.com';
 const CONNECTIONS = 'https://myaccount.google.com/connections';
@@ -122,7 +122,40 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
             </p>
             <p>
                 On a computer with no keyring, {MAIL_NAME} keeps sign-ins in a file in its data folder instead, which only your
-                user account can read.
+                user account can read. Unlike a keyring, that file isn’t encrypted.
+            </p>
+
+            <h2 id="protection">How your data is protected and how long it is kept</h2>
+            <p>
+                {MAIL_NAME} talks to Google only over encrypted connections (HTTPS): to Gmail, to Google’s contacts and their
+                photos, to sign in, to renew the sign-in and to end its access. Gravatar and DuckDuckGo, if you turn them on,
+                are asked over HTTPS too. The DNS lookups and revocation lists for senders’ logos (see{' '}
+                <a href="#sender-pictures">Sender pictures</a>), which carry no message content, go unencrypted, as such
+                lookups usually do. {MAIL_NAME}’s window reaches the part of {MAIL_NAME} that keeps your mail only within your
+                computer, never over the network.
+            </p>
+            <p>
+                {MAIL_NAME}’s data folder is .local/share/mail in your home folder, on Linux, macOS and Windows alike.
+                {MAIL_NAME} sets it so only your user account can open it: by its permissions on Linux and macOS, and by its access list on
+                Windows. {MAIL_NAME}’s window keeps its own files (its settings, its cache, and its copies of drafts and of
+                messages waiting to send) in its own folder, also in your user account: ~/.config/liberation-mail on Linux,
+                ~/Library/Application Support/liberation-mail on macOS, and %APPDATA%\liberation-mail on Windows. A file you
+                open from a message, to see it in another app, goes in a folder of its own in your system’s temporary folder.
+                Your Google sign-in is kept in your system’s keyring (see Your sign-ins), which keeps it encrypted.
+            </p>
+            <p>
+                {MAIL_NAME} doesn’t encrypt these folders itself, so we recommend turning on your computer’s disk encryption
+                (FileVault on a Mac, BitLocker or Device Encryption on Windows, disk encryption on Linux).
+            </p>
+            <p>
+                The copy of your Google data stays on your computer until you delete it, or until it goes from Gmail. Mail in
+                Gmail’s Trash and Spam is copied too, and mail you move in Gmail stays copied, in its new place. A message
+                deleted for good in Gmail, by you or by Gmail emptying its Trash or Spam, is deleted from your computer the next
+                time {MAIL_NAME} checks for new mail: every two minutes while it is open, and as it starts.
+            </p>
+            <p>
+                Signing out of the account deletes its copy, as said under <a href="#signing-out">Signing out</a>, and so does
+                deleting {MAIL_NAME}’s folders. We hold no copy, so there is nothing for us to delete.
             </p>
 
             <h2>How {MAIL_NAME} uses your Gmail data</h2>
@@ -152,6 +185,12 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 running on the same computer, through Fornax4j, and keeps the summary on your computer, with the words of the
                 mail it rests on. Nothing is sent off your computer: no cloud model sees it, and no
                 model is trained on it. Turning summaries off deletes the summaries it kept.
+            </p>
+            <p>
+                The model for summaries is Gemma 4 E4B, made by Google, and run on your computer by Fornax4j. It is the same on
+                every computer, and Settings › On-device AI names it. {MAIL_NAME} uses only a Fornax4j running on the same
+                computer, never one elsewhere on your network. Your mail is never shared with the model’s maker, or with anyone
+                else, to run it, and is never used to train a model.
             </p>
             <p>
                 {MAIL_NAME}’s other AI features come later, and are off until you turn them on. They run on models on your computer, through
@@ -198,11 +237,24 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 them. It never changes your Gmail settings.
             </p>
 
-            <h2>Signing out</h2>
+            <h2 id="signing-out">Signing out</h2>
             <p>
                 Signing out deletes that account’s mail, files, search index, summaries, contacts and sender pictures from your computer, and
-                the record of what your rules moved in its Gmail, so a rule you remove after that puts nothing back there. Your mail stays
-                with your mail provider. To remove everything, sign out of every account, or delete {MAIL_NAME}’s data folder.
+                the record of what your rules moved in its Gmail, so a rule you remove after that puts nothing back there. It also
+                deletes the copies {MAIL_NAME}’s window kept of that account’s drafts and of its messages waiting to send, the
+                files you opened from that account’s mail, and the window’s cache. A file you opened and changed is your work,
+                so it is kept in your Downloads folder. {MAIL_NAME} then rewrites its database files without what was deleted, so
+                it can’t be read back from them.
+            </p>
+            <p>
+                If {MAIL_NAME} is stopped partway through, it finishes when it next starts. If your keyring is locked, the
+                sign-in is removed from it once it is unlocked. What versions of {MAIL_NAME} before 0.1.10 left on your computer
+                of accounts signed out of then is erased the first time 0.1.10 or later starts.
+            </p>
+            <p>
+                Your mail stays with your mail provider. To remove everything, sign out of every account, or quit {MAIL_NAME},
+                delete its data folder and its window’s folder (named under <a href="#protection">How your data is protected</a>),
+                and remove its entries, named Liberation Data Mail, from your keyring.
             </p>
             <p>
                 Signing out of a Google account also ends {MAIL_NAME}’s access to it, contacts included. If it can’t reach Google, it tells
