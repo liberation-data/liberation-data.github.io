@@ -163,14 +163,14 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 writing in step. If you turn on contact suggestions, it also reads your Google contacts, as described under
                 Contacts.
             </p>
-            <p>Apart from the two changes below, it changes your Gmail only when you act. It:</p>
+            <p>Apart from the three changes below, it changes your Gmail only when you act. It:</p>
             <ul>
                 <li>sends the mail you write;</li>
                 <li>marks mail read or unread, and flags it (Gmail’s star);</li>
                 <li>moves mail to and from the Inbox, Archive and Trash;</li>
                 <li>moves mail into Gmail’s Promotions and Updates tabs, or out of them into Gmail’s Primary tab.</li>
             </ul>
-            <p>It makes two changes without you acting:</p>
+            <p>It makes three changes without you acting each time:</p>
             <ul>
                 <li>
                     As you write, it saves your draft to your account’s own Drafts (Gmail’s drafts, or the Drafts folder on
@@ -182,6 +182,14 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                     A reply you send from one of your accounts arrives in your other accounts already read. You can turn this
                     off: it’s a setting in Settings › Accounts, on by default.
                 </li>
+                <li>
+                    If you choose Always keep in Inbox for a sender, {MAIL_NAME} makes a rule. It moves that sender’s mail in
+                    Gmail’s Promotions, Social, Updates and Forums tabs into Gmail’s Primary tab: what is there now, and new
+                    mail as it arrives. It asks you first, and says how many conversations will move. There are no rules until
+                    you make one. You can edit or remove them in Settings › Quiet, and {MAIL_NAME} then puts back in Gmail what
+                    no rule keeps any more, unless you have moved it since. The rules, and a record of what they moved, stay on
+                    your computer.
+                </li>
             </ul>
             <p>
                 {MAIL_NAME} never deletes mail for good, except your own drafts, which it removes when you send or discard
@@ -190,7 +198,8 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
 
             <h2>Signing out</h2>
             <p>
-                Signing out deletes that account’s mail, files, search index, summaries, contacts and sender pictures from your computer. Your mail stays
+                Signing out deletes that account’s mail, files, search index, summaries, contacts and sender pictures from your computer, and
+                the record of what your rules moved in its Gmail, so a rule you remove after that puts nothing back there. Your mail stays
                 with your mail provider. To remove everything, sign out of every account, or delete {MAIL_NAME}’s data folder.
             </p>
             <p>

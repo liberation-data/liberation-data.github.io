@@ -30,6 +30,15 @@ test('the Mail privacy policy is dated no earlier than summaries written ahead o
     assert.ok(updated && updated >= '2026-12-31', `Last updated ${updated}`);
 });
 
+test('the Mail privacy policy says that rules move mail in Gmail, and what is kept of it (mail#428)', () => {
+    assert.match(text, /Apart from the three changes below, it changes your Gmail only when you act/);
+    assert.match(text, /It makes three changes without you acting each time/);
+    assert.match(text, /If you choose Always keep in Inbox for a sender, \{MAIL_NAME\} makes a rule/);
+    assert.match(text, /what is there now, and new mail as it arrives\. It asks you first/);
+    assert.match(text, /puts back in Gmail what no rule keeps any more, unless you have moved it since/);
+    assert.match(text, /and the record of what your rules moved in its Gmail/);
+});
+
 test('the Mail privacy policy names summaries wherever it says what Mail keeps, uses and deletes', () => {
     // Where mail goes: summaries go to Fornax4j on the same computer, which is no transfer off it.
     assert.match(text, /If you turn on summaries, a long conversation goes to Fornax4j, which runs on the same computer, so it doesn’t leave it: see <a href="#ai">AI<\/a>/);
