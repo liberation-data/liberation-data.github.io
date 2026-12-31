@@ -11,7 +11,11 @@ const text = PAGE.replace(/\s+/g, ' ');
 
 test('the Mail privacy policy says what summaries send, and to where', () => {
     assert.doesNotMatch(text, /sends your mail to no AI model/);
-    assert.match(text, /This is off until you turn on Summarise long conversations in Settings › On-device AI/);
+    // On at first run where the computer can run the model, but only once you continue with it on (mail#706).
+    assert.doesNotMatch(text, /This is off until you turn on/);
+    assert.match(text, /It does so once you turn on Summarise long conversations in Settings › On-device AI, or press Continue with it on when you first run \{MAIL_NAME\}/);
+    assert.match(text, /The settings screen you see then shows it switched on if Fornax4j is running and says your computer can run the model, and off if not/);
+    assert.match(text, /Nothing is summarised or downloaded before you press Continue/);
     // When (mail#788): recent conversations ahead of time, older ones when opened, as Settings › On-device AI says.
     assert.doesNotMatch(text, /while you have a long conversation open/);
     assert.match(text, /while Fornax4j is running, \{MAIL_NAME\} summarises long conversations from the last 90 days ahead of time, and older ones when you open them/);
@@ -41,13 +45,13 @@ test('the Mail privacy policy says that rules move mail in Gmail, and what is ke
 
 test('the Mail privacy policy names summaries wherever it says what Mail keeps, uses and deletes', () => {
     // Where mail goes: summaries go to Fornax4j on the same computer, which is no transfer off it.
-    assert.match(text, /If you turn on summaries, a long conversation goes to Fornax4j, which runs on the same computer, so it doesn’t leave it: see <a href="#ai">AI<\/a>/);
+    assert.match(text, /While summaries are on, a long conversation goes to Fornax4j, which runs on the same computer, so it doesn’t leave it: see <a href="#ai">AI<\/a>/);
     assert.match(text, /<h2 id="ai">AI<\/h2>/);
     // What it keeps on the computer, and what signing out deletes.
     assert.match(text, /its search index, its summaries and any contacts/);
     assert.match(text, /mail, files, search index, summaries, contacts and sender pictures/);
     // What Gmail data is used for: meeting invitations and summaries too.
-    assert.match(text, /to send meeting invitations you make and count the guests’ replies to them, and, if you turn it on, to summarise long conversations/);
+    assert.match(text, /to send meeting invitations you make and count the guests’ replies to them, and, if you turn it on, or continue with it on when you first run it, to summarise long conversations/);
     // What a summary is given, and that nothing leaves the computer.
     assert.match(text, /sender name, whom it was sent to, date and its own words: what it quotes from earlier messages in the conversation, and its signature, are left out\), and the names your mail calls you by, to a model running on the same computer/);
     assert.match(text, /keeps the summary on your computer, with the words of the mail it rests on/);
@@ -55,18 +59,19 @@ test('the Mail privacy policy names summaries wherever it says what Mail keeps, 
     assert.match(text, /no cloud model sees it, and no model is trained on it/);
 });
 
-// The /mail/ page says the same (site#59): since 0.1.6 summaries are in, off until turned on; the other intelligent
+// The /mail/ page says the same (site#59, mail#706): summaries are in, offered on at first run; the other intelligent
 // features still come later.
 const HOME = readFileSync('src/pages/mail/index.astro', 'utf8').replace(/\s+/g, ' ');
 
-test('the /mail/ page says summaries are in, off until turned on, and the rest comes later', () => {
+test('the /mail/ page says summaries are in, when they are on, and the rest comes later', () => {
     assert.doesNotMatch(HOME, /summaries and AI-assisted writing follow in later releases/);
     assert.doesNotMatch(HOME, /The short summary of where things stand, at its top, comes in a later release/);
     assert.doesNotMatch(HOME, /The intelligent features come in a later release/);
     assert.doesNotMatch(HOME, /intelligent search, summaries and AI-assisted writing, on local models, follow in later releases/);
     assert.doesNotMatch(HOME, /\{ name: 'Catch up on long conversations'/);
     assert.match(HOME, /It can summarise long conversations on a model that runs there too/);
-    assert.match(HOME, /Summaries are off until you turn them on, in Settings › On-device AI/);
+    assert.doesNotMatch(HOME, /Summaries are off until you turn them on/);
+    assert.match(HOME, /When you first run Mail, summaries are switched on if Fornax4j is running and your computer can run the model\. Change that there, or later in Settings › On-device AI\./);
     assert.match(HOME, /Summaries already run this way, and the other intelligent features will too, in a later release/);
     assert.match(HOME, /The line-up, with summaries the first to run:/);
     assert.match(HOME, /later: 'Summaries now; search and writing in a later release'/);
