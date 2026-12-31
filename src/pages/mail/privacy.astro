@@ -32,7 +32,8 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 {MAIL_NAME} is a desktop app. There is no {MAIL_NAME} server. It copies your mail onto your computer and talks
                 to Gmail, to Outlook (through Microsoft’s API) and to the other mail servers you add (Zoho Mail, iCloud Mail
                 or any IMAP server). Your mail goes nowhere else. If you turn on summaries, a long conversation goes to Fornax4j,
-                which runs on the same computer, so it doesn’t leave it: see <a href="#ai">AI</a>. Looking up pictures of senders
+                which runs on the same computer, so it doesn’t leave it. If you ask for a rule in your own
+                words, those words and a little about the sender go there too: see <a href="#ai">AI</a>. Looking up pictures of senders
                 tells others a little about who writes to you: see <a href="#sender-pictures">Sender pictures</a>.
             </p>
             <p>
@@ -50,7 +51,8 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 If you turn on Suggest people from this account’s contacts, in Settings › Accounts, for a Google account,{' '}
                 {MAIL_NAME} asks Google for permission to read that account’s contacts. It reads their names, organisations, email
                 addresses and photos, never their phone numbers, addresses or notes. It keeps them on your computer to suggest
-                people as you write and to show beside their mail, and never changes them.
+                people as you write, to find people when you search, to show their photo beside their mail and, on their card,
+                the name you gave them. It never changes them.
             </p>
             <p>
                 For an iCloud or Zoho account, the same setting reads that account’s contacts the same way, over CardDAV, with
@@ -126,7 +128,8 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
 
             <h2>How {MAIL_NAME} uses your Gmail data</h2>
             <p>{MAIL_NAME} uses your Gmail data only to show, search, send and organise your own mail, to send meeting invitations you make and count
-                the guests’ replies to them, and, if you turn it on, to summarise long conversations on your computer. Your Gmail data is:</p>
+                the guests’ replies to them, and, if you turn it on, to summarise long conversations on your computer. If you ask it for a rule in your own words, it also uses the
+                sender and some of their subjects to suggest one. Your Gmail data is:</p>
             <ul>
                 <li>never sold;</li>
                 <li>never used for ads;</li>
@@ -146,10 +149,18 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                 {MAIL_NAME} can summarise long conversations. This is off until you turn on Summarise long conversations in
                 Settings › On-device AI. Then, while Fornax4j is running, {MAIL_NAME} summarises long conversations from the last
                 90 days ahead of time, and older ones when you open them. For each, it sends that conversation’s messages
-                (each one’s sender name, date and its own words: what it quotes from earlier
-                messages in the conversation, and its signature, are left out) to a model running on the same computer, through
-                Fornax4j, and keeps the summary on your computer. Nothing is sent off your computer: no cloud model sees it, and no
+                (each one’s sender name, whom it was sent to, date and its own words: what it quotes from earlier
+                messages in the conversation, and its signature, are left out), and the names your mail calls you by, to a model
+                running on the same computer, through Fornax4j, and keeps the summary on your computer, with the words of the
+                mail it rests on. Nothing is sent off your computer: no cloud model sees it, and no
                 model is trained on it. Turning summaries off deletes the summaries it kept.
+            </p>
+            <p>
+                On a conversation in Quiet you can choose Tell Mail what’s wrong and say in your own words what should be kept in
+                the Inbox. The button is there only while Fornax4j is running and has the model for summaries. When you ask for a
+                rule, {MAIL_NAME} sends that model, on the same computer, what you typed, the sender’s name and address, and the
+                subjects of up to 12 of their messages, but not the messages themselves. It shows you the rule the model
+                suggests, and makes it only if you say yes. It doesn’t keep what you typed.
             </p>
             <p>
                 {MAIL_NAME}’s other AI features come later, and are off until you turn them on. They run on models on your computer, through
@@ -183,7 +194,7 @@ const CONNECTIONS = 'https://myaccount.google.com/connections';
                     off: it’s a setting in Settings › Accounts, on by default.
                 </li>
                 <li>
-                    If you choose Always keep in Inbox for a sender, {MAIL_NAME} makes a rule. It moves that sender’s mail in
+                    If you choose Always keep in Inbox for a sender, or say yes to a rule suggested from your own words, {MAIL_NAME} makes a rule. It moves that sender’s mail in
                     Gmail’s Promotions, Social, Updates and Forums tabs into Gmail’s Primary tab: what is there now, and new
                     mail as it arrives. It asks you first, and says how many conversations will move. There are no rules until
                     you make one. You can edit or remove them in Settings › Quiet, and {MAIL_NAME} then puts back in Gmail what

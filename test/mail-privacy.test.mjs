@@ -33,15 +33,21 @@ test('the Mail privacy policy is dated no earlier than summaries written ahead o
 test('the Mail privacy policy says that rules move mail in Gmail, and what is kept of it (mail#428)', () => {
     assert.match(text, /Apart from the three changes below, it changes your Gmail only when you act/);
     assert.match(text, /It makes three changes without you acting each time/);
-    assert.match(text, /If you choose Always keep in Inbox for a sender, \{MAIL_NAME\} makes a rule/);
+    assert.match(text, /If you choose Always keep in Inbox for a sender, or say yes to a rule suggested from your own words, \{MAIL_NAME\} makes a rule/);
     assert.match(text, /what is there now, and new mail as it arrives\. It asks you first/);
     assert.match(text, /puts back in Gmail what no rule keeps any more, unless you have moved it since/);
     assert.match(text, /and the record of what your rules moved in its Gmail/);
 });
 
+test('the Mail privacy policy says what a rule in your own words sends to the model (mail#428)', () => {
+    assert.match(text, /what you typed, the sender’s name and address, and the subjects of up to 12 of their messages, but not the messages themselves/);
+    assert.match(text, /makes it only if you say yes\. It doesn’t keep what you typed/);
+    assert.match(text, /it also uses the sender and some of their subjects to suggest one/);
+});
+
 test('the Mail privacy policy names summaries wherever it says what Mail keeps, uses and deletes', () => {
     // Where mail goes: summaries go to Fornax4j on the same computer, which is no transfer off it.
-    assert.match(text, /If you turn on summaries, a long conversation goes to Fornax4j, which runs on the same computer, so it doesn’t leave it: see <a href="#ai">AI<\/a>/);
+    assert.match(text, /If you turn on summaries, a long conversation goes to Fornax4j, which runs on the same computer, so it doesn’t leave it\. If you ask for a rule in your own words, those words and a little about the sender go there too: see <a href="#ai">AI<\/a>/);
     assert.match(text, /<h2 id="ai">AI<\/h2>/);
     // What it keeps on the computer, and what signing out deletes.
     assert.match(text, /its search index, its summaries and any contacts/);
@@ -49,7 +55,8 @@ test('the Mail privacy policy names summaries wherever it says what Mail keeps, 
     // What Gmail data is used for: meeting invitations and summaries too.
     assert.match(text, /to send meeting invitations you make and count the guests’ replies to them, and, if you turn it on, to summarise long conversations/);
     // What a summary is given, and that nothing leaves the computer.
-    assert.match(text, /sender name, date and its own words: what it quotes from earlier messages in the conversation, and its signature, are left out/);
+    assert.match(text, /sender name, whom it was sent to, date and its own words: what it quotes from earlier messages in the conversation, and its signature, are left out\), and the names your mail calls you by, to a model running on the same computer/);
+    assert.match(text, /keeps the summary on your computer, with the words of the mail it rests on/);
     assert.doesNotMatch(text, /without the parts it quotes/);
     assert.match(text, /no cloud model sees it, and no model is trained on it/);
 });
@@ -90,4 +97,8 @@ test('the site home page says Mail summarises conversations now, as the /mail/ p
     const site = readFileSync('src/pages/index.astro', 'utf8').replace(/\s+/g, ' ');
     assert.doesNotMatch(site, /Intelligent search, summaries and AI-assisted writing/);
     assert.match(site, /An early release is out to try\. It can summarise long conversations on a model that runs on your computer too\. Intelligent search and AI-assisted writing follow in later releases\./);
+});
+
+test('the Mail privacy policy names every use of Google contacts that the verification form gives (mail#790)', () => {
+    assert.match(text, /to suggest people as you write, to find people when you search, to show their photo beside their mail and, on their card, the name you gave them\. It never changes them\./);
 });
