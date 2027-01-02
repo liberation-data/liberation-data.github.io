@@ -1,0 +1,438 @@
+WEBVTT
+
+00:00:03.700 --> 00:00:07.633
+Anthropic's Claude Cookbook shows how to
+turn documents into a knowledge graph that
+
+00:00:07.633 --> 00:00:09.340
+answers questions, with its sources.
+
+00:00:10.640 --> 00:00:11.640
+So what's a knowledge graph?
+
+00:00:12.020 --> 00:00:15.980
+It's a network of connected information:
+things, and how they relate to each other.
+
+00:00:16.560 --> 00:00:18.260
+Intelligence analysts have
+worked this way for decades.
+
+00:00:18.980 --> 00:00:21.160
+You know the wall of photos,
+joined up with string?
+
+00:00:21.500 --> 00:00:22.120
+That's a graph.
+
+00:00:23.140 --> 00:00:24.140
+And here's the interesting part.
+
+00:00:24.640 --> 00:00:27.775
+Once information is connected
+by an organising principle,
+
+00:00:27.775 --> 00:00:29.040
+we can infer new facts.
+
+00:00:29.759 --> 00:00:31.599
+For example: All humans are mortal.
+
+00:00:32.320 --> 00:00:33.500
+Socrates is a human.
+
+00:00:34.000 --> 00:00:35.060
+Therefore, Socrates is mortal.
+
+00:00:35.660 --> 00:00:37.160
+Nobody had to write that last one down.
+
+00:00:37.540 --> 00:00:40.160
+Keep it in mind,
+because we'll come back to it.
+
+00:00:41.040 --> 00:00:44.060
+Suddenly there's a lot of buzz
+about graphs in applied AI.
+
+00:00:44.840 --> 00:00:44.980
+Well...
+
+00:00:45.160 --> 00:00:46.520
+graphs are home ground for us.
+
+00:00:47.300 --> 00:00:48.180
+I'm Jasper Blues.
+
+00:00:48.820 --> 00:00:50.660
+Or at least, I'm the AI clone.
+
+00:00:51.120 --> 00:00:54.160
+The other Jasper is tied up,
+and sent me to walk you through this.
+
+00:00:54.640 --> 00:00:59.040
+That Jasper created Drivine, the
+open-source graph library we'll use today.
+
+00:00:59.720 --> 00:01:03.640
+We work at Embabel, with founder
+Rod Johnson, the creator of Spring.
+
+00:01:03.960 --> 00:01:06.160
+There, we build AI that
+understands your world.
+
+00:01:06.820 --> 00:01:08.820
+Today you'll see the pocket-sized version.
+
+00:01:09.360 --> 00:01:11.080
+We'll meet the full-sized one at the end.
+
+00:01:12.040 --> 00:01:16.114
+So today, let's build Anthropic's recipe
+as a second brain: with open source,
+
+00:01:16.114 --> 00:01:17.860
+on your own machine, in one file.
+
+00:01:18.700 --> 00:01:22.046
+I'll show you the simple version first,
+and then what you'll want to think about
+
+00:01:22.046 --> 00:01:23.260
+before going into production.
+
+00:01:25.010 --> 00:01:26.280
+Let's meet our sample data.
+
+00:01:26.830 --> 00:01:29.860
+Imagine you work at a small engineering
+company, and you keep notes.
+
+00:01:30.240 --> 00:01:31.060
+We've got four of them.
+
+00:01:31.880 --> 00:01:34.479
+Two are about Project
+Atlas: a design review,
+
+00:01:34.479 --> 00:01:38.579
+where Ada and Ravi talk about a sensor,
+and a log of what they decided.
+
+00:01:39.250 --> 00:01:41.840
+The third is some research on that sensor.
+
+00:01:41.840 --> 00:01:44.760
+And the fourth is a short brief
+for another project, called Beacon.
+
+00:01:45.660 --> 00:01:47.920
+It's plain text, the kind
+we all have lying around.
+
+00:01:48.340 --> 00:01:51.941
+The first step is to read through
+it and pull out the things it talks about:
+
+00:01:51.941 --> 00:01:53.600
+people, projects, tools and events.
+
+00:01:54.530 --> 00:01:58.240
+Drivine saves them as a graph,
+in one SQLite file.
+
+00:01:59.516 --> 00:02:00.336
+But there's a catch.
+
+00:02:00.336 --> 00:02:03.556
+The Atlas notes say "Sensor-X",
+with a hyphen.
+
+00:02:03.556 --> 00:02:05.516
+Beacon's brief says
+"Sensor X", without one.
+
+00:02:05.696 --> 00:02:07.916
+You and I can see it's the same sensor.
+
+00:02:07.916 --> 00:02:09.716
+An exact match can't.
+
+00:02:09.936 --> 00:02:13.434
+Working out that two names mean the same
+thing is called entity resolution,
+
+00:02:13.434 --> 00:02:15.486
+and there's a neat way
+to do it: embeddings.
+
+00:02:16.056 --> 00:02:20.536
+An embedding model turns text into a long
+list of numbers that captures what it
+
+00:02:20.536 --> 00:02:20.876
+means.
+
+00:02:20.876 --> 00:02:25.056
+Think of them as coordinates on a map,
+where similar things land close together.
+
+00:02:25.076 --> 00:02:27.896
+We could call an embedding model online.
+
+00:02:27.896 --> 00:02:32.121
+But Fornax4j, Drivine's sister
+project from Liberation Data,
+
+00:02:32.121 --> 00:02:36.486
+lets us run a small one locally:
+right in the JVM, on the GPU.
+
+00:02:37.196 --> 00:02:40.496
+With the Fornax CLI,
+let's pull Qwen3 Embedding.
+
+00:02:40.496 --> 00:02:43.761
+Small local models are great
+at focused jobs like this,
+
+00:02:43.761 --> 00:02:46.136
+and your notes never leave your machine.
+
+00:02:46.176 --> 00:02:47.516
+Now let's run it.
+
+00:02:47.516 --> 00:02:50.996
+How close are Sensor-X
+and Sensor X on that map?
+
+00:02:50.996 --> 00:02:53.536
+Point nine seven,
+where one is a perfect match.
+
+00:02:53.536 --> 00:02:54.636
+So we merge them.
+
+00:02:55.843 --> 00:02:57.073
+Now we connect everything up.
+
+00:02:57.233 --> 00:02:58.893
+Ada works on Atlas.
+
+00:02:58.893 --> 00:03:00.333
+Atlas uses Sensor-X.
+
+00:03:00.333 --> 00:03:02.413
+And every fact points back
+to the notes it came from.
+
+00:03:03.333 --> 00:03:04.433
+So let's ask it something.
+
+00:03:04.693 --> 00:03:06.513
+Full-text search finds the right notes.
+
+00:03:07.013 --> 00:03:09.073
+A graph query walks the relationships.
+
+00:03:09.073 --> 00:03:11.667
+And a local model writes
+the answer, with its sources,
+
+00:03:11.667 --> 00:03:13.253
+so you can check it for yourself.
+
+00:03:15.010 --> 00:03:16.680
+Now for a harder one.
+
+00:03:16.680 --> 00:03:18.680
+"Whose work does Beacon depend on?"
+
+00:03:18.680 --> 00:03:20.120
+Try that by hand.
+
+00:03:20.120 --> 00:03:24.400
+Beacon's note never mentions Ada,
+and Ada's notes never mention Beacon.
+
+00:03:24.400 --> 00:03:28.360
+You'd have to read all four,
+and hold the whole picture in your head.
+
+00:03:28.360 --> 00:03:30.680
+With four notes, that's a few minutes.
+
+00:03:30.680 --> 00:03:33.000
+With four thousand, good luck.
+
+00:03:33.060 --> 00:03:34.579
+Luckily, we have a second brain now.
+
+00:03:35.300 --> 00:03:36.540
+Remember Socrates?
+
+00:03:36.540 --> 00:03:38.460
+It's the same kind of reasoning.
+
+00:03:38.460 --> 00:03:41.180
+Beacon reuses Sensor X.
+
+00:03:41.180 --> 00:03:44.820
+Atlas uses Sensor X,
+and Ada works on Atlas.
+
+00:03:44.820 --> 00:03:47.620
+Therefore, Beacon depends on Ada's work.
+
+00:03:47.440 --> 00:03:49.900
+One rule found that, and it shows you why.
+
+00:03:50.700 --> 00:03:53.380
+And if we undo the merge,
+so there are two sensors again?
+
+00:03:54.460 --> 00:03:55.300
+The link is gone.
+
+00:03:57.013 --> 00:03:59.899
+Our second brain is a property
+graph with transactions,
+
+00:03:59.899 --> 00:04:02.313
+so it can keep learning
+from new notes safely.
+
+00:04:03.293 --> 00:04:06.753
+Start on SQLite, and when you
+outgrow it, change one line,
+
+00:04:06.753 --> 00:04:10.393
+and the same code runs on Postgres,
+Oracle or a graph engine.
+
+00:04:11.093 --> 00:04:14.303
+And if you'd like to look inside,
+open the file in Drivine Studio,
+
+00:04:14.303 --> 00:04:15.763
+which is free and open source.
+
+00:04:16.263 --> 00:04:20.283
+Here's that rule, written in openCypher,
+the query language for graphs.
+
+00:04:20.363 --> 00:04:23.783
+You draw the pattern you're looking for,
+and it finds every place it fits.
+
+00:04:25.016 --> 00:04:26.696
+OK, that was the simple version.
+
+00:04:27.256 --> 00:04:29.376
+Production asks more.
+
+00:04:29.376 --> 00:04:29.856
+A lot more.
+
+00:04:30.686 --> 00:04:32.276
+Your knowledge isn't four text files.
+
+00:04:32.476 --> 00:04:36.276
+It's in your email, your CRM,
+your accounts, and it changes every day.
+
+00:04:37.106 --> 00:04:40.304
+You'll want a model to find the people
+and things in your documents,
+
+00:04:40.304 --> 00:04:42.796
+and the freedom to choose
+which one, local or hosted.
+
+00:04:43.576 --> 00:04:45.316
+You'll need access control for each user.
+
+00:04:46.156 --> 00:04:48.508
+And once your AI can act on what it knows,
+
+00:04:48.508 --> 00:04:51.196
+you'll want it to ask you
+first when it matters.
+
+00:04:52.146 --> 00:04:52.936
+There's cost, too.
+
+00:04:53.536 --> 00:04:56.177
+Give an agent lots of tools
+and it fetches everything,
+
+00:04:56.177 --> 00:04:58.476
+filling its context
+with things it didn't need.
+
+00:04:59.096 --> 00:05:01.885
+Code mode fixes that: the model
+writes a short program,
+
+00:05:01.885 --> 00:05:03.456
+and only the answer comes back.
+
+00:05:03.896 --> 00:05:05.476
+But then you need
+somewhere safe to run it.
+
+00:05:06.783 --> 00:05:08.343
+You don't have to build all that yourself.
+
+00:05:08.883 --> 00:05:11.489
+We've been working on it at
+Embabel for well over a year,
+
+00:05:11.489 --> 00:05:13.043
+and the libraries are open source.
+
+00:05:14.303 --> 00:05:17.183
+There's Embabel Agent,
+for building agents on the JVM.
+
+00:05:17.803 --> 00:05:20.503
+And there's Dice, which does
+what we did today, for real.
+
+00:05:21.023 --> 00:05:23.023
+It reads documents it's never seen.
+
+00:05:23.443 --> 00:05:26.971
+Its facts are more like memory:
+new evidence can strengthen them,
+
+00:05:26.971 --> 00:05:28.763
+and a conflict can overturn them.
+
+00:05:29.343 --> 00:05:33.483
+And where we wrote one rule for Socrates,
+Dice has a whole reasoning engine.
+
+00:05:34.023 --> 00:05:36.323
+On top of those, we built Embabel Worlds.
+
+00:05:36.863 --> 00:05:40.820
+It connects the systems you already use
+into one graph, on your own machine,
+
+00:05:40.820 --> 00:05:43.423
+and you set the rules
+for what your agents may do.
+
+00:05:44.423 --> 00:05:46.063
+The sample project is yours to keep.
+
+00:05:46.483 --> 00:05:49.472
+When you want the real thing,
+do yourself a favour:
+
+00:05:49.472 --> 00:05:53.223
+head on over to worlds.embabel.com,
+and download Embabel Worlds.
